@@ -6,6 +6,7 @@
  * Prompt template identifier
  */
 export type PromptId =
+  | 'material-chapters'
   | 'interactive-outlines'
   | 'task-engine-outlines'
   | 'web-search-query-rewrite'

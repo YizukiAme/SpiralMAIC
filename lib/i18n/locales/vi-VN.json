@@ -1993,6 +1993,8 @@
       "capVideo": "Tạo video",
       "capWebSearch": "Tìm kiếm web",
       "capWebFetch": "Lấy trang web",
+      "capAsr": "Nhận dạng giọng nói",
+      "capDocument": "Bóc tách tài liệu",
       "saved": "Đã lưu cài đặt kết nối",
       "stageInteractive": "Tương tác",
       "stageSlide": "Trang slide",
@@ -2285,6 +2287,10 @@
         "webFetch": {
           "name": "Lấy trang web",
           "desc": "Để tác tử đọc các trang web được cho phép trong phiên."
+        },
+        "materialChapters": {
+          "name": "Nhận diện chương",
+          "desc": "Nhận diện các chương và mục trong tài liệu dài."
         }
       },
       "source": {
@@ -2300,7 +2306,9 @@
           "search": "Tìm kiếm",
           "fetch": "Đọc trang",
           "image": "Ảnh",
-          "video": "Video"
+          "video": "Video",
+          "parse": "Phân tích",
+          "chapters": "Chương"
         }
       },
       "empty": {
@@ -2338,7 +2346,13 @@
     "webFetchSharedKeyHint": "Khóa này cũng được dùng để trò chuyện với nhà cung cấp này. Thay đổi hoặc xóa khóa sẽ ảnh hưởng đến trò chuyện.",
     "providerXiaomiTTS": "Xiaomi MiMo TTS",
     "providerXiaomiASR": "Xiaomi MiMo ASR",
-    "qwenCloneMigrationHint": "Giọng nói đã lưu này cần được nhân bản lại. Hãy tải âm thanh tham chiếu lên trong phần cài đặt giọng nói."
+    "qwenCloneMigrationHint": "Giọng nói đã lưu này cần được nhân bản lại. Hãy tải âm thanh tham chiếu lên trong phần cài đặt giọng nói.",
+    "providerDeepSeekTTS": "DeepSeek TTS",
+    "providerDeepSeekASR": "DeepSeek ASR",
+    "qwenCloneNeedsReclone": "Cần nhân bản lại",
+    "qwenCloneRecloneRequired": "Giọng nói đã lưu này không tương thích với mô hình nhân bản hiện tại. Hãy tải lên lại âm thanh tham chiếu để nhân bản lại giọng nói.",
+    "autoConfirmRecommended": "Tự động xác nhận câu trả lời đề xuất",
+    "autoConfirmRecommendedDesc": "Khi tác nhân đặt câu hỏi kèm phương án đề xuất, phương án đó sẽ được chọn sau một khoảng đếm ngược ngắn nếu bạn không phản hồi. Mọi thao tác đều dừng đếm ngược."
   },
   "profile": {
     "title": "Trang cá nhân",
@@ -2404,6 +2418,11 @@
         "processing_interrupted": {
           "label": "Phân tích chưa hoàn tất",
           "description": "Không thể hoàn tất phân tích. Bạn có thể thử lại sau."
+        },
+        "pages_failed": {
+          "label": "Không thể phân tích các trang PDF",
+          "description": "Không thể phân tích các trang {{firstPage}}–{{lastPage}} của PDF nên hiện chưa thể đọc tài liệu này. Hãy thử phân tích lại sau.",
+          "descriptionWithoutCount": "Không thể phân tích một số trang của PDF nên hiện chưa thể đọc tài liệu này. Hãy thử phân tích lại sau."
         },
         "too_many_pages": {
           "label": "Quá nhiều trang",
@@ -3384,6 +3403,9 @@
     "message": "Your message",
     "send": "Send",
     "submitQuiz": "Submit answers",
+    "submitting": "Đang gửi…",
+    "submitted": "Đã gửi",
+    "resubmit": "Gửi thay đổi",
     "quizPassed": "Đã vượt qua bài kiểm tra: đúng {{score}}/{{total}} câu. Bạn có thể tiếp tục.",
     "quizRetry": "Đúng {{score}}/{{total}} câu. Hãy xem lại câu trả lời và thử lại.",
     "quizCorrect": "Lần nộp trước: đúng",
@@ -3496,6 +3518,7 @@
       "workspace-run": "Workspace run"
     },
     "overview": {
+      "startLearning": "Bắt đầu học",
       "title": "Tổng quan dự án",
       "expand": "Mở rộng",
       "collapse": "Thu gọn",
@@ -3508,7 +3531,18 @@
       "eachStage": "Quy trình mỗi giai đoạn",
       "yourRole": "Bạn quyết định và rà soát; AI hỗ trợ viết kế hoạch và mã.",
       "preview": "Dùng ứng dụng trong vùng xem trước để kiểm tra kết quả.",
-      "advance": "Nút màu tím phía trên ô nhập chỉ xuất hiện khi bước hiện tại đủ điều kiện để tiếp tục. Khi nút xuất hiện, hãy nhấn để đi tiếp."
+      "advance": "Nút màu tím phía trên ô nhập chỉ xuất hiện khi bước hiện tại đủ điều kiện để tiếp tục. Khi nút xuất hiện, hãy nhấn để đi tiếp.",
+      "startBlocked": {
+        "guide": "Hoàn tất hoặc đóng hướng dẫn không gian làm việc để bắt đầu học.",
+        "connecting": "Đang kết nối cập nhật trực tiếp trước khi bắt đầu học…",
+        "retrying": "Đang kết nối lại cập nhật trực tiếp. Chờ kết nối được khôi phục trước khi bắt đầu.",
+        "unavailable": "Cập nhật trực tiếp không khả dụng. Tải lại trang để kết nối lại trước khi bắt đầu.",
+        "pending": "Một thao tác đang được xử lý. Chờ thao tác hoàn tất trước khi bắt đầu.",
+        "busy": "Trợ lý vẫn đang trả lời. Chờ câu trả lời kết thúc trước khi bắt đầu.",
+        "environment": "Chờ môi trường học tập sẵn sàng trước khi bắt đầu. Nếu chuẩn bị thất bại, hãy thử lại ở phía trên.",
+        "unsaved": "Các tệp dự án có thay đổi chưa lưu. Lưu hoặc bỏ các thay đổi trước khi bắt đầu.",
+        "preparing": "Đang chuẩn bị không gian làm việc. Vui lòng chờ trước khi bắt đầu."
+      }
     },
     "journey": {
       "currentMilestone": "Giai đoạn hiện tại",
@@ -3645,13 +3679,14 @@
       "readOnly": "Read-only",
       "saved": "Đã lưu",
       "saveFailed": "Lưu thất bại · Thử lại",
-      "draftRetained": "Thay đổi được giữ trong trình duyệt này"
+      "draftRetained": "Thay đổi được giữ trong trình duyệt này",
+      "retryRead": "Thử đọc lại"
     },
     "inputBlocked": {
       "pending": "Processing your action. Your draft is kept.",
       "busy": "The assistant is replying. Stop the reply before sending another message.",
       "environment": "The project environment is not ready. If setup failed, retry above; your draft is kept.",
-      "unsaved": "Saving project files. You can send once saving finishes; your message stays here.",
+      "unsaved": "Các tệp dự án có thay đổi chưa lưu. Lưu hoặc bỏ các thay đổi trước khi gửi; tin nhắn của bạn vẫn được giữ ở đây.",
       "opening": "The assistant has not opened this step yet. Retry the opening; your draft is kept."
     },
     "recoverEnvironment": "Restore learning environment",
@@ -3849,6 +3884,8 @@
       "waiting": "Hướng dẫn sẽ có khi môi trường học tập sẵn sàng.",
       "loading": "Đang tải không gian làm việc",
       "loadingDetail": "Đang kết nối môi trường học tập và chuẩn bị tệp dự án. Vui lòng chờ.",
+      "loadingSlowDetail": "Việc chuẩn bị đang lâu hơn dự kiến. Bạn có thể quay lại phần giới thiệu dự án; quá trình chuẩn bị môi trường đã bắt đầu sẽ tiếp tục chạy trong nền.",
+      "loadingReturn": "Quay lại phần giới thiệu dự án",
       "steps": {
         "progress": {
           "title": "Xem tiến độ và nhiệm vụ hiện tại",

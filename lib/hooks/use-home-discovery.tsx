@@ -25,6 +25,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
 import { toast } from 'sonner';
+import { useAccessCodeGateOpen } from '@/components/access-code-guard';
 import { useI18n } from '@/lib/hooks/use-i18n';
 import { createLogger } from '@/lib/logger';
 import { useMediaGenerationStore } from '@/lib/store/media-generation';
@@ -71,7 +72,13 @@ export interface DiscoveryCourse extends StageListItem {
 export interface HomeDiscovery {
   /** The user's classrooms, in the API's own order (newest-first is a view concern). */
   readonly classrooms: DiscoveryCourse[];
+  /** Where `classrooms` is. */
   readonly state: HomeDiscoveryState;
+  /**
+   * Where `folders` is, separately from `state`: the two lists load in
+   * parallel, so a ready course list says nothing about the folder list.
+   */
+  readonly foldersState: HomeDiscoveryState;
   readonly reload: () => Promise<void>;
   /** Hidden ZIP file input — mount it anywhere in the shell. */
   readonly importInput: ReactElement;
@@ -107,6 +114,8 @@ export function useHomeDiscovery({
   // Course folders — folder navigation and the new-folder dialog ride along so
   // both home shells share one folder data layer.
   const [folders, setFolders] = useState<FolderRecord[]>([]);
+  const [foldersState, setFoldersState] = useState<HomeDiscoveryState>('loading');
+  const foldersStateRef = useRef<HomeDiscoveryState>('loading');
 
   // One coalesced loader per list, created lazily on first use (not during
   // render). A response is committed only when no newer request was made while
@@ -141,8 +150,19 @@ export function useHomeDiscovery({
     if (!folderLoaderRef.current) {
       folderLoaderRef.current = createCoalescedLatestLoader({
         load: listFolders,
-        commit: setFolders,
-        fail: (err) => log.error('Failed to load folders:', err),
+        commit: (list) => {
+          setFolders(list);
+          foldersStateRef.current = 'ready';
+          setFoldersState('ready');
+        },
+        fail: (err) => {
+          log.error('Failed to load folders:', err);
+          // As with the courses: a failed background read keeps the last
+          // authoritative list (and its state); only a first load fails.
+          if (foldersStateRef.current === 'ready') return;
+          foldersStateRef.current = 'error';
+          setFoldersState('error');
+        },
       });
     }
     return folderLoaderRef.current();
@@ -154,6 +174,10 @@ export function useHomeDiscovery({
     if (stateRef.current === 'error') {
       stateRef.current = 'loading';
       setState('loading');
+    }
+    if (foldersStateRef.current === 'error') {
+      foldersStateRef.current = 'loading';
+      setFoldersState('loading');
     }
     await Promise.all([loadClassrooms(), loadFolders()]);
   }, [loadClassrooms, loadFolders]);
@@ -175,7 +199,13 @@ export function useHomeDiscovery({
     triggerFileSelect();
   };
 
+  // Behind an access-code gate these reads are refused (401) until the code
+  // is accepted, and a refused first load would surface as a persistence
+  // error. Wait for the gate; the guard remounts this page once it opens.
+  const gateOpen = useAccessCodeGateOpen();
+
   useEffect(() => {
+    if (!gateOpen) return;
     // Clear stale media store to prevent cross-course thumbnail contamination.
     // The store may hold tasks from a previously visited classroom whose elementIds
     // (gen_img_1, etc.) collide with other courses' placeholders.
@@ -190,7 +220,7 @@ export function useHomeDiscovery({
     };
     window.addEventListener('auth-change', onAuthChange);
     return () => window.removeEventListener('auth-change', onAuthChange);
-  }, [loadClassrooms, loadFolders]);
+  }, [gateOpen, loadClassrooms, loadFolders]);
 
   const deleteCourse = useCallback(
     async (id: string): Promise<boolean> => {
@@ -247,6 +277,7 @@ export function useHomeDiscovery({
   return {
     classrooms,
     state,
+    foldersState,
     reload,
     importInput,
     triggerImport,

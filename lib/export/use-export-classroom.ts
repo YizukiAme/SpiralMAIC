@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { setExportBusy, useExportBusy } from '@/lib/store/export-busy';
+import { useCallback } from 'react';
 import { saveAs } from 'file-saver';
 import { toast } from 'sonner';
 import { useStageStore } from '@/lib/store/stage';
@@ -384,14 +385,14 @@ export async function buildClassroomExportZip(
 }
 
 export function useExportClassroom() {
-  const [exporting, setExporting] = useState(false);
+  const exporting = useExportBusy('classroomZip');
   const { t } = useI18n();
 
   const exportClassroomZip = useCallback(async () => {
     const { stage, scenes } = useStageStore.getState();
     if (!stage?.id || scenes.length === 0) return;
 
-    setExporting(true);
+    setExportBusy('classroomZip', true);
     const toastId = toast.loading(t('export.exporting'));
 
     try {
@@ -430,7 +431,7 @@ export function useExportClassroom() {
       log.error('Classroom ZIP export failed:', error);
       toast.error(t('export.exportFailed'), { id: toastId });
     } finally {
-      setExporting(false);
+      setExportBusy('classroomZip', false);
     }
   }, [t]);
 

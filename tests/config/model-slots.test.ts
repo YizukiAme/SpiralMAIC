@@ -41,6 +41,7 @@ const EXPECTED_STAGE_SLOTS: Record<LlmStage, SlotId> = {
   'revisit-judge': 'llm',
   'revisit-materials': 'llm',
   'pbl-chat': 'classroom',
+  'material-chapters': 'material.chapters',
 };
 
 const EXPECTED_ROOTS = {
