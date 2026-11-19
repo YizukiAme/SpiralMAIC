@@ -59,7 +59,7 @@ export function ImageSettings(props: ServicePanelProps) {
   // Picking a workflow makes ComfyUI (with it) the workspace's image model.
   const pickWorkflow = async (workflowId: string) => {
     if (!use.slot || use.slot.locked || !entry.provider) return;
-    reportApply(await apply(modelChange(use.slot, modelRef(entry.id, workflowId)), view), t);
+    reportApply(await apply(modelChange(view, use.slot, modelRef(entry.id, workflowId)), view), t);
   };
 
   const workflowList = isComfyUI && entry.provider && (

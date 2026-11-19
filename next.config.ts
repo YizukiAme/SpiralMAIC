@@ -4,6 +4,8 @@ import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 const nextConfig: NextConfig = {
   // Keep Next dev from creating or rewriting repository agent instructions.
   agentRules: false,
+  // OAuth authorization codes must not appear in the development request log.
+  logging: { incomingRequests: { ignore: [/^\/auth\/callback(?:\?|$)/] } },
   output: 'standalone',
   env: {
     INTERACTIVE_ASSET_BASE_URL:

@@ -88,9 +88,18 @@ export function serviceEntries(
   const taken = new Set(view.providers.map((provider) => provider.id));
   for (const registryId of registryIds) {
     const presetId = presetIdFor(capability, registryId);
+    const planPreview = registryId === 'chatgpt-plan';
+    const preset = view.presets.find(
+      (entry) => entry.id === presetId && entry.capabilities[capability],
+    );
+    // The preview is opt-in. Keep a previously configured registration visible.
+    if (planPreview && !preset && !serving.some((provider) => provider.preset === presetId))
+      continue;
     const named = serving.find(
       (provider) =>
-        !placed.has(provider.id) && (provider.id === presetId || provider.id === registryId),
+        !placed.has(provider.id) &&
+        (provider.id === presetId || provider.id === registryId) &&
+        (!planPreview || provider.preset === presetId),
     );
     if (named) {
       placed.add(named.id);
@@ -105,11 +114,12 @@ export function serviceEntries(
       });
       continue;
     }
-    if (view.providers.some((provider) => provider.preset === presetId || provider.id === presetId))
+    if (
+      view.providers.some(
+        (provider) => provider.preset === presetId || (!planPreview && provider.id === presetId),
+      )
+    )
       continue;
-    const preset = view.presets.find(
-      (entry) => entry.id === presetId && entry.capabilities[capability],
-    );
     services.push({
       id: taken.has(presetId) ? newProviderId(view, presetId) : presetId,
       registryId,
@@ -142,6 +152,11 @@ export function serviceEntries(
  * workspace's with a key it can read, and any that needs no key.
  */
 export function entryConfigured(entry: ServiceEntry, requiresApiKey = true): boolean {
+  if (entry.registryId === 'chatgpt-plan') {
+    return entry.provider
+      ? entry.provider.connected === true
+      : !!entry.preset?.capabilities.chat?.models.length;
+  }
   if (entry.registryId === 'openai-codex' || entry.registryId === 'codex-image') {
     return entry.provider?.connected === true;
   }
@@ -308,7 +323,7 @@ export async function assignService(
   }
   const slot = findSlot(current, slotId);
   if (!slot) return { ok: false, reason: 'invalid', message: `Unknown slot ${slotId}` };
-  return apply(modelChange(slot, modelRef(entry.id, modelId)), current);
+  return apply(modelChange(current, slot, modelRef(entry.id, modelId)), current);
 }
 
 /** The services a workspace may add without a key, for a capability (the browser's own speech, a built-in parser). */

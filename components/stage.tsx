@@ -55,7 +55,7 @@ export function Stage({
   classroomId?: string;
   onRetryOutline?: (outlineId: string) => Promise<void>;
   revisitConfig?: RevisitPlaybackConfig;
-  generationFailureMessage?: string;
+  generationFailureMessage?: React.ReactNode;
 }) {
   const { mode, setMode, scenes, currentSceneId, generatingOutlines, stage } = useStageStore();
   const router = useRouter();

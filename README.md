@@ -128,6 +128,18 @@ There are plenty of other options—Gemini, Anthropic, Bedrock, DeepSeek, Qwen, 
 MiniMax, GLM, Xiaomi MiMo, OpenRouter, Ollama, Lemonade, and more. The always-current list
 lives in [`openmaic.example.yml`](openmaic.example.yml) and [`.env.example`](.env.example).
 
+**Use your ChatGPT plan (preview).** On a single-user installation, you can use your ChatGPT plan for course generation and classroom conversations. Run SpiralMAIC on macOS, Linux, or Docker with a persistent data volume. Configure PostgreSQL as above and add the following to `.env.local`.
+
+```dotenv
+OPENMAIC_CHATGPT_PLAN_ENABLED=true
+OWNER_SINGLE_USER=true
+OPENMAIC_PUBLISH_ADDRESS=127.0.0.1
+```
+
+Run `pnpm dev --hostname 127.0.0.1` or use Docker Compose with its loopback-only port. Open `http://127.0.0.1:3000`, go to **Settings → Model Services → ChatGPT Plan (Preview)** and select **Continue with ChatGPT**. Signing in adds the account’s available models to your choices. Select one as the default or for an individual course stage. If the plan reaches its limit, generation pauses and links to usage settings. For a personal server over SSH, forward the app port and open settings on the forwarded port. Keep this installation reachable only from your machine.
+
+The preview supports streamed text and custom function tools. Image generation and speech use their separately configured services. Manage the grant and its limits in [ChatGPT usage settings](https://chatgpt.com/settings/usage). See [OpenAI's preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations) for supported inputs and tools.
+
 Classroom chat and teach-back now run on Pi. Pick a Classroom model with tool calling;
 for Gemini, use the native Google provider. Remove the old `NEXT_PUBLIC_PI_CHAT_ENABLED`
 switch if you kept it from an earlier setup.

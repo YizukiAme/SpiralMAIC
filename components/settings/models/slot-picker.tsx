@@ -25,6 +25,7 @@ import {
   PROVIDER_ONLY_CAPABILITIES,
   currentChoice,
   fallbackChange,
+  modelAllowsFallback,
   modelChange,
   modelRef,
   providerLabel,
@@ -50,6 +51,7 @@ import {
   type ServiceEntry,
 } from '@/lib/model-settings/services';
 
+import { ChatGPTPlanUsage } from '../chatgpt-plan-usage';
 import { InlineThinkingControl, ProviderLogo } from '../model-picker';
 import { entryIcon, entryName, logoInverts, providerLogo } from '../service-display';
 
@@ -247,6 +249,8 @@ export function SlotPicker({
   const providers = providersFor(view, slot.capability);
   const providerOnly = PROVIDER_ONLY_CAPABILITIES.includes(slot.capability);
   const chat = slot.capability === 'chat';
+  const usesPlan =
+    slot.effective.status === 'assigned' && slot.effective.registryId === 'chatgpt-plan';
   const text = lineText(view, slot, t);
   const description = slotDescription(t, slot.slot);
 
@@ -266,7 +270,7 @@ export function SlotPicker({
   };
   const pick = (ref: string) => {
     if (current.kind === 'model' && current.model === ref) return onDone();
-    void run(ref, modelChange(slot, ref));
+    void run(ref, modelChange(view, slot, ref));
   };
   // The thinking settings of the model the slot names itself, when the model has any.
   // A slot whose tool calls cannot carry a reasoning effort (the agent) is not
@@ -479,9 +483,11 @@ export function SlotPicker({
                     </Row>
                   );
                 })}
-                {chat && models.length === 0 && (
-                  <TypedModel providerId={provider.id} onUse={pick} disabled={!!busy} t={t} />
-                )}
+                {chat &&
+                  models.length === 0 &&
+                  provider.capabilities.chat?.registryId !== 'chatgpt-plan' && (
+                    <TypedModel providerId={provider.id} onUse={pick} disabled={!!busy} t={t} />
+                  )}
               </div>
             );
           })}
@@ -534,7 +540,12 @@ export function SlotPicker({
         )}
       </div>
 
-      {chat && current.kind === 'model' && (
+      {usesPlan && (
+        <div className="border-t px-3 py-2">
+          <ChatGPTPlanUsage t={t} inUse />
+        </div>
+      )}
+      {chat && current.kind === 'model' && modelAllowsFallback(view, current.model) && (
         <div className="flex items-center gap-2 border-t px-3 py-2">
           <span className="shrink-0 text-xs text-muted-foreground">
             {t(`${MS}.picker.fallback`)}

@@ -11,12 +11,15 @@
  * retries of this provider but may still use a configured model fallback.
  */
 export class ProviderQuotaExhaustedError extends Error {
+  readonly publicCode: string;
+
   constructor(
     readonly provider: string,
     message: string,
-    options?: ErrorOptions,
+    options?: ErrorOptions & { publicCode?: string },
   ) {
     super(message, options);
     this.name = 'ProviderQuotaExhaustedError';
+    this.publicCode = options?.publicCode ?? 'PROVIDER_QUOTA_EXHAUSTED';
   }
 }

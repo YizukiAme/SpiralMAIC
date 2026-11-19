@@ -6,6 +6,7 @@
  * the failed scene's card.
  */
 import type { GenerationRunFailure } from '@/lib/server/generation/run/types';
+import { CHATGPT_PLAN_LIMIT } from '@/lib/ai/chatgpt-plan';
 
 export type FailureText = { key: string } | { text: string };
 
@@ -15,6 +16,7 @@ export type FailureText = { key: string } | { text: string };
  * is kept.
  */
 export function providerQuotaKey(errorCode: string | undefined): string | undefined {
+  if (errorCode === CHATGPT_PLAN_LIMIT) return 'settings.chatgptPlan.limit';
   return errorCode === 'PROVIDER_QUOTA_EXHAUSTED' ? 'generation.quotaExhausted' : undefined;
 }
 

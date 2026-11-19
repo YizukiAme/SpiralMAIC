@@ -138,7 +138,7 @@ export function GenerationToolbar({
     if (!result.ok) toast.error(t('toolbar.modelChangeFailed', { message: result.message }));
   };
   const selectModel = (pid: string, mid: string) =>
-    llmSlot && applyChange(modelChange(llmSlot, modelRef(pid, mid)));
+    view && llmSlot && applyChange(modelChange(view, llmSlot, modelRef(pid, mid)));
 
   // The extractor is the document slot: the workspace's document services
   // (and the built-in ones, which need no key) are offered.
@@ -176,7 +176,7 @@ export function GenerationToolbar({
     }
     const slot = findSlot(current, 'document');
     if (slot) {
-      const result = await modelSettingsClient.apply(modelChange(slot, entry.id), current);
+      const result = await modelSettingsClient.apply(modelChange(current, slot, entry.id), current);
       if (!result.ok) toast.error(t('toolbar.modelChangeFailed', { message: result.message }));
     }
   };

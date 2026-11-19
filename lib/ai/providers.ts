@@ -76,6 +76,7 @@ export type { ProviderId, ProviderConfig, ModelInfo, ModelConfig };
 export const MONO_LOGO_PROVIDERS: ReadonlySet<string> = new Set([
   'openai',
   'openai-codex',
+  'chatgpt-plan',
   'openrouter',
   'ollama',
 ]);
@@ -232,6 +233,16 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
     requiresApiKey: true,
     icon: '/logos/azure.svg',
     // Azure requests use user-defined deployment names rather than model IDs.
+    models: [],
+  },
+
+  'chatgpt-plan': {
+    id: 'chatgpt-plan',
+    name: 'ChatGPT Plan (Preview)',
+    type: 'openai',
+    requiresApiKey: false,
+    credentialMode: 'oauth',
+    icon: '/logos/openai.svg',
     models: [],
   },
 
@@ -2358,6 +2369,9 @@ export function isProviderKeyRequired(providerId: string): boolean {
  * Accepts individual parameters for flexibility and security
  */
 export function getModel(config: ModelConfig): ModelWithInfo {
+  if (config.providerId === 'chatgpt-plan') {
+    throw new Error('ChatGPT plan models must be resolved through the signed-in server account');
+  }
   // providerType can come from client for custom providers; fall back to registry.
   let providerType = config.providerType;
   const provider = getProviderConfig(config.providerId);

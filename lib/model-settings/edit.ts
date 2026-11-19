@@ -99,10 +99,25 @@ export function slotChange(slot: SlotView, choice: SlotChoice): ModelSettingsCha
   return { kind: 'slots', set: { [slot.slot]: assignment } };
 }
 
-/** Pick a model for a slot, keeping the fallback it has. */
-export function modelChange(slot: SlotView, ref: string): ModelSettingsChange {
+/** Plan requests stay on the signed-in account, including for providers saved under another name. */
+export function modelAllowsFallback(view: ModelSettingsView, ref: string): boolean {
+  const { providerId } = splitRef(ref);
+  const provider = view.providers.find((entry) => entry.id === providerId);
+  return (provider?.capabilities.chat?.registryId ?? provider?.preset) !== 'chatgpt-plan';
+}
+
+/** Pick a model, keeping the slot's fallback only when the new model can use it. */
+export function modelChange(
+  view: ModelSettingsView,
+  slot: SlotView,
+  ref: string,
+): ModelSettingsChange {
   const { fallback } = assignmentRefs(slot.assignment);
-  return slotChange(slot, { kind: 'model', model: ref, ...(fallback ? { fallback } : {}) });
+  return slotChange(slot, {
+    kind: 'model',
+    model: ref,
+    fallback: fallback && modelAllowsFallback(view, ref) ? fallback : undefined,
+  });
 }
 
 /** Set or drop the fallback of a slot that has a model of its own. */

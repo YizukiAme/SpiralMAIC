@@ -294,7 +294,10 @@ export function ASRSettings({ view, apply, entry }: ServicePanelProps) {
             disabled={!use.inUse || !use.slot || use.slot.locked}
             onValueChange={async (value) => {
               if (!use.slot) return;
-              reportApply(await apply(modelChange(use.slot, modelRef(entry.id, value)), view), t);
+              reportApply(
+                await apply(modelChange(view, use.slot, modelRef(entry.id, value)), view),
+                t,
+              );
             }}
           >
             <SelectTrigger>

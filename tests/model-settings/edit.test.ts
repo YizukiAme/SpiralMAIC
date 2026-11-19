@@ -66,6 +66,7 @@ describe('model references', () => {
 
 describe('slot changes', () => {
   const outline = slot({ slot: 'course.outline' });
+  const view = makeView({ providers: [workspaceProvider('acme')] });
 
   it('clears a slot to follow its parent, and writes null to turn it off', () => {
     expect(slotChange(outline, { kind: 'follow' })).toEqual({
@@ -79,7 +80,7 @@ describe('slot changes', () => {
   });
 
   it('writes a plain reference, or an object when there is a fallback', () => {
-    expect(modelChange(outline, 'acme:acme-large')).toEqual({
+    expect(modelChange(view, outline, 'acme:acme-large')).toEqual({
       kind: 'slots',
       set: { 'course.outline': 'acme:acme-large' },
     });
@@ -96,7 +97,7 @@ describe('slot changes', () => {
       slot: 'classroom',
       assignment: { model: 'acme:acme-large', fallback: 'b:m' },
     });
-    expect(modelChange(withFallback, 'acme:acme-small')).toEqual({
+    expect(modelChange(view, withFallback, 'acme:acme-small')).toEqual({
       kind: 'slots',
       set: { classroom: { model: 'acme:acme-small', fallback: 'b:m' } },
     });
@@ -115,11 +116,11 @@ describe('slot changes', () => {
       slot: 'agent',
       assignment: { model: 'a:m', thinking: { effort: 'high' }, contextWindow: 64000 },
     });
-    expect(modelChange(agent, 'a:m')).toEqual({
+    expect(modelChange(view, agent, 'a:m')).toEqual({
       kind: 'slots',
       set: { agent: { model: 'a:m', thinking: { effort: 'high' }, contextWindow: 64000 } },
     });
-    expect(modelChange(agent, 'a:other')).toEqual({
+    expect(modelChange(view, agent, 'a:other')).toEqual({
       kind: 'slots',
       set: { agent: { model: 'a:other', contextWindow: 64000 } },
     });

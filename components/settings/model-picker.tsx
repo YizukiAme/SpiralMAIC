@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { ChatGPTPlanUsage } from './chatgpt-plan-usage';
 import {
   getDefaultThinkingConfig,
   getThinkingDisplayValue,
@@ -43,6 +44,7 @@ export interface ModelPickerGroup {
   models: PickerModel[];
   /** Token Plan 套餐播种的目录：置顶展示并带标识 */
   isTokenPlan?: boolean;
+  usesChatGPTPlan?: boolean;
   /**
    * The provider's logo. `null` draws the generic service icon (a custom
    * endpoint); undefined draws none.
@@ -451,6 +453,11 @@ export function ModelPicker({
         onWheelCapture={(e) => e.stopPropagation()}
       >
         <div className="border-b p-2">
+          {selectedEntry?.group.usesChatGPTPlan && selectedEntry.group.id === value?.providerId && (
+            <div className="px-0.5 pb-2">
+              <ChatGPTPlanUsage t={t} inUse />
+            </div>
+          )}
           {note && (
             <p className="px-0.5 pb-2 text-[11px] leading-snug text-muted-foreground">{note}</p>
           )}

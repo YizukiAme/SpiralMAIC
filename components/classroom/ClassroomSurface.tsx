@@ -49,6 +49,8 @@ import { useEditModeFreshness } from '@/lib/classroom/use-edit-mode-freshness';
 import { applySceneDeepLink } from '@/lib/classroom/scene-deep-link';
 import { useRunCourse } from '@/lib/generation-run-client/use-run-course';
 import { pendingSceneFailureKey } from '@/lib/generation-run-client/failure-message';
+import { CHATGPT_PLAN_LIMIT } from '@/lib/ai/chatgpt-plan';
+import { ChatGPTPlanUsage } from '@/components/settings/chatgpt-plan-usage';
 import { PblActivityProvider } from '@/components/scene-renderers/pbl/v3/activity-provider';
 
 const log = createLogger('Classroom');
@@ -377,7 +379,17 @@ function ClassroomSurfaceContent({
           ) : (
             <Stage
               classroomId={classroomId}
-              generationFailureMessage={failureKey ? t(failureKey) : undefined}
+              generationFailureMessage={
+                failureKey &&
+                (runCourse.failure?.errorCode === CHATGPT_PLAN_LIMIT ? (
+                  <>
+                    <span className="mb-2 block">{t(failureKey)}</span>
+                    <ChatGPTPlanUsage t={t} primary />
+                  </>
+                ) : (
+                  t(failureKey)
+                ))
+              }
               onRetryOutline={mayGenerate && runCourse.runId ? runCourse.retryOutline : undefined}
             />
           )}

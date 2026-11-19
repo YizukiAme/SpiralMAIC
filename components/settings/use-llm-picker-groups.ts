@@ -37,6 +37,9 @@ export function llmPickerGroups(view: ModelSettingsView | null): ModelPickerGrou
           id: provider.id,
           name: providerLabel(view, provider.id),
           isTokenPlan: !!plan,
+          ...(provider.capabilities.chat?.registryId === 'chatgpt-plan' && {
+            usesChatGPTPlan: true,
+          }),
           // As Model Services shows it; a custom endpoint gets the generic icon.
           icon: providerLogo(view, provider.id, 'chat') ?? null,
           invertIcon: logoInverts(view, provider.id, 'chat'),

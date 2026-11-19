@@ -201,7 +201,7 @@ export interface RevisitPlaybackConfig {
 
 interface PlaybackChromeRootProps {
   readonly onRetryOutline?: (outlineId: string) => Promise<void>;
-  readonly generationFailureMessage?: string;
+  readonly generationFailureMessage?: React.ReactNode;
   /** Whether the edit control in Header should be enabled. */
   readonly canEnterProMode?: boolean;
   /** Edit control click handler — parent coordinates teardown + mode flip. */

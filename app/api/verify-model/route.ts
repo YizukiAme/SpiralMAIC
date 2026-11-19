@@ -14,7 +14,10 @@ import {
   savedProviderResponse,
 } from '@/lib/server/model-config/saved-provider';
 import { callLLM } from '@/lib/ai/llm';
-import { upstreamHttpStatus } from '@/lib/server/llm-error-response';
+import { isUpstreamQuotaExhausted, upstreamHttpStatus } from '@/lib/server/llm-error-response';
+import { ChatGPTPlanRequestError } from '@/lib/server/chatgpt-plan/transport';
+import { PlanOAuthError } from '@/lib/server/chatgpt-plan/oauth';
+import { CHATGPT_PLAN_LIMIT, CHATGPT_PLAN_USAGE_URL } from '@/lib/ai/chatgpt-plan';
 const log = createLogger('Verify Model');
 
 type SafeCodexStatus = 401 | 403 | 429;
@@ -34,6 +37,43 @@ function getSafeCodexStatus(error: unknown): SafeCodexStatus | undefined {
     return 401;
   }
   return undefined;
+}
+
+function planErrorResponse(error: unknown) {
+  const status = upstreamHttpStatus(error);
+  if (status === 429) {
+    const exhausted = isUpstreamQuotaExhausted(error);
+    return apiError(
+      'RATE_LIMITED',
+      429,
+      exhausted
+        ? `ChatGPT plan limit reached. Manage usage at ${CHATGPT_PLAN_USAGE_URL}`
+        : 'ChatGPT is receiving too many requests. Try again later.',
+      undefined,
+      exhausted ? CHATGPT_PLAN_LIMIT : 'rate_limited',
+    );
+  }
+  if (status === 403)
+    return apiError(
+      'INVALID_REQUEST',
+      403,
+      'ChatGPT plan access is restricted for this account or workspace.',
+    );
+  if (status === 503)
+    return apiError(
+      'UPSTREAM_ERROR',
+      503,
+      'ChatGPT plan usage is temporarily unavailable. Try again later.',
+    );
+  if (status === 401)
+    return apiError('UNAUTHENTICATED', 401, 'Reconnect your ChatGPT account in Model Services.');
+  if (status === 400 || status === 404)
+    return apiError(
+      'INVALID_REQUEST',
+      status,
+      'This request or model is unavailable for the ChatGPT plan.',
+    );
+  return apiError('UPSTREAM_ERROR', 502, 'Could not verify this ChatGPT plan model.');
 }
 
 function codexErrorResponse(error: unknown) {
@@ -58,7 +98,7 @@ async function POSTHandler(req: NextRequest) {
 
 async function verify(req: NextRequest) {
   let model: string | undefined;
-  let isCodex = false;
+  let providerId: string | undefined;
   try {
     const body = await req.json();
     const { apiKey, baseUrl, providerType, serviceTier } = body;
@@ -77,9 +117,11 @@ async function verify(req: NextRequest) {
       if (savedRef) {
         const resolved = await savedLanguageModel(req, savedRef);
         languageModel = resolved.model;
-        isCodex = resolved.providerId === 'openai-codex';
+        providerId = resolved.providerId;
       }
     } catch (error) {
+      if (error instanceof ChatGPTPlanRequestError || error instanceof PlanOAuthError)
+        return planErrorResponse(error);
       const refused = savedProviderResponse(error, 'language model');
       if (refused) return refused;
       return apiError(
@@ -101,10 +143,12 @@ async function verify(req: NextRequest) {
           ...(serviceTier === 'priority' ? { serviceTier: 'priority' as const } : {}),
         });
         languageModel = result.model;
-        isCodex = result.providerId === 'openai-codex';
+        providerId = result.providerId;
       } catch (error) {
         const refused = savedProviderResponse(error, 'language model');
         if (refused) return refused;
+        if (model.startsWith('chatgpt-plan:') && upstreamHttpStatus(error))
+          return planErrorResponse(error);
         if (model.startsWith('openai-codex:')) return codexErrorResponse(error);
         return apiError(
           'INVALID_REQUEST',
@@ -136,7 +180,10 @@ async function verify(req: NextRequest) {
       response: text,
     });
   } catch (error) {
-    if (isCodex || model?.startsWith('openai-codex:')) return codexErrorResponse(error);
+    if (providerId === 'chatgpt-plan' || model?.startsWith('chatgpt-plan:'))
+      return planErrorResponse(error);
+    if (providerId === 'openai-codex' || model?.startsWith('openai-codex:'))
+      return codexErrorResponse(error);
     log.error(`Model verification failed [model="${model ?? 'unknown'}"]:`, error);
 
     // Classify by the provider's HTTP status only. Error messages can carry the

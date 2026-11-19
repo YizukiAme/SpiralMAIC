@@ -50,6 +50,7 @@ afterEach(() => {
   for (const root of roots.splice(0)) act(() => root.unmount());
   document.body.replaceChildren();
   modelSettingsClient.adopt(null);
+  vi.restoreAllMocks();
 });
 
 function own(slot: string, ref: string): Partial<SlotView> {
@@ -157,6 +158,39 @@ describe('the home model picker', () => {
     click(host.querySelector<HTMLButtonElement>('[aria-label="acme / acme-large"]')!);
     expect(document.body.textContent).toContain('toolbar.defaultModelNote');
   });
+
+  it.each([
+    { providerId: 'teaching', registryId: 'chatgpt-plan', expected: 'teaching:selected' },
+    {
+      providerId: 'chatgpt-plan',
+      registryId: 'openai',
+      expected: { model: 'chatgpt-plan:selected', fallback: 'other:gpt-5' },
+    },
+  ])(
+    'uses the billing route of the selected $registryId model when saving the default',
+    async ({ providerId, registryId, expected }) => {
+      const view = workspace({
+        llm: { assignment: { model: 'acme:acme-large', fallback: 'other:gpt-5' } },
+      });
+      view.providers.push({
+        ...workspaceProvider(providerId),
+        preset: registryId === 'openai' ? 'openai-compatible' : registryId,
+        capabilities: {
+          chat: { registryId, models: [{ id: 'selected', name: 'Selected model' }] },
+        },
+      });
+      const apply = vi.spyOn(modelSettingsClient, 'apply').mockResolvedValue({ ok: true, view });
+      const { host } = mount(view);
+      click(host.querySelector<HTMLButtonElement>('[aria-label="acme / acme-large"]')!);
+      const row = [...document.body.querySelectorAll<HTMLElement>('[role="button"]')].find(
+        (element) => element.textContent?.includes('Selected model'),
+      )!;
+      await act(async () => row.click());
+      expect(apply.mock.calls.map(([change]) => change)).toEqual([
+        { kind: 'slots', set: { llm: expected } },
+      ]);
+    },
+  );
 
   it('stays a picker when every course stage has its own model', () => {
     const { host } = mount(

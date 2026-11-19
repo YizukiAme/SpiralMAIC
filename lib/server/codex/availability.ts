@@ -1,3 +1,4 @@
+import { isServerlessEnvironment } from '@/lib/server/serverless-environment';
 import { randomBytes } from 'node:crypto';
 import { lstat, mkdir, open, rename, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -24,18 +25,6 @@ interface CodexOAuthAvailabilityOptions {
 
 function unavailable(reason: CodexOAuthAvailabilityReason): CodexOAuthAvailability {
   return { available: false, reason, methods: [] };
-}
-
-function isServerlessEnvironment(env: NodeJS.ProcessEnv): boolean {
-  return Boolean(
-    env.VERCEL === '1' ||
-    env.AWS_LAMBDA_FUNCTION_NAME ||
-    env.AWS_EXECUTION_ENV?.startsWith('AWS_Lambda_') ||
-    env.NETLIFY === 'true' ||
-    env.CF_PAGES === '1' ||
-    env.FUNCTIONS_WORKER_RUNTIME ||
-    env.K_SERVICE,
-  );
 }
 
 async function canWriteAuthDirectory(dataDir: string): Promise<boolean> {

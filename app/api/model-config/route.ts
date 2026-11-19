@@ -1,5 +1,5 @@
 import { withAccessCode } from '@/lib/server/with-access-code';
-import { withCodexModelSettings } from '@/lib/server/model-config/codex-view';
+import { withAccountModelSettings } from '@/lib/server/model-config/account-view';
 /**
  * GET/PUT /api/model-config — the workspace's model settings (RFC #1701).
  *
@@ -47,7 +47,9 @@ async function GETHandler(req: NextRequest) {
   if (!isServerPersistenceConfigured()) return new Response('Not found', { status: 404 });
   return withRequestOwner(req, async ({ ownerId }, headers) => {
     const stored = await readWorkspaceModelConfig(await pool(), ownerId);
-    return NextResponse.json(await withCodexModelSettings(modelSettingsView(stored)), { headers });
+    return NextResponse.json(await withAccountModelSettings(modelSettingsView(stored)), {
+      headers,
+    });
   });
 }
 
@@ -114,7 +116,7 @@ async function PUTHandler(req: NextRequest) {
         clearKeys: keysClearedBy(change),
       });
       const stored = await readWorkspaceModelConfig(queryable, ownerId);
-      return NextResponse.json(await withCodexModelSettings(modelSettingsView(stored)), {
+      return NextResponse.json(await withAccountModelSettings(modelSettingsView(stored)), {
         headers,
       });
     } catch (error) {

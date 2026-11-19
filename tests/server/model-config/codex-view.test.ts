@@ -5,7 +5,7 @@ vi.mock('@/lib/server/codex/server-provider', () => ({
   getCodexNativeServerProvider: mocks.text,
   getCodexNativeImageProvider: mocks.image,
 }));
-import { withCodexModelSettings } from '@/lib/server/model-config/codex-view';
+import { withAccountModelSettings } from '@/lib/server/model-config/account-view';
 import type { ModelSettingsView } from '@/lib/server/model-config/settings';
 import { entryConfigured, serviceEntries } from '@/lib/model-settings/services';
 
@@ -70,7 +70,7 @@ describe('live Codex model settings view', () => {
 
   it('publishes account capabilities and fixed native images without persisting the live catalogue', async () => {
     const saved = savedView();
-    const view = await withCodexModelSettings(saved);
+    const view = await withAccountModelSettings(saved);
     expect(view.providers[0].connected).toBe(true);
     expect(view.providers[0].capabilities.chat?.models).toMatchObject([
       { id: 'gpt-live', capabilities: { vision: true, serviceTiers: ['priority'] } },
@@ -85,7 +85,7 @@ describe('live Codex model settings view', () => {
   it('disables disconnected OAuth choices despite a stale saved key and assignment', async () => {
     mocks.text.mockResolvedValue(null);
     mocks.image.mockResolvedValue(null);
-    const view = await withCodexModelSettings(savedView());
+    const view = await withAccountModelSettings(savedView());
     expect(view.slots.map((slot) => slot.effective.status)).toEqual(['invalid', 'invalid']);
     expect(view.providers[1].capabilities.image?.models).toEqual([]);
     expect(entryConfigured(serviceEntries(view, 'image', ['codex-image'])[0], false)).toBe(false);
@@ -94,7 +94,7 @@ describe('live Codex model settings view', () => {
 
   it('refuses an unavailable text model while keeping independent image authorization usable', async () => {
     mocks.text.mockResolvedValue(null);
-    const view = await withCodexModelSettings(savedView());
+    const view = await withAccountModelSettings(savedView());
     expect(view.slots[0].effective.status).toBe('invalid');
     expect(view.slots[1].effective.status).toBe('assigned');
     expect(view.providers[1].connected).toBe(true);

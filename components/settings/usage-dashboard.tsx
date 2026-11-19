@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/hooks/use-i18n';
 import { useTheme } from '@/lib/hooks/use-theme';
 import { formatUsageNumber } from '@/lib/utils/usage-number';
+import { ChatGPTPlanUsage } from './chatgpt-plan-usage';
 
 /** The trend chart's library, loaded when the dashboard first draws it. */
 async function loadUsageChartRuntime() {
@@ -189,6 +190,9 @@ export function UsageDashboard() {
   }, []);
 
   const totals = data?.totals;
+  const hasPlanUsage = data?.byModel?.some(
+    (bucket) => bucket.kind === 'llm' && bucket.key?.startsWith('chatgpt-plan:'),
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -228,6 +232,13 @@ export function UsageDashboard() {
           )}
         </div>
       ) : null}
+
+      {hasPlanUsage && (
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <span>{t('settings.providerNames.chatgpt-plan')}</span>
+          <ChatGPTPlanUsage t={t} />
+        </div>
+      )}
 
       {/* Daily request trend — unit-agnostic across modalities. */}
       <div className="rounded-lg border p-3">

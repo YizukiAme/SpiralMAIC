@@ -5,7 +5,7 @@
  */
 import { ModelAuthorizationError } from '@/lib/server/model-config/model-authorization';
 import { AudioProviderError } from '@/lib/audio/provider-error';
-import { isUpstreamQuotaExhausted, upstreamHttpStatus } from '@/lib/server/llm-error-response';
+import { upstreamQuotaCode, upstreamHttpStatus } from '@/lib/server/llm-error-response';
 import { ModelConfigurationError } from '@/lib/server/model-config/llm';
 import { WebSearchConfigError } from '@/lib/server/web-search-config';
 
@@ -39,9 +39,10 @@ export function runFailureCode(error: unknown): RunFailureCode {
   const status = upstreamHttpStatus(error);
   // The provider account's plan or balance, not the owner's quota: a host's
   // own quota failure has the code its `classifyFailure` answers.
-  if (isUpstreamQuotaExhausted(error)) {
+  const quotaCode = upstreamQuotaCode(error);
+  if (quotaCode) {
     return {
-      errorCode: 'PROVIDER_QUOTA_EXHAUSTED',
+      errorCode: quotaCode,
       ...(status !== undefined ? { statusCode: status } : {}),
     };
   }

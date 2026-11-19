@@ -30,7 +30,7 @@ interface CanvasAreaProps extends CanvasToolbarProps {
   /** Revisit keeps its own completion/report page; ordinary courses use CourseEnd. */
   readonly isCourseComplete?: boolean;
   readonly isGenerationFailed?: boolean;
-  readonly generationFailureMessage?: string;
+  readonly generationFailureMessage?: ReactNode;
   /** The pending scene will never be produced (its generation was interrupted). */
   readonly isGenerationInterrupted?: boolean;
   readonly onRetryGeneration?: () => void;

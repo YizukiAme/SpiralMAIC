@@ -9,6 +9,7 @@ export type BuiltInProviderId =
   | 'openai'
   | 'azure'
   | 'openai-codex'
+  | 'chatgpt-plan'
   | 'atlascloud'
   | 'anthropic'
   | 'bedrock'

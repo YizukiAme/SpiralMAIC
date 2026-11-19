@@ -86,24 +86,26 @@ function quotaResponse(body: unknown): boolean {
  * or an OpenAI-compatible quota code in the provider response. Never inferred
  * from a 429 or a message.
  */
-export function isUpstreamQuotaExhausted(error: unknown, seen = new Set<unknown>()): boolean {
-  if (!isRecord(error) || seen.has(error)) return false;
+export function upstreamQuotaCode(error: unknown, seen = new Set<unknown>()): string | undefined {
+  if (!isRecord(error) || seen.has(error)) return undefined;
   seen.add(error);
 
   // The last attempt is what the run reports; an earlier quota failure must
   // not replace a later provider failure with a different cause.
-  if (RetryError.isInstance(error)) return isUpstreamQuotaExhausted(error.lastError, seen);
+  if (RetryError.isInstance(error)) return upstreamQuotaCode(error.lastError, seen);
 
-  if (error instanceof ProviderQuotaExhaustedError) return true;
-  if (quotaResponse(error) || quotaResponse(error.data)) return true;
+  if (error instanceof ProviderQuotaExhaustedError) return error.publicCode;
+  if (quotaResponse(error) || quotaResponse(error.data)) return 'PROVIDER_QUOTA_EXHAUSTED';
   if (typeof error.responseBody === 'string') {
     try {
-      if (quotaResponse(JSON.parse(error.responseBody))) return true;
+      if (quotaResponse(JSON.parse(error.responseBody))) return 'PROVIDER_QUOTA_EXHAUSTED';
     } catch {
       // An unreadable/non-JSON response has no explicit quota signal.
     }
   }
-  return (
-    isUpstreamQuotaExhausted(error.cause, seen) || isUpstreamQuotaExhausted(error.lastError, seen)
-  );
+  return upstreamQuotaCode(error.cause, seen) ?? upstreamQuotaCode(error.lastError, seen);
+}
+
+export function isUpstreamQuotaExhausted(error: unknown): boolean {
+  return upstreamQuotaCode(error) !== undefined;
 }

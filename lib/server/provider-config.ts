@@ -1,3 +1,4 @@
+import { getProviderPreset } from '@/lib/config/provider-presets';
 import { presetIdFor } from '@/lib/config/preset-ids';
 import { WEB_SEARCH_PROVIDERS } from '@/lib/web-search/constants';
 import {
@@ -388,7 +389,6 @@ function collectDisabledProviders(yamlData: YamlData): Record<CapabilitySection,
 const DEFAULT_FILENAME = 'server-providers.yml';
 const OPENAI_IMAGE_PROVIDER_ID = 'openai-image';
 const ALIDOCMIND_PROVIDER_ID = 'alidocmind';
-const NATIVE_CODEX_PROVIDER_ID = 'openai-codex';
 const BEDROCK_PROVIDER_ID = 'bedrock';
 
 /** Cache keyed by YAML filename (empty string = default file). */
@@ -550,9 +550,10 @@ function buildConfig(yamlData: YamlData): ServerConfig {
     yamlData.providers,
   );
 
-  // Native Codex OAuth owns this ID. Generic YAML/env credentials must never
-  // turn it into a client-overridable OpenAI-compatible provider.
-  delete providers[NATIVE_CODEX_PROVIDER_ID];
+  // Account-backed adapters obtain credentials from the signed-in server session.
+  for (const id of Object.keys(providers)) {
+    if (getProviderPreset(id)?.credentialMode === 'oauth') delete providers[id];
+  }
 
   const webSearch = loadEnvSection(WEB_SEARCH_ENV_MAP, yamlData['web-search'], {
     keylessProviders: new Set(['brave', 'searxng']),

@@ -124,6 +124,18 @@ Gemini、Anthropic、Bedrock、DeepSeek、Qwen、Kimi、MiniMax、GLM、小米 M
 OpenRouter、Ollama、Lemonade 等也都可以用。配置清单见
 [`openmaic.example.yml`](openmaic.example.yml) 和 [`.env.example`](.env.example)。
 
+**使用自己的 ChatGPT 订阅（预览）**　单人部署可使用自己的 ChatGPT 套餐生成课程、参与课堂对话。支持 macOS、Linux 和挂载了持久化数据卷的 Docker。按上面的步骤配置 PostgreSQL，在 `.env.local` 中添加以下设置。
+
+```dotenv
+OPENMAIC_CHATGPT_PLAN_ENABLED=true
+OWNER_SINGLE_USER=true
+OPENMAIC_PUBLISH_ADDRESS=127.0.0.1
+```
+
+运行 `pnpm dev --hostname 127.0.0.1`，或使用只向本机发布端口的 Docker Compose。用浏览器打开 `http://127.0.0.1:3000`，进入「设置 → 模型服务 → ChatGPT Plan (Preview)」，点击「使用 ChatGPT 继续」。授权后，账户可用的模型会加入列表。可以选为默认模型，也可以只用于某个课程环节。达到套餐上限时，生成会暂停，并提供用量管理入口。SSH 部署请将应用端口转发到本机，再从该端口打开设置。此模式限单人使用，请保持端口仅本机可达。
+
+该预览支持流式文本和自定义函数工具。生成图片、语音等功能继续使用各自的服务配置。账户用量和撤销授权见 [ChatGPT 用量设置](https://chatgpt.com/settings/usage)，支持范围见 [OpenAI 预览说明](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations)。
+
 课堂聊天和 teach-back 现在统一走 Pi：Classroom 模型需要支持工具调用，Gemini 请用
 原生 Google 提供商。旧配置里如果留着 `NEXT_PUBLIC_PI_CHAT_ENABLED`，可以删掉了。
 

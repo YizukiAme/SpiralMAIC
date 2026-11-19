@@ -7,7 +7,7 @@
  * transport refuses redirects; deployment and default providers keep the
  * operator transport, which re-validates every redirect hop.
  */
-import { attachModelFallback } from '@/lib/ai/model-fallbacks';
+import { attachedModelFallback, attachModelFallback } from '@/lib/ai/model-fallbacks';
 import { getProviderPreset } from '@/lib/config/provider-presets';
 import { presetIdFor } from '@/lib/config/preset-ids';
 import { getModel, getProvider, isProviderKeyRequired } from '@/lib/ai/providers';
@@ -18,7 +18,7 @@ import type { ResolvedModel } from '@/lib/server/resolve-model';
 import type { CodexLogicalSession } from '@/lib/server/codex/logical-session';
 import { validateClientBaseUrl } from '@/lib/server/ssrf-guard';
 import type { ModelServiceTier, ProviderId, ThinkingConfig } from '@/lib/types/provider';
-import { resolveCodexLanguageModel } from './codex';
+import { resolveNativeLanguageModel } from './native-language';
 
 import { isPiGeminiCompatibleRoute, PiGeminiNativeRequiredError } from './pi-gemini-route';
 import { checkRequirement, type ResolvedModelTarget, type SlotResolution } from './resolve-slot';
@@ -61,14 +61,14 @@ export async function languageModelFor(
       `A chat model needs "providerId:modelId"`,
     );
   }
-  if (registryId === 'openai-codex') {
-    return resolveCodexLanguageModel({
-      modelId,
-      thinkingConfig,
-      ...request,
-      serverManaged: true,
-    });
-  }
+  const native = await resolveNativeLanguageModel({
+    providerId: registryId,
+    modelId,
+    thinkingConfig,
+    ...request,
+    serverManaged: true,
+  });
+  if (native) return native;
   const registered = getProvider(registryId);
   if (!registered) {
     throw new ModelConfigurationError(
@@ -178,6 +178,8 @@ export async function slotLanguageModel(
     throw new PiGeminiNativeRequiredError();
   }
   const resolved = await languageModelFor(resolution, resolution.thinking, request);
+  // An account grant can restrict billing to that account, even if a slot has a fallback.
+  if (attachedModelFallback(resolved.model)) return { ...resolved, resolution };
   // Retries go to the slot's fallback and nowhere else: none attached means none.
   const { fallback } = resolution;
   const fallbackUnmet =

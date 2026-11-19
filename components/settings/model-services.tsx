@@ -53,6 +53,7 @@ import { ASRSettings } from './asr-settings';
 import { ImageSettings } from './image-settings';
 import { PDFSettings } from './pdf-settings';
 import { ProviderConfigPanel } from './provider-config-panel';
+import { ChatGPTPlanSettings } from './chatgpt-plan-settings';
 import { CodexProviderSettings } from './codex-provider-settings';
 import { PINNED_PROVIDER_ID } from './provider-links';
 import { ProviderList } from './provider-list';
@@ -193,11 +194,13 @@ export function ModelServicesPanel({
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{name}</p>
             <p className="text-[11px] text-muted-foreground">
-              {configured
-                ? t('settings.modelServices.configuredHint')
-                : settable
-                  ? t('settings.modelServices.notConfiguredHint')
-                  : t('settings.modelServices.notConfigured')}
+              {entry.registryId === 'chatgpt-plan'
+                ? t('settings.chatgptPlan.preview')
+                : configured
+                  ? t('settings.modelServices.configuredHint')
+                  : settable
+                    ? t('settings.modelServices.notConfiguredHint')
+                    : t('settings.modelServices.notConfigured')}
             </p>
           </div>
         </div>
@@ -302,7 +305,9 @@ export function ModelServicesPanel({
           {header()}
           {panelProps && (
             <div className="mt-4" key={`${tab}:${entry!.id}`}>
-              {entry!.registryId === 'openai-codex' || entry!.registryId === 'codex-image' ? (
+              {entry!.registryId === 'chatgpt-plan' ? (
+                <ChatGPTPlanSettings {...panelProps} />
+              ) : entry!.registryId === 'openai-codex' || entry!.registryId === 'codex-image' ? (
                 <CodexProviderSettings capability={tab === 'image' ? 'image' : 'chat'} />
               ) : (
                 <>

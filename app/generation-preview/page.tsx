@@ -25,6 +25,8 @@ import { createLogger } from '@/lib/logger';
 import { RunApiError, runApiErrorText } from '@/lib/generation-run-client/api';
 import { toast } from 'sonner';
 import { runFailureText, type FailureText } from '@/lib/generation-run-client/failure-message';
+import { CHATGPT_PLAN_LIMIT } from '@/lib/ai/chatgpt-plan';
+import { ChatGPTPlanUsage } from '@/components/settings/chatgpt-plan-usage';
 import { confirmOutline, holdOutline, retryPausedRun } from '@/lib/generation-run-client/commands';
 import { nextPreviewPhase, type PreviewPhase } from '@/lib/generation-run-client/outline-review';
 import { previewStepIds, previewStepIndex } from '@/lib/generation-run-client/preview-steps';
@@ -354,6 +356,7 @@ function CourseGenerationPreview() {
     commandError ??
     (view.state === 'paused' && view.error ? failureSentence(runFailureText(view.error)) : null);
   const paused = view.state === 'paused';
+  const planLimit = paused && view.error?.errorCode === CHATGPT_PLAN_LIMIT;
   const statusMessage = view.outlineRetrying
     ? t('generation.outlineRetrying')
     : retryQueued
@@ -562,11 +565,13 @@ function CourseGenerationPreview() {
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="flex w-full max-w-sm gap-3"
+                className="flex w-full max-w-sm flex-wrap items-center justify-center gap-3"
               >
+                {planLimit && <ChatGPTPlanUsage t={t} primary />}
                 {paused && (
                   <Button
                     size="lg"
+                    variant={planLimit ? 'outline' : 'default'}
                     className="h-12 flex-1"
                     onClick={handleRetry}
                     disabled={isRetrying}

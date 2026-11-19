@@ -1,5 +1,5 @@
 import { withAccessCode } from '@/lib/server/with-access-code';
-import { withCodexModelSettings } from '@/lib/server/model-config/codex-view';
+import { withAccountModelSettings } from '@/lib/server/model-config/account-view';
 /**
  * POST /api/model-config/import — merge settings a browser kept into the
  * workspace (RFC #1701): the one-way import of the provider settings earlier
@@ -80,7 +80,7 @@ async function POSTHandler(req: NextRequest) {
           {
             imported: result.imported,
             skipped: result.skipped,
-            view: await withCodexModelSettings(modelSettingsView(stored)),
+            view: await withAccountModelSettings(modelSettingsView(stored)),
           },
           { headers },
         );

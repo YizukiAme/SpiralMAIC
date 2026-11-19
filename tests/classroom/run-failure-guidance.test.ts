@@ -31,7 +31,11 @@ vi.mock('@/lib/hooks/use-i18n', () => ({
 vi.mock('@/components/stage', () => ({
   Stage: (props: Record<string, unknown>) => {
     run.stageProps = props;
-    return createElement('div', { 'data-testid': 'stage' });
+    return createElement(
+      'div',
+      { 'data-testid': 'stage' },
+      props.generationFailureMessage as ReactNode,
+    );
   },
 }));
 vi.mock('@/lib/hooks/use-theme', () => ({
@@ -131,6 +135,13 @@ async function renderClassroom() {
 }
 
 describe('a paused run’s failure, in its classroom', () => {
+  it('opens ChatGPT usage settings from the pending scene when its plan reaches the limit', async () => {
+    run.view = pausedRun({ errorCode: 'subscription_sharing_usage_limit_exceeded' });
+    run.generatingOutlines = [outline(4)];
+    await renderClassroom();
+    const link = document.querySelector('a[href="https://chatgpt.com/settings/usage"]');
+    expect(link?.textContent).toContain('settings.chatgptPlan.manageUsage');
+  });
   it('gives the pending card of the scene the run stopped at the quota guidance', async () => {
     run.view = pausedRun();
     run.generatingOutlines = [outline(4)];

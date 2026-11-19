@@ -191,8 +191,7 @@ const TEMPORARY_VENDOR_DEBT: readonly AllowedVendorDebt[] = [
       // Includes the retired grouping sentinel import and exact migration comparison.
       ['qwen', 22],
       // The image fallback now reads IMAGE_OPENAI_MODELS for authorization.
-      ['openai', 25],
-      ['codex', 3],
+      ['openai', 24],
       ['azure', 6],
       ['atlascloud', 2],
       ['anthropic', 2],
@@ -355,6 +354,7 @@ const GENERIC_ID_PARTS = new Set([
   'ocr',
   'pdf',
   'plain',
+  'plan',
   'search',
   'text',
   'tts',

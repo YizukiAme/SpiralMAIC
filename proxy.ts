@@ -1,3 +1,7 @@
+import {
+  chatGPTPlanUnavailableReason,
+  localPlanOrigin,
+} from '@/lib/server/chatgpt-plan/deployment';
 import { NextRequest, NextResponse } from 'next/server';
 import { isAgentRuntimeConfigured, isWorkbenchEnabled } from '@/lib/config/feature-flags';
 import { ACCESS_TOKEN_COOKIE, verifyAccessToken } from '@/lib/server/access-token';
@@ -23,6 +27,25 @@ function next(request: NextRequest, identity: NavigationIdentity | undefined): N
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // A background generation job no longer has the browser request. Enforce the
+  // local installation boundary at ingress, before any API can enqueue it.
+  if (pathname.startsWith('/api/') && chatGPTPlanUnavailableReason() === null) {
+    const local = localPlanOrigin(request);
+    const origin = request.headers.get('origin');
+    const site = request.headers.get('sec-fetch-site');
+    if (
+      !local ||
+      (origin && origin !== local.origin) ||
+      site === 'cross-site' ||
+      site === 'same-site'
+    ) {
+      return NextResponse.json(
+        { error: 'This personal installation accepts same-origin local requests only.' },
+        { status: 403, headers: { 'Cache-Control': 'no-store' } },
+      );
+    }
+  }
 
   // This machine-only route verifies its own signed gateway request in Node.
   if (pathname === '/api/sandbox/preview/resolve') return NextResponse.next();

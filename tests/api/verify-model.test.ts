@@ -106,6 +106,48 @@ describe('POST /api/verify-model', () => {
     });
   }
 
+  it('allows retrying a temporary ChatGPT verification outage for both a saved provider and a direct model', async () => {
+    const { PlanOAuthError } = await import('@/lib/server/chatgpt-plan/oauth');
+    const saved = await import('@/lib/server/model-config/saved-provider');
+    const issue = new PlanOAuthError('Temporary identity verification outage', 'temporary');
+    const loader = vi.spyOn(saved, 'savedLanguageModel').mockRejectedValueOnce(issue);
+    try {
+      mocks.resolveModel.mockRejectedValueOnce(issue);
+      for (const body of [
+        { provider: 'subscription', model: 'visible' },
+        { model: 'chatgpt-plan:visible' },
+      ]) {
+        const res = await postVerifyModel(body);
+        expect(res.status).toBe(503);
+        expect(await res.json()).toMatchObject({ errorCode: 'UPSTREAM_ERROR' });
+      }
+    } finally {
+      loader.mockRestore();
+    }
+  });
+
+  it.each([
+    [false, 'rate_limited'],
+    [true, 'subscription_sharing_usage_limit_exceeded'],
+  ])(
+    'distinguishes a temporary ChatGPT 429 from exhausted plan usage (exhausted=%s)',
+    async (exhausted, reason) => {
+      const { ProviderQuotaExhaustedError } = await import('@/lib/server/provider-quota');
+      const cause = exhausted
+        ? new ProviderQuotaExhaustedError('chatgpt-plan', 'plan cap')
+        : undefined;
+      mocks.callLLM.mockRejectedValue(
+        Object.assign(new Error('private upstream details', { cause }), { statusCode: 429 }),
+      );
+      const res = await postVerifyModel({ model: 'chatgpt-plan:visible-model' });
+      expect(res.status).toBe(429);
+      const json = await res.json();
+      expect(json).toMatchObject({ errorCode: 'RATE_LIMITED', reason });
+      expect(json.error.includes('chatgpt.com/settings/usage')).toBe(exhausted);
+      expect(json.error).not.toContain('private upstream details');
+    },
+  );
+
   it.each([
     [401, 'API key is invalid or expired'],
     [403, 'API key is invalid or expired'],

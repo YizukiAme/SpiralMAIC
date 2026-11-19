@@ -100,6 +100,27 @@ function render(view: RunView) {
   act(() => root!.render(createElement(GenerationPreviewPage)));
 }
 
+it('links a paused ChatGPT plan run to its usage settings before offering a retry', () => {
+  render(
+    viewFromSnapshot(
+      snapshot({
+        state: 'paused',
+        error: {
+          step: 'outline',
+          errorCode: 'subscription_sharing_usage_limit_exceeded',
+          statusCode: 429,
+          message: '',
+        },
+      }),
+    ),
+  );
+  const usage = host.querySelector('a[href="https://chatgpt.com/settings/usage"]');
+  const retry = host.querySelector('[data-testid="generation-retry"]');
+  expect(usage?.textContent).toContain(enUS.settings.chatgptPlan.manageUsage);
+  expect(retry).toBeTruthy();
+  expect(usage!.compareDocumentPosition(retry!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
 const outlines = [outline(0, 'Light'), outline(1, 'Sugar')];
 const ready = { outlines, languageDirective: 'English', taskEngineMode: false };
 

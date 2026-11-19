@@ -1,3 +1,4 @@
+import { chatGPTPlanCatalog } from '@/lib/server/chatgpt-plan/catalog';
 import { withAccessCode } from '@/lib/server/with-access-code';
 import {
   getServerProviders,
@@ -34,6 +35,13 @@ async function GETHandler() {
       string,
       { models?: string[]; fastModels?: string[]; modelCatalog?: ModelInfo[] }
     > = getServerProviders();
+    const plan = await chatGPTPlanCatalog();
+    if (plan.connected && plan.models.length) {
+      providers['chatgpt-plan'] = {
+        models: plan.models.map((model) => model.id),
+        modelCatalog: plan.models,
+      };
+    }
     const image = getServerImageProviders();
     // This ID is OAuth-owned. A YAML entry must never spoof connected state.
     delete image['codex-image'];

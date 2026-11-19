@@ -107,11 +107,21 @@ export interface ProviderView {
   key?: { set: boolean; mask?: string; unreadable?: boolean };
 }
 
+export type ModelCatalogError =
+  | 'permission'
+  | 'expired'
+  | 'forbidden'
+  | 'limit'
+  | 'rateLimited'
+  | 'serviceUnavailable';
+
 export type CapabilityModels = Partial<
   Record<
     SlotCapability,
     {
       models: CatalogueModel[];
+      /** Recovery for a live model list. Successful lists may be empty. */
+      catalogError?: ModelCatalogError;
       /** The capability registry's entry that serves it (for names, icons and voices). */
       registryId?: string;
     }
