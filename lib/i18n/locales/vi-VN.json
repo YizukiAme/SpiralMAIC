@@ -1476,7 +1476,7 @@
     "addProviderButton": "Thêm",
     "addProviderDialog": "Thêm nhà cung cấp model",
     "providerName": "Tên",
-    "providerNamePlaceholder": "ví dụ: Proxy OpenAI của tôi",
+    "providerNamePlaceholder": "ví dụ: my-relay",
     "providerApiMode": "Giao thức API",
     "apiModeOpenAI": "Giao thức OpenAI",
     "apiModeAnthropic": "Giao thức Claude",
@@ -1969,6 +1969,9 @@
       "title": "Thiết lập gói token",
       "desc": "Chọn nhà cung cấp gói token và nhập khóa — hệ thống sẽ tự cấu hình mọi loại nội dung tương thích (model ngôn ngữ / ảnh / video / giọng nói / tìm web / lấy trang web).",
       "selectPlan": "Chọn nhà cung cấp",
+      "region": "Khu vực",
+      "regionHintDomestic": "Dành cho tài khoản trên trang Trung Quốc đại lục",
+      "regionHintInternational": "Dành cho tài khoản trên trang quốc tế",
       "apiKey": "Khóa API",
       "updateKey": "Cập nhật khóa",
       "modelsCount": "{{n}} model",
@@ -2187,10 +2190,11 @@
       "showKey": "Hiện khóa",
       "hideKey": "Ẩn khóa",
       "inUse": "Đang dùng",
-      "modelFromCatalogue": "Tên, khả năng và cửa sổ ngữ cảnh của mô hình lấy từ danh mục tích hợp.",
+      "modelFromCatalogue": "Tên và khả năng của mô hình lấy từ danh mục tích hợp.",
       "modelWhenInUse": "Được dùng khi dịch vụ này được chọn trong cấu hình mô hình khóa học.",
       "planServer": "Do máy chủ cấu hình",
       "providerIdHint": "Lưu với tên \"{{id}}\"",
+      "providerNameNeedsLatin": "Tên cần có ít nhất một chữ cái a–z hoặc chữ số để được lưu làm ID.",
       "openaiCompatible": "Tương thích OpenAI",
       "notNarration": "Dịch vụ này không phải giọng thuyết minh của không gian làm việc.",
       "useForNarration": "Dùng cho thuyết minh",
@@ -2390,7 +2394,11 @@
     "qwenCloneNeedsReclone": "Cần nhân bản lại",
     "qwenCloneRecloneRequired": "Giọng nói đã lưu này không tương thích với mô hình nhân bản hiện tại. Hãy tải lên lại âm thanh tham chiếu để nhân bản lại giọng nói.",
     "autoConfirmRecommended": "Tự động xác nhận câu trả lời đề xuất",
-    "autoConfirmRecommendedDesc": "Khi tác nhân đặt câu hỏi kèm phương án đề xuất, phương án đó sẽ được chọn sau một khoảng đếm ngược ngắn nếu bạn không phản hồi. Mọi thao tác đều dừng đếm ngược."
+    "autoConfirmRecommendedDesc": "Khi tác nhân đặt câu hỏi kèm phương án đề xuất, phương án đó sẽ được chọn sau một khoảng đếm ngược ngắn nếu bạn không phản hồi. Mọi thao tác đều dừng đếm ngược.",
+    "contextWindowTokens": "Cửa sổ ngữ cảnh (token)",
+    "contextWindowTokensPlaceholder": "vd: 1000000",
+    "contextWindowHint": "Tùy chọn. Chỉ áp dụng cho mô hình mà danh mục tích hợp không biết; dùng cho nén và kiểm tra ngân sách ngữ cảnh. Để trống sẽ dùng giá trị mặc định.",
+    "contextWindowInvalid": "Nhập số nguyên dương token, hoặc để trống."
   },
   "profile": {
     "title": "Trang cá nhân",
@@ -2843,6 +2851,10 @@
         }
       },
       "editDone": "Bắt đầu sửa"
+    },
+    "mobile": {
+      "openMenu": "Mở điều hướng",
+      "closeMenu": "Đóng điều hướng"
     }
   },
   "workbench": {
@@ -3580,7 +3592,10 @@
         "environment": "Chờ môi trường học tập sẵn sàng trước khi bắt đầu. Nếu chuẩn bị thất bại, hãy thử lại ở phía trên.",
         "unsaved": "Các tệp dự án có thay đổi chưa lưu. Lưu hoặc bỏ các thay đổi trước khi bắt đầu.",
         "preparing": "Đang chuẩn bị không gian làm việc. Vui lòng chờ trước khi bắt đầu."
-      }
+      },
+      "singleFlow": "Quy trình thực hiện dự án",
+      "concepts": "Khái niệm kỹ thuật",
+      "deliverables": "Chức năng đạt được"
     },
     "journey": {
       "currentMilestone": "Giai đoạn hiện tại",

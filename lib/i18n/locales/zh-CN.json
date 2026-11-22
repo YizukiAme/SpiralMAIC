@@ -1476,7 +1476,7 @@
     "addProviderButton": "添加",
     "addProviderDialog": "添加模型提供方",
     "providerName": "名称",
-    "providerNamePlaceholder": "例如：我的OpenAI代理",
+    "providerNamePlaceholder": "例如：my-relay",
     "providerApiMode": "API 模式",
     "apiModeOpenAI": "OpenAI 协议",
     "apiModeAnthropic": "Claude 协议",
@@ -1969,6 +1969,9 @@
       "title": "Token Plan 一键配置",
       "desc": "选择你的 Token Plan 服务商并填入密钥，将自动配置所有已适配的模态(语言模型/图像/视频/语音/网络搜索/网页抓取)。",
       "selectPlan": "选择服务商",
+      "region": "服务区域",
+      "regionHintDomestic": "适用于国内站账号",
+      "regionHintInternational": "适用于海外站账号",
       "apiKey": "API 密钥",
       "updateKey": "更新密钥",
       "modelsCount": "{{n}} 个模型",
@@ -2187,10 +2190,11 @@
       "showKey": "显示密钥",
       "hideKey": "隐藏密钥",
       "inUse": "使用中",
-      "modelFromCatalogue": "模型名称、能力与上下文窗口来自内置目录。",
+      "modelFromCatalogue": "模型名称与能力来自内置目录。",
       "modelWhenInUse": "在「课程模型配置」中选用此服务后生效。",
       "planServer": "由服务器配置",
       "providerIdHint": "保存为「{{id}}」",
+      "providerNameNeedsLatin": "名称需包含英文字母或数字，否则无法转换为 id 保存。",
       "openaiCompatible": "OpenAI 兼容",
       "notNarration": "此服务不是当前工作区的旁白语音。",
       "useForNarration": "用作旁白语音",
@@ -2390,7 +2394,11 @@
     "qwenCloneNeedsReclone": "需重新克隆",
     "qwenCloneRecloneRequired": "此音色与当前克隆模型不兼容，请重新上传原始参考音频进行克隆。",
     "autoConfirmRecommended": "自动确认推荐选项",
-    "autoConfirmRecommendedDesc": "Agent 提问并给出推荐选项时，若你一段时间内没有操作，倒计时结束后自动选择推荐项。任何操作都会停止倒计时。"
+    "autoConfirmRecommendedDesc": "Agent 提问并给出推荐选项时，若你一段时间内没有操作，倒计时结束后自动选择推荐项。任何操作都会停止倒计时。",
+    "contextWindowTokens": "上下文窗口（tokens）",
+    "contextWindowTokensPlaceholder": "例如：1000000",
+    "contextWindowHint": "可选。仅对内置目录不认识的模型生效，供压缩与上下文预算检查使用；留空则使用默认值。",
+    "contextWindowInvalid": "请输入正整数 token 数，或留空。"
   },
   "profile": {
     "title": "个人资料",
@@ -2843,6 +2851,10 @@
         }
       },
       "editDone": "开始编辑"
+    },
+    "mobile": {
+      "openMenu": "打开导航",
+      "closeMenu": "关闭导航"
     }
   },
   "workbench": {
@@ -3580,7 +3592,10 @@
         "environment": "学习环境尚未就绪，请等待就绪后再开始学习；若准备失败，请在上方重试。",
         "unsaved": "项目文件有未保存的更改，请先保存或放弃更改，再开始学习。",
         "preparing": "工作台正在准备中，请稍候再开始学习。"
-      }
+      },
+      "singleFlow": "项目实施流程",
+      "concepts": "工程知识",
+      "deliverables": "功能成果"
     },
     "journey": {
       "currentMilestone": "当前阶段",

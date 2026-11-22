@@ -1460,7 +1460,7 @@
     "addProviderButton": "新增",
     "addProviderDialog": "新增模型供應商",
     "providerName": "名稱",
-    "providerNamePlaceholder": "例如：我的OpenAI代理",
+    "providerNamePlaceholder": "例如：my-relay",
     "providerApiMode": "API 模式",
     "apiModeOpenAI": "OpenAI 協定",
     "apiModeAnthropic": "Claude 協定",
@@ -1953,6 +1953,9 @@
       "title": "Token Plan 一鍵設定",
       "desc": "選擇你的 Token Plan 服務商並填入金鑰，將自動設定所有已適配的模態（語言模型/影像/影片/語音/網路搜尋/網頁擷取）。",
       "selectPlan": "選擇服務商",
+      "region": "服務區域",
+      "regionHintDomestic": "適用於國內站帳號",
+      "regionHintInternational": "適用於海外站帳號",
       "apiKey": "API 金鑰",
       "updateKey": "更新金鑰",
       "modelsCount": "{{n}} 個模型",
@@ -2171,10 +2174,11 @@
       "showKey": "顯示金鑰",
       "hideKey": "隱藏金鑰",
       "inUse": "使用中",
-      "modelFromCatalogue": "模型名稱、能力與上下文視窗來自內建目錄。",
+      "modelFromCatalogue": "模型名稱與能力來自內建目錄。",
       "modelWhenInUse": "在「課程模型設定」中選用此服務後生效。",
       "planServer": "由伺服器設定",
       "providerIdHint": "儲存為「{{id}}」",
+      "providerNameNeedsLatin": "名稱需包含英文字母或數字，否則無法轉換為 id 儲存。",
       "openaiCompatible": "OpenAI 相容",
       "notNarration": "此服務不是目前工作區的旁白語音。",
       "useForNarration": "用作旁白語音",
@@ -2374,7 +2378,11 @@
     "qwenCloneNeedsReclone": "需重新複刻",
     "qwenCloneRecloneRequired": "此音色與目前的複刻模型不相容，請重新上傳原始參考音訊進行複刻。",
     "autoConfirmRecommended": "自動確認推薦選項",
-    "autoConfirmRecommendedDesc": "Agent 提問並給出推薦選項時，若你一段時間內沒有操作，倒數結束後自動選擇推薦項。任何操作都會停止倒數。"
+    "autoConfirmRecommendedDesc": "Agent 提問並給出推薦選項時，若你一段時間內沒有操作，倒數結束後自動選擇推薦項。任何操作都會停止倒數。",
+    "contextWindowTokens": "上下文視窗（tokens）",
+    "contextWindowTokensPlaceholder": "例如：1000000",
+    "contextWindowHint": "可選。僅對內建目錄不認識的模型生效，供壓縮與上下文預算檢查使用；留空則使用預設值。",
+    "contextWindowInvalid": "請輸入正整數 token 數，或留空。"
   },
   "profile": {
     "title": "個人資料",
@@ -2843,6 +2851,10 @@
         }
       },
       "editDone": "開始編輯"
+    },
+    "mobile": {
+      "openMenu": "開啟導覽",
+      "closeMenu": "關閉導覽"
     }
   },
   "workbench": {
@@ -3580,7 +3592,10 @@
         "environment": "學習環境尚未就緒，請等待就緒後再開始學習；若準備失敗，請在上方重試。",
         "unsaved": "專案檔案有未儲存的變更，請先儲存或捨棄變更，再開始學習。",
         "preparing": "工作台正在準備中，請稍候再開始學習。"
-      }
+      },
+      "singleFlow": "專案實施流程",
+      "concepts": "工程知識",
+      "deliverables": "功能成果"
     },
     "journey": {
       "currentMilestone": "目前階段",

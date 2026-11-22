@@ -1476,7 +1476,7 @@
     "addProviderButton": "Ajouter",
     "addProviderDialog": "Ajouter un fournisseur de modèles",
     "providerName": "Nom",
-    "providerNamePlaceholder": "par exemple, Mon proxy OpenAI",
+    "providerNamePlaceholder": "par exemple, my-relay",
     "providerApiMode": "Mode d’API",
     "apiModeOpenAI": "Protocole OpenAI",
     "apiModeAnthropic": "Protocole Claude",
@@ -1969,6 +1969,9 @@
       "title": "Configuration du forfait de jetons",
       "desc": "Choisissez votre fournisseur de forfait de jetons et saisissez la clé : toutes les modalités prises en charge sont configurées automatiquement (LLM, image, vidéo, parole, recherche web, récupération web).",
       "selectPlan": "Choisir un fournisseur",
+      "region": "Région",
+      "regionHintDomestic": "Pour les comptes du site de Chine continentale",
+      "regionHintInternational": "Pour les comptes du site international",
       "apiKey": "Clé d’API",
       "updateKey": "Mettre à jour la clé",
       "modelsCount": "{{n}} modèles",
@@ -2187,10 +2190,11 @@
       "showKey": "Afficher la clé",
       "hideKey": "Masquer la clé",
       "inUse": "Utilisé",
-      "modelFromCatalogue": "Le nom, les capacités et la fenêtre de contexte du modèle proviennent du catalogue intégré.",
+      "modelFromCatalogue": "Le nom et les capacités du modèle proviennent du catalogue intégré.",
       "modelWhenInUse": "Utilisé une fois ce service sélectionné dans la configuration des modèles du cours.",
       "planServer": "Configuré par le serveur",
       "providerIdHint": "Enregistré sous « {{id}} »",
+      "providerNameNeedsLatin": "Le nom doit contenir au moins une lettre a–z ou un chiffre pour être enregistré comme identifiant.",
       "openaiCompatible": "Compatible OpenAI",
       "notNarration": "Ce service n'est pas la narration de l'espace de travail.",
       "useForNarration": "Utiliser pour la narration",
@@ -2390,7 +2394,11 @@
     "qwenCloneNeedsReclone": "À cloner à nouveau",
     "qwenCloneRecloneRequired": "Cette voix enregistrée n’est pas compatible avec le modèle de clonage actuel. Importez à nouveau son audio de référence pour la cloner.",
     "autoConfirmRecommended": "Confirmer automatiquement les réponses recommandées",
-    "autoConfirmRecommendedDesc": "Quand l’agent pose une question avec une option recommandée, elle est choisie après un court compte à rebours si vous ne répondez pas. Toute interaction l’arrête."
+    "autoConfirmRecommendedDesc": "Quand l’agent pose une question avec une option recommandée, elle est choisie après un court compte à rebours si vous ne répondez pas. Toute interaction l’arrête.",
+    "contextWindowTokens": "Fenêtre de contexte (tokens)",
+    "contextWindowTokensPlaceholder": "ex. 1000000",
+    "contextWindowHint": "Facultatif. Ne s'applique qu'aux modèles inconnus du catalogue intégré ; la compaction et la vérification du budget de contexte l'utilisent. Laissez vide pour la valeur par défaut.",
+    "contextWindowInvalid": "Saisissez un nombre entier positif de tokens, ou laissez vide."
   },
   "profile": {
     "title": "Profil",
@@ -2843,6 +2851,10 @@
         }
       },
       "editDone": "Commencer"
+    },
+    "mobile": {
+      "openMenu": "Ouvrir la navigation",
+      "closeMenu": "Fermer la navigation"
     }
   },
   "workbench": {
@@ -3580,7 +3592,10 @@
         "environment": "Attendez que l’environnement d’apprentissage soit prêt avant de commencer. Si la préparation a échoué, réessayez ci-dessus.",
         "unsaved": "Les fichiers du projet contiennent des modifications non enregistrées. Enregistrez-les ou annulez-les avant de commencer.",
         "preparing": "Préparation de l’espace de travail. Patientez avant de commencer."
-      }
+      },
+      "singleFlow": "Déroulement du projet",
+      "concepts": "Notions d’ingénierie",
+      "deliverables": "Résultats fonctionnels"
     },
     "journey": {
       "currentMilestone": "Étape actuelle",

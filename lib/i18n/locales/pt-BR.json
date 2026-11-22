@@ -1476,7 +1476,7 @@
     "addProviderButton": "Adicionar",
     "addProviderDialog": "Adicionar Provedor de Modelo",
     "providerName": "Nome",
-    "providerNamePlaceholder": "ex.: Meu Proxy OpenAI",
+    "providerNamePlaceholder": "ex.: my-relay",
     "providerApiMode": "Modo da API",
     "apiModeOpenAI": "Protocolo OpenAI",
     "apiModeAnthropic": "Protocolo Claude",
@@ -1969,6 +1969,9 @@
       "title": "Token Plan Setup",
       "desc": "Pick your token plan provider and enter the key — it auto-configures every adapted modality (LLM/image/video/speech/web search/web fetch).",
       "selectPlan": "Select Provider",
+      "region": "Região",
+      "regionHintDomestic": "Para contas do site da China continental",
+      "regionHintInternational": "Para contas do site internacional",
       "apiKey": "API Key",
       "updateKey": "Update key",
       "modelsCount": "{{n}} models",
@@ -2187,10 +2190,11 @@
       "showKey": "Mostrar chave",
       "hideKey": "Ocultar chave",
       "inUse": "Em uso",
-      "modelFromCatalogue": "O nome, as capacidades e a janela de contexto do modelo vêm do catálogo integrado.",
+      "modelFromCatalogue": "O nome e as capacidades do modelo vêm do catálogo integrado.",
       "modelWhenInUse": "Usado quando este serviço é selecionado na configuração de modelos do curso.",
       "planServer": "Configurado pelo servidor",
       "providerIdHint": "Salvo como \"{{id}}\"",
+      "providerNameNeedsLatin": "O nome precisa de pelo menos uma letra a–z ou um dígito para ser salvo como identificador.",
       "openaiCompatible": "Compatível com OpenAI",
       "notNarration": "Este serviço não é a narração do espaço de trabalho.",
       "useForNarration": "Usar para a narração",
@@ -2390,7 +2394,11 @@
     "qwenCloneNeedsReclone": "Requer nova clonagem",
     "qwenCloneRecloneRequired": "Esta voz salva não é compatível com o modelo de clonagem atual. Envie o áudio de referência novamente para cloná-la outra vez.",
     "autoConfirmRecommended": "Confirmar automaticamente respostas recomendadas",
-    "autoConfirmRecommendedDesc": "Quando o agente faz uma pergunta com uma opção recomendada, ela é escolhida após uma breve contagem regressiva se você não responder. Qualquer interação interrompe a contagem."
+    "autoConfirmRecommendedDesc": "Quando o agente faz uma pergunta com uma opção recomendada, ela é escolhida após uma breve contagem regressiva se você não responder. Qualquer interação interrompe a contagem.",
+    "contextWindowTokens": "Janela de contexto (tokens)",
+    "contextWindowTokensPlaceholder": "ex.: 1000000",
+    "contextWindowHint": "Opcional. Aplica-se apenas a modelos que o catálogo integrado não conhece; a compactação e a verificação do orçamento de contexto o utilizam. Deixe vazio para o padrão.",
+    "contextWindowInvalid": "Informe um número inteiro positivo de tokens ou deixe vazio."
   },
   "profile": {
     "title": "Perfil",
@@ -2843,6 +2851,10 @@
         }
       },
       "editDone": "Começar a editar"
+    },
+    "mobile": {
+      "openMenu": "Abrir navegação",
+      "closeMenu": "Fechar navegação"
     }
   },
   "workbench": {
@@ -3580,7 +3592,10 @@
         "environment": "Aguarde o ambiente de aprendizagem ficar pronto antes de começar. Se a preparação falhou, tente novamente acima.",
         "unsaved": "Os arquivos do projeto têm alterações não salvas. Salve ou descarte as alterações antes de começar.",
         "preparing": "Preparando o espaço de trabalho. Aguarde antes de começar."
-      }
+      },
+      "singleFlow": "Etapas do projeto",
+      "concepts": "Conceitos de engenharia",
+      "deliverables": "Resultados funcionais"
     },
     "journey": {
       "currentMilestone": "Etapa atual",

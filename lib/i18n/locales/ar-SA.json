@@ -1476,7 +1476,7 @@
     "addProviderButton": "إضافة",
     "addProviderDialog": "إضافة مزوّد نماذج",
     "providerName": "الاسم",
-    "providerNamePlaceholder": "مثلاً: بروكسي OpenAI الخاص بي",
+    "providerNamePlaceholder": "مثلاً، my-relay",
     "providerApiMode": "وضع API",
     "apiModeOpenAI": "بروتوكول OpenAI",
     "apiModeAnthropic": "بروتوكول Claude",
@@ -1969,6 +1969,9 @@
       "title": "Token Plan Setup",
       "desc": "Pick your token plan provider and enter the key — it auto-configures every adapted modality (LLM/image/video/speech/web search/web fetch).",
       "selectPlan": "Select Provider",
+      "region": "المنطقة",
+      "regionHintDomestic": "لحسابات موقع البر الرئيسي الصيني",
+      "regionHintInternational": "لحسابات الموقع الدولي",
       "apiKey": "API Key",
       "updateKey": "Update key",
       "modelsCount": "{{n}} models",
@@ -2187,10 +2190,11 @@
       "showKey": "إظهار المفتاح",
       "hideKey": "إخفاء المفتاح",
       "inUse": "قيد الاستخدام",
-      "modelFromCatalogue": "يأتي اسم النموذج وقدراته ونافذة السياق من الكتالوج المدمج.",
+      "modelFromCatalogue": "يأتي اسم النموذج وقدراته من الكتالوج المدمج.",
       "modelWhenInUse": "يُستخدم عند اختيار هذه الخدمة في إعدادات نماذج الدورة.",
       "planServer": "مهيأ من الخادم",
       "providerIdHint": "يُحفظ باسم \"{{id}}\"",
+      "providerNameNeedsLatin": "يجب أن يحتوي الاسم على حرف لاتيني (a–z) أو رقم واحد على الأقل حتى يُحفظ كمعرّف.",
       "openaiCompatible": "متوافق مع OpenAI",
       "notNarration": "هذه الخدمة ليست صوت السرد لمساحة العمل.",
       "useForNarration": "استخدامها للسرد",
@@ -2390,7 +2394,11 @@
     "qwenCloneNeedsReclone": "يلزم إعادة الاستنساخ",
     "qwenCloneRecloneRequired": "هذا الصوت المحفوظ غير متوافق مع نموذج الاستنساخ الحالي. ارفع التسجيل الصوتي المرجعي مرة أخرى لاستنساخه من جديد.",
     "autoConfirmRecommended": "تأكيد الإجابات الموصى بها تلقائيًا",
-    "autoConfirmRecommendedDesc": "عندما يطرح الوكيل سؤالًا مع خيار موصى به، يتم اختياره بعد عد تنازلي قصير إذا لم تستجب. أي تفاعل يوقف العد التنازلي."
+    "autoConfirmRecommendedDesc": "عندما يطرح الوكيل سؤالًا مع خيار موصى به، يتم اختياره بعد عد تنازلي قصير إذا لم تستجب. أي تفاعل يوقف العد التنازلي.",
+    "contextWindowTokens": "نافذة السياق (رموز)",
+    "contextWindowTokensPlaceholder": "مثلاً، 1000000",
+    "contextWindowHint": "اختياري. ينطبق فقط على النماذج التي لا يعرفها الكتالوج المدمج؛ يُستخدم في الضغط والتحقق من ميزانية السياق. اتركه فارغاً للقيمة الافتراضية.",
+    "contextWindowInvalid": "أدخل عدداً صحيحاً موجباً من الرموز، أو اتركه فارغاً."
   },
   "profile": {
     "title": "الملف الشخصي",
@@ -2843,6 +2851,10 @@
         }
       },
       "editDone": "ابدأ التحرير"
+    },
+    "mobile": {
+      "openMenu": "فتح التنقل",
+      "closeMenu": "إغلاق التنقل"
     }
   },
   "workbench": {
@@ -3580,7 +3592,10 @@
         "environment": "انتظر حتى تصبح بيئة التعلّم جاهزة قبل البدء. إذا فشل الإعداد، فأعد المحاولة من الأعلى.",
         "unsaved": "توجد تغييرات غير محفوظة في ملفات المشروع. احفظها أو تجاهلها قبل البدء.",
         "preparing": "جارٍ تجهيز مساحة العمل. يُرجى الانتظار قبل البدء."
-      }
+      },
+      "singleFlow": "سير عمل المشروع",
+      "concepts": "مفاهيم هندسية",
+      "deliverables": "النتائج الوظيفية"
     },
     "journey": {
       "currentMilestone": "المرحلة الحالية",

@@ -464,6 +464,13 @@ jobs:
         env:
           INTERACTIVE_STATIC_BROWSER: '1'
 
+      # The display-state rules in the interactive page prompts, checked in
+      # Chromium against the prompt's own examples.
+      - name: Interactive display-state Chromium checks
+        run: pnpm exec vitest run tests/generation/interactive-display-state.browser.test.ts
+        env:
+          INTERACTIVE_DISPLAY_BROWSER: '1'
+
       # runner.* is only valid in step contexts (not job-level env).
       - name: Materialize Hyperframes lint samples
         run: pnpm exec vitest run tests/video-export/e2e-materialize.test.ts
@@ -512,8 +519,12 @@ jobs:
           NEXT_PUBLIC_MAIC_EDITOR_ENABLED: 'true'
           NEXT_PUBLIC_COURSEWARE_REFERENCE_ENABLED: 'true'
 
+      # playwright.config.ts maps E2E_SHARD to its files; the shards are
+      # grouped by duration, not by test count.
       - name: Run e2e tests
-        run: pnpm exec playwright test --shard=${{ matrix.shard }}/3
+        run: pnpm exec playwright test
+        env:
+          E2E_SHARD: ${{ matrix.shard }}
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: failure()

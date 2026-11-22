@@ -37,6 +37,7 @@ import {
   type ToolSet,
 } from 'ai';
 import { streamLLM } from '@/lib/ai/llm';
+import { mapStreamPart, readStreamDelta } from '@/lib/ai/stream-parts';
 import { preservesReasoningForModel } from '@/lib/ai/providers';
 import { normalizeUsage } from '@/lib/usage/normalize';
 import type { ThinkingConfig } from '@/lib/types/provider';
@@ -243,10 +244,9 @@ export function createPartMapper(
   };
 
   const handle = (part: Record<string, unknown>): void => {
-    const type = part.type as string;
-    if (type === 'text-delta' || type === 'text') {
-      const delta = (part.text ?? part.delta ?? part.textDelta ?? '') as string;
-      if (!delta) return;
+    const mapped = mapStreamPart(part);
+    if (mapped?.type === 'text-delta' || mapped?.type === 'text') {
+      const { delta } = mapped;
       if (active?.kind !== 'text') {
         closeActive();
         const index = partial.content.length;
@@ -257,13 +257,13 @@ export function createPartMapper(
       active.buf += delta;
       (partial.content[active.index] as TextContent).text = active.buf;
       push({ type: 'text_delta', contentIndex: active.index, delta, partial });
-    } else if (type === 'reasoning-start') {
+    } else if (part.type === 'reasoning-start') {
       const reasoningId = typeof part.id === 'string' ? part.id : undefined;
       if (reasoningId && !reasoningBlocks.has(reasoningId)) {
         openReasoningBlock(reasoningId);
         applyReasoningMetadata(reasoningId, part);
       }
-    } else if (type === 'reasoning-delta' || type === 'reasoning') {
+    } else if (part.type === 'reasoning-delta' || part.type === 'reasoning') {
       const reasoningId = typeof part.id === 'string' ? part.id : undefined;
       const delta = (part.text ?? part.delta ?? '') as string;
       if (!delta) {
@@ -290,7 +290,7 @@ export function createPartMapper(
       thinkingActive.buf += delta;
       (partial.content[thinkingActive.index] as ThinkingContent).thinking = thinkingActive.buf;
       push({ type: 'thinking_delta', contentIndex: thinkingActive.index, delta, partial });
-    } else if (type === 'reasoning-end') {
+    } else if (part.type === 'reasoning-end') {
       const reasoningId = typeof part.id === 'string' ? part.id : active?.reasoningId;
       if (reasoningId) applyReasoningMetadata(reasoningId, part);
       const blockIndex = reasoningId ? reasoningBlocks.get(reasoningId)?.index : undefined;
@@ -300,7 +300,7 @@ export function createPartMapper(
       ) {
         closeActive();
       }
-    } else if (type === 'finish' || type === 'finish-step') {
+    } else if (part.type === 'finish' || part.type === 'finish-step') {
       const metadata = captureToolCallMetadata(part);
       const itemId = metadata?.openai?.itemId;
       if (typeof itemId === 'string' && itemId.length > 0) {
@@ -317,15 +317,15 @@ export function createPartMapper(
         const reasoningId = reasoningBlocks.keys().next().value;
         if (reasoningId) applyReasoningMetadata(reasoningId, part);
       }
-    } else if (type === 'tool-call') {
+    } else if (mapped?.type === 'tool-call') {
       closeActive();
       const idx = partial.content.length;
       const toolCall: ToolCall = {
         type: 'toolCall',
-        id: (part.toolCallId ?? part.id) as string,
-        name: (part.toolName ?? part.name) as string,
+        id: mapped.toolCallId,
+        name: mapped.toolName,
         // Malformed JSON arrives as a raw string; never store it (see helper).
-        arguments: toolCallArguments(part.input ?? part.args),
+        arguments: toolCallArguments(mapped.input ?? part.args),
       };
       // Capture provider-specific metadata (e.g. Gemini thought_signature) via
       // the typed seam so it can be re-emitted on the next turn.
@@ -335,8 +335,8 @@ export function createPartMapper(
       partial.content.push(toolCall);
       push({ type: 'toolcall_start', contentIndex: idx, partial });
       push({ type: 'toolcall_end', contentIndex: idx, toolCall, partial });
-    } else if (type === 'error') {
-      throw (part.error as Error) ?? new Error('LLM stream error');
+    } else if (mapped?.type === 'error') {
+      throw mapped.error ?? new Error('LLM stream error');
     }
     // ignore other v6 parts (start/finish-step/source/...)
   };
@@ -553,13 +553,12 @@ async function pump(
     for await (const part of result.fullStream as AsyncIterable<Record<string, unknown>>) {
       if (settled) break;
       armIdleTimer();
-      const delta = part.text ?? part.delta ?? part.textDelta;
+      const delta = readStreamDelta(part);
       const feedback =
         (['text-delta', 'text', 'reasoning-delta', 'reasoning', 'tool-input-delta'].includes(
           String(part.type),
         ) &&
-          typeof delta === 'string' &&
-          delta.length > 0) ||
+          !!delta) ||
         part.type === 'tool-call' ||
         part.type === 'finish';
       if (feedback) opts.onProgress?.();

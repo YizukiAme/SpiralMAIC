@@ -1476,7 +1476,7 @@
     "addProviderButton": "Hinzufügen",
     "addProviderDialog": "Modellanbieter hinzufügen",
     "providerName": "Name",
-    "providerNamePlaceholder": "z. B. Mein OpenAI-Proxy",
+    "providerNamePlaceholder": "z. B. my-relay",
     "providerApiMode": "API-Modus",
     "apiModeOpenAI": "OpenAI-Protokoll",
     "apiModeAnthropic": "Claude-Protokoll",
@@ -1969,6 +1969,9 @@
       "title": "Token-Tarif einrichten",
       "desc": "Wähle deinen Token-Tarifanbieter und gib den Schlüssel ein – damit werden alle angebundenen Modalitäten automatisch konfiguriert (LLM/Bild/Video/Sprachausgabe/Websuche/Webseiten abrufen).",
       "selectPlan": "Anbieter auswählen",
+      "region": "Region",
+      "regionHintDomestic": "Für Konten auf der Website für Festlandchina",
+      "regionHintInternational": "Für Konten auf der internationalen Website",
       "apiKey": "API-Schlüssel",
       "updateKey": "Schlüssel aktualisieren",
       "modelsCount": "Modelle: {{n}}",
@@ -2187,10 +2190,11 @@
       "showKey": "Schlüssel anzeigen",
       "hideKey": "Schlüssel ausblenden",
       "inUse": "In Verwendung",
-      "modelFromCatalogue": "Name, Fähigkeiten und Kontextfenster des Modells stammen aus dem integrierten Katalog.",
+      "modelFromCatalogue": "Name und Fähigkeiten des Modells stammen aus dem integrierten Katalog.",
       "modelWhenInUse": "Wird verwendet, sobald dieser Dienst in der Kursmodell-Konfiguration ausgewählt ist.",
       "planServer": "Vom Server konfiguriert",
       "providerIdHint": "Gespeichert als „{{id}}“",
+      "providerNameNeedsLatin": "Der Name braucht mindestens einen Buchstaben a–z oder eine Ziffer, um als ID gespeichert zu werden.",
       "openaiCompatible": "OpenAI-kompatibel",
       "notNarration": "Dieser Dienst ist nicht die Sprachausgabe des Arbeitsbereichs.",
       "useForNarration": "Für die Sprachausgabe verwenden",
@@ -2390,7 +2394,11 @@
     "qwenCloneNeedsReclone": "Erneut klonen",
     "qwenCloneRecloneRequired": "Diese gespeicherte Stimme ist mit dem aktuellen Klonmodell nicht kompatibel. Laden Sie ihr Referenzaudio erneut hoch, um sie neu zu klonen.",
     "autoConfirmRecommended": "Empfohlene Antworten automatisch bestätigen",
-    "autoConfirmRecommendedDesc": "Wenn der Agent eine Frage mit einer empfohlenen Option stellt, wird sie nach einem kurzen Countdown gewählt, falls du nicht reagierst. Jede Interaktion stoppt den Countdown."
+    "autoConfirmRecommendedDesc": "Wenn der Agent eine Frage mit einer empfohlenen Option stellt, wird sie nach einem kurzen Countdown gewählt, falls du nicht reagierst. Jede Interaktion stoppt den Countdown.",
+    "contextWindowTokens": "Kontextfenster (Tokens)",
+    "contextWindowTokensPlaceholder": "z. B. 1000000",
+    "contextWindowHint": "Optional. Gilt nur für Modelle, die der integrierte Katalog nicht kennt; Verdichtung und Kontextbudget-Prüfung planen damit. Leer lassen für den Standardwert.",
+    "contextWindowInvalid": "Geben Sie eine positive ganze Anzahl an Tokens ein, oder lassen Sie das Feld leer."
   },
   "profile": {
     "title": "Profil",
@@ -2843,6 +2851,10 @@
         }
       },
       "editDone": "Bearbeiten"
+    },
+    "mobile": {
+      "openMenu": "Navigation öffnen",
+      "closeMenu": "Navigation schließen"
     }
   },
   "workbench": {
@@ -3580,7 +3592,10 @@
         "environment": "Warte vor dem Start, bis die Lernumgebung bereit ist. Falls die Vorbereitung fehlgeschlagen ist, versuche es oben erneut.",
         "unsaved": "Die Projektdateien enthalten ungespeicherte Änderungen. Speichere oder verwirf sie, bevor du beginnst.",
         "preparing": "Der Arbeitsbereich wird vorbereitet. Bitte warte, bevor du beginnst."
-      }
+      },
+      "singleFlow": "Projektablauf",
+      "concepts": "Technische Konzepte",
+      "deliverables": "Funktionale Ergebnisse"
     },
     "journey": {
       "currentMilestone": "Aktueller Meilenstein",
