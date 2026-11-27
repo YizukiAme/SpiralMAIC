@@ -26,11 +26,12 @@ import type { SendEvent } from '@/lib/chat/pi/types';
 import { requestWorkspaceId } from '@/lib/server/model-config/runtime';
 import { resolveModel } from '@/lib/server/resolve-model';
 import { parseExternalCodexLogicalSession } from '@/lib/server/codex/logical-session';
-import { parseUserStageRoutes } from '@/lib/server/model-routes';
 import { apiError } from '@/lib/server/api-response';
 import type { ThinkingConfig } from '@/lib/types/provider';
 import type { StatelessChatRequest } from '@/lib/types/chat';
 import { resolveClassroomWebSearchConfig } from '@/lib/server/web-search-config';
+import { resolveWebFetchCapability } from '@/lib/server/web-fetch-config';
+import type { ClassroomFetchUrlOptions } from '@/lib/server/agent-runtime/fetch-url';
 import { resolveRequestOwner } from '@/lib/server/identity/resolve';
 import {
   attachOwnerCookies,
@@ -166,9 +167,6 @@ async function chat(req: NextRequest, principal: OwnerPrincipal): Promise<Respon
       stage: 'chat-adapter',
       requireToolCalling: true,
       workspaceId: await requestWorkspaceId(req),
-      // Honor the classroom-interaction per-stage override the client sends in
-      // `x-model-routes`. A routed stage brings its own key and base URL; otherwise the body credentials are used (never x-* headers).
-      userRoutes: parseUserStageRoutes(req.headers.get('x-model-routes')),
       apiKey: body.apiKey,
       baseUrl: body.baseUrl,
       providerType: body.providerType,
@@ -255,22 +253,28 @@ async function chat(req: NextRequest, principal: OwnerPrincipal): Promise<Respon
       }
     }
     let nativeWebSearchConfig: Awaited<ReturnType<typeof resolveClassroomWebSearchConfig>>;
-    try {
-      nativeWebSearchConfig =
-        childRuntimeMode === 'native'
-          ? await resolveClassroomWebSearchConfig(await requestWorkspaceId(req), {
-              webSearchProviderId: body.webSearchProviderId,
-              webSearchApiKey: body.webSearchApiKey,
-              webSearchBaseUrl: body.webSearchBaseUrl,
-              webSearchModelId: body.webSearchModelId,
-              baiduSubSources: body.baiduSubSources,
-            })
-          : undefined;
-    } catch (error) {
-      if (error instanceof ModelAuthorizationError)
-        return apiError(error.code, error.httpStatus, error.message);
-      const message = error instanceof Error ? error.message : 'Invalid Web Search configuration';
-      return apiError('INVALID_REQUEST', 400, message);
+    let nativeWebFetch: ClassroomFetchUrlOptions | undefined;
+    if (childRuntimeMode === 'native') {
+      try {
+        const workspaceId = await requestWorkspaceId(req);
+        nativeWebSearchConfig = await resolveClassroomWebSearchConfig(workspaceId, {
+          webSearchProviderId: body.webSearchProviderId,
+          webSearchApiKey: body.webSearchApiKey,
+          webSearchBaseUrl: body.webSearchBaseUrl,
+          webSearchModelId: body.webSearchModelId,
+          baiduSubSources: body.baiduSubSources,
+        });
+        const connection = await resolveWebFetchCapability(workspaceId).catch((error: unknown) => {
+          log.warn('Classroom fetch_url unavailable: webFetch slot did not resolve', error);
+          return null;
+        });
+        if (connection) nativeWebFetch = { mode: 'classroom', connection, workspaceId };
+      } catch (error) {
+        if (error instanceof ModelAuthorizationError)
+          return apiError(error.code, error.httpStatus, error.message);
+        const message = error instanceof Error ? error.message : 'Invalid Web Search configuration';
+        return apiError('INVALID_REQUEST', 400, message);
+      }
     }
 
     log.info(
@@ -324,6 +328,7 @@ async function chat(req: NextRequest, principal: OwnerPrincipal): Promise<Respon
           childRuntimeMode,
           enableNativeChildSpotlight,
           nativeWebSearchConfig,
+          nativeWebFetch,
           nativeWhiteboardService,
           nativeWhiteboardStageId: nativeWhiteboardService ? validRequestStartStageId : undefined,
           nativeWhiteboardLearnerKey,

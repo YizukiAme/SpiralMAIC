@@ -109,6 +109,8 @@ slots:
   llm: openai:gpt-5.5
 ```
 
+Upgrading an existing installation? Move provider definitions from `server-providers.yml` and the old `*_MODELS`, `DEFAULT_MODEL`, and `MODEL_FALLBACK` variables into `openmaic.yml` or Model Settings. You can still reference secrets from the YAML as `${OPENAI_API_KEY}`. [Provider migration guide](packages/docs/content/docs/configuration.mdx#migrating-from-the-legacy-configuration)
+
 Want more models in the picker? Add them to that provider's `models` list. Server-provided
 keys can only use listed models or models assigned to a slot.
 

@@ -108,6 +108,8 @@ slots:
   llm: openai:gpt-5.5
 ```
 
+从旧版升级时，把 `server-providers.yml` 里的服务和原先的 `*_MODELS`、`DEFAULT_MODEL`、`MODEL_FALLBACK` 配置迁到 `openmaic.yml` 或「模型设置」。密钥仍可通过 `${OPENAI_API_KEY}` 在 YAML 中引用。[模型配置迁移指南](packages/docs/content/docs/configuration.zh-cn.mdx)
+
 也可以不创建 YAML，
 直接在应用的模型服务设置里配置。设置现在跟着服务器走：换个浏览器也不用重填，
 请求里不用再夹带 API Key。

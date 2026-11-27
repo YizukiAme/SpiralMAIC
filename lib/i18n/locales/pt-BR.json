@@ -230,7 +230,10 @@
       "pblDesc": "Atividade baseada em projeto com papéis de IA. Abra on-line ou escaneie o QR code.",
       "pblGoal": "Objetivo: {{goal}}",
       "pblMilestoneCount": "Marcos: {{count}}"
-    }
+    },
+    "videoUploading": "Enviando projeto de vídeo...",
+    "videoQueued": "Na fila de renderização...",
+    "videoQueuePosition": "Na fila, posição {{position}}"
   },
   "import": {
     "classroom": "Importar Sala de Aula",
@@ -285,10 +288,6 @@
         "videoMetadata": "Vídeo (somente metadados)",
         "audioMetadata": "Áudio (somente metadados)"
       }
-    },
-    "interactiveRuntimeError": {
-      "title": "Esta atividade interativa não pôde ser executada",
-      "dismiss": "Fechar"
     },
     "interactiveMoreBelow": "Há mais abaixo",
     "tabs": {
@@ -840,7 +839,11 @@
     "restore": "Restaurar",
     "noHistory": "Sem histórico ainda",
     "restored": "Quadro restaurado",
-    "elementCount": "{{count}} elementos"
+    "elementCount": "{{count}} elementos",
+    "mobileEmpty": "Ainda não há anotações no quadro",
+    "mobileEmptyHint": "Deduções, fórmulas e diagramas adicionados pelo professor aparecerão aqui",
+    "zoomIn": "Aumentar zoom",
+    "zoomOut": "Diminuir zoom"
   },
   "quiz": {
     "title": "Questionário",
@@ -973,7 +976,8 @@
         "emptyChatHint": "Your project walkthrough with {{name}} will start here.",
         "continueError": "Unable to continue: {{error}}",
         "stillTyping": "Still typing",
-        "handoverHint": "Click \"Continue to Next Stage\" to keep going."
+        "handoverHint": "Click \"Continue to Next Stage\" to keep going.",
+        "emptyOutput": "Nenhuma nova resposta chegou desta vez. Tente novamente."
       },
       "scene": {
         "expand": "Expandir",
@@ -1917,7 +1921,7 @@
     "claudeSearchModel": "Modelo de busca",
     "claudeSearchModelHint": "O modelo Claude que realiza as buscas na web e resume os resultados.",
     "webSearchApiKeyOptional": "A chave de API é opcional. Sem ela, será usada extração pública de páginas como alternativa.",
-    "searxngServerOnlyNotice": "O SearXNG deve ser configurado no servidor. Defina a variável de ambiente SEARXNG_BASE_URL (ou a seção web-search em server-providers.yml). URLs de instância fornecidas pelo cliente não são aceitas.",
+    "searxngServerOnlyNotice": "Em openmaic.yml, declare um provedor com preset: searxng e sua baseUrl. Atribua o ID do provedor a slots.webSearch.",
     "baiduSubSourceWeb": "Busca Web",
     "baiduSubSourceWebDescription": "Páginas web gerais do Baidu AI Search.",
     "baiduSubSourceBaike": "Baidu Baike",
@@ -1966,28 +1970,22 @@
     },
     "tokenPlan": {
       "nav": "Token Plan",
-      "title": "Token Plan Setup",
-      "desc": "Pick your token plan provider and enter the key — it auto-configures every adapted modality (LLM/image/video/speech/web search/web fetch).",
       "selectPlan": "Select Provider",
-      "region": "Região",
-      "regionHintDomestic": "Para contas do site da China continental",
-      "regionHintInternational": "Para contas do site internacional",
+      "region": "Site",
+      "regionHintDomestic": "Planos para contas do site da China continental.",
+      "regionHintInternational": "Planos para contas do site internacional.",
       "apiKey": "API Key",
       "updateKey": "Update key",
       "modelsCount": "{{n}} models",
-      "capabilities": "Capabilities offered",
       "offeredNote": "Models offered by this plan. Pick the ones you want on the generation bar — availability depends on your plan tier, and unsupported models will error at generation time.",
       "statusConnected": "Conectado",
       "applyModelsNote": "Ao conectar, os modelos recomendados deste plano são aplicados às etapas do curso; se isso substituir o que uma etapa usa hoje (um modelo que você escolheu ou o padrão do servidor), você será consultado antes.",
-      "saveKey": "Salvar e ativar",
+      "saveKey": "Conectar plano",
       "cancelKeyUpdate": "Cancelar atualização",
-      "manageAccount": "Gerenciar conta",
       "disconnect": "Desconectar",
       "disconnectTitle": "Desconectar este plano?",
       "disconnectBody": "Após desconectar, este plano não será mais usado para novas solicitações. Sua assinatura com o provedor não é cancelada.",
       "statusNotConnected": "Não conectado",
-      "balanceManagement": "Gerenciar saldo",
-      "modelPlan": "Ver o plano de modelos",
       "planNoteEntitlement": "As capacidades e preços do plano são definidos pelo provedor.",
       "planUnavailable": "Modelo não revelado",
       "planNoteEditable": "Esta é a configuração padrão; o modelo de cada nó pode ser alterado na configuração de modelos do curso.",
@@ -2005,7 +2003,83 @@
       "applyTitle": "Usar a configuração recomendada deste plano?",
       "applyBody": "{{name}} recomenda seus próprios modelos para estas etapas. Usá-los substitui o que cada uma usa hoje, incluindo os padrões do servidor:",
       "applyKeep": "Manter minha configuração",
-      "applyRecommended": "Usar a configuração recomendada"
+      "applyRecommended": "Usar a configuração recomendada",
+      "quotaTitle": "Cota do plano",
+      "quotaRemaining": "{{percent}}% restante",
+      "quotaCalls": "{{used}} / {{total}} chamadas usadas",
+      "quotaUnlimited": "Ilimitado",
+      "quotaExhausted": "Esgotado",
+      "quotaUnknown": "Restante desconhecido",
+      "quotaResetsAt": "Renova em {{time}}",
+      "quotaResetUnknown": "Horário de renovação indisponível",
+      "quotaNoReset": "Pagamento por uso: sem período de renovação.",
+      "deploymentUsage": "Uso da implantação",
+      "deploymentUsageNote": "Chamadas do servidor em todos os espaços de trabalho",
+      "capImageShort": "Imagem",
+      "capLlmShort": "Chat LLM",
+      "capTtsShort": "Voz",
+      "capVideoShort": "Vídeo",
+      "capWebSearchShort": "Pesquisa web",
+      "capWebFetchShort": "Leitura web",
+      "subtitle": "Uma chave de assinatura configura automaticamente todos os recursos compatíveis.",
+      "connectedCount": "Conectados ({{n}})",
+      "availableCount": "Disponíveis ({{n}})",
+      "priorityOrder": "Ordem de prioridade",
+      "priorityNote": "Planos mais bem classificados atendem primeiro os recursos em comum.",
+      "setUp": "Configurar",
+      "regionGlobal": "Global",
+      "payAsYouGo": "Pagamento por uso",
+      "keyLabel": "Chave",
+      "priority": "Prioridade #{{n}}",
+      "connectHint": "Cole a chave do {{name}} para configurar os recursos.",
+      "consoleLink": "Console {{name}}",
+      "portalLink": "Portal {{name}}",
+      "platformLink": "Plataforma {{name}}",
+      "more": "Mais",
+      "subscribeOn": "Assinar ({{site}})",
+      "connectTitle": "Conectar {{name}}",
+      "missingCapability": "Fora do nível: {{name}}",
+      "missingCapabilityShort": "Sem {{name}}",
+      "listSeparator": ", ",
+      "deploymentConnection": "conexão da implantação",
+      "workspaceConnection": "conexão do espaço de trabalho",
+      "quotaNa": "Cota indisponível",
+      "quotaLeft": "restante",
+      "quotaUpdatedAt": "Atualizado {{time}}",
+      "windowHours": "Janela de {{n}} h",
+      "windowWeek": "Janela semanal",
+      "windowMonth": "Este mês",
+      "balanceTitle": "Saldo da conta",
+      "balanceOf": "Saldo em {{currency}}",
+      "openPlatform": "Abrir plataforma",
+      "checkBalance": "Ver saldo",
+      "quotaUnavailableTitle": "A cota do {{name}} não pode ser consultada aqui",
+      "quotaUnavailableBody": "Confira o que resta no site do {{name}}.",
+      "capsTitle": "Recursos no OpenMAIC",
+      "capsTitlePreview": "O que este plano oferece ao conectar",
+      "capsCount": "{{serving}} ativos · {{included}} de {{total}} incluídos",
+      "capsCountPreview": "{{included}} de {{total}} incluídos",
+      "capActive": "Ativo",
+      "capIncluded": "Incluído",
+      "capNotInTier": "Fora do nível",
+      "capUnavailable": "Indisponível",
+      "capNotOffered": "Não oferecido",
+      "capViaPlan": "Pelo {{name}}",
+      "searchBy": "Pesquisa {{name}}",
+      "notInTierReason": "Não incluído no seu nível atual do {{name}}",
+      "unavailableReason": "Indisponível nesta conexão",
+      "notOfferedBy": "Não oferecido pelo {{name}}",
+      "routeDefault": "Padrão · {{target}}",
+      "routeOther": "Incluído · Atendido por {{target}}",
+      "routeHandledBy": "Não oferecido · A cargo de {{target}}",
+      "routeOff": "Desativado",
+      "routeUnset": "Sem padrão definido",
+      "routeInvalid": "Configuração padrão inválida",
+      "stageRoutes": "(+{{n}} etapas)",
+      "moreModels": "+{{n}} outros",
+      "alsoProvides": "A mesma chave também oferece {{list}}.",
+      "modelsRouting": "Modelos e roteamento padrão",
+      "viewStats": "Ver estatísticas"
     },
     "ttsBrowserNativeTimelineNotice": "O TTS nativo do navegador não suporta os recursos de áudio da linha do tempo do editor (pré-visualizar, regenerar e narração em lote). Mude para um provedor de TTS gerenciado para gerar e gerenciar o áudio de cada linha.",
     "qwenCloneVoicesTitle": "Qwen TTS Cloned Voices",
@@ -2398,7 +2472,14 @@
     "contextWindowTokens": "Janela de contexto (tokens)",
     "contextWindowTokensPlaceholder": "ex.: 1000000",
     "contextWindowHint": "Opcional. Aplica-se apenas a modelos que o catálogo integrado não conhece; a compactação e a verificação do orçamento de contexto o utilizam. Deixe vazio para o padrão.",
-    "contextWindowInvalid": "Informe um número inteiro positivo de tokens ou deixe vazio."
+    "contextWindowInvalid": "Informe um número inteiro positivo de tokens ou deixe vazio.",
+    "minimaxVoicesTitle": "Vozes personalizadas do MiniMax",
+    "minimaxReferenceHint": "Envie uma gravação de voz nítida com 10 a 60 segundos. Ela será convertida em WAV mono de 24 kHz.",
+    "minimaxActivationHint": "A primeira prévia ou narração ativa a nova voz clonada. O MiniMax pode cobrar pela ativação.",
+    "minimaxRemoveLocal": "Remover deste navegador",
+    "minimaxDeleteRemote": "Excluir do MiniMax",
+    "minimaxDeleteConfirm": "Excluir “{{name}}” permanentemente da sua conta do MiniMax? Aulas e outros aplicativos não poderão mais usar essa voz.",
+    "minimaxDeleteFailed": "O MiniMax não confirmou a exclusão da voz."
   },
   "profile": {
     "title": "Perfil",
@@ -3601,7 +3682,7 @@
       "currentMilestone": "Etapa atual",
       "milestoneGoal": "Objetivo:",
       "milestoneResult": "Resultado:",
-      "completionHandoff": "This step is complete. See the task bar at the bottom of the Learning Assistant pane for the next action.",
+      "completionHandoff": "This step is complete.",
       "startConversation": "Your assistant will open this step when the learning environment is ready.",
       "latest": "Go to the latest message",
       "expand": "Expand project workspace",
@@ -3609,7 +3690,7 @@
       "fullscreenUnavailable": "Fullscreen is unavailable. You can continue in the classroom layout.",
       "currentTask": "Current learning step",
       "collectResult": "Collect the execution result before continuing.",
-      "ready": "This step is ready. Choose “{{action}}” when you are ready to move on.",
+      "ready": "This step is ready. The “{{action}}” button is now available.",
       "followStep": "Follow the current step below. The assistant may need your answer or confirmation.",
       "steps": {
         "intro": "Project introduction",
@@ -3658,7 +3739,8 @@
       "planReview": "Plan review and approval",
       "codeReview": "Implementation review and confirmation",
       "reviewApproved": "Confirmed",
-      "reviewPending": "Awaiting review"
+      "reviewPending": "Awaiting review",
+      "acceptedResponse": "Obrigado, já esclarecemos o que precisávamos nesta etapa."
     },
     "activity": {
       "read": "Reading project files",
@@ -3962,6 +4044,118 @@
         }
       },
       "close": "Fechar guia"
+    },
+    "completion": {
+      "title": "Parabéns, você concluiu o projeto!",
+      "description": "Relembre suas decisões e veja o que você criou no relatório de aprendizagem.",
+      "openReport": "Ver relatório de aprendizagem",
+      "stay": "Continuar na área de trabalho"
+    },
+    "decisionRationaleInput": "Why did you choose this?",
+    "resetProgress": "Reset progress",
+    "resetProgressConfirm": "Resetting takes this project back to before you started: the conversation, step progress, whiteboard and your code changes all start over. Reset now?",
+    "personas": {
+      "mentor": "Mo",
+      "discussion": "Quinn",
+      "planner": "Ray",
+      "coder": "Cody"
+    },
+    "board": {
+      "previous": "Previous board",
+      "next": "Next board",
+      "current": "Now",
+      "ops": {
+        "text": "Text",
+        "table": "Table",
+        "code": "Code",
+        "shape": "Shape",
+        "line": "Line",
+        "latex": "Formula",
+        "chart": "Chart",
+        "edit": "Code edit",
+        "delete": "Erase",
+        "clear": "Clear",
+        "read": "Read",
+        "point": "apontou código",
+        "open": "open",
+        "close": "close"
+      },
+      "speed": "Velocidade {{speed}}x, clique para mudar",
+      "collapse": "Minimise",
+      "dock": "Open full conversation",
+      "float": "Shrink to companion"
+    },
+    "tour": {
+      "done": "Let's go",
+      "welcome": {
+        "title": "Welcome to your project workbench",
+        "body": "In this lesson you build something real with your own hands. Take half a minute to meet what is here, then it is you and your companion."
+      },
+      "preview": {
+        "title": "This is your work, and it runs",
+        "body": "Not a screenshot: the program is live. Click around or send it a line whenever you like, to see what it can do now and what is still missing."
+      },
+      "companion": {
+        "title": "The companion who works with you",
+        "body": "A companion is with you at every step. What it says appears here one sentence at a time, and is read aloud. Click the bubble to pause while it speaks; click its avatar to see the whole conversation."
+      },
+      "progress": {
+        "title": "The ring is your progress",
+        "body": "The ring around the face has one segment per stage. Hover a segment to see what that step is; click it to open the current task."
+      },
+      "controls": {
+        "title": "The buttons beside it",
+        "body": "Move the pointer over the avatar and two buttons open beside it: change the reading speed, or turn the voice off. When it is your turn, an input appears under the bubble where you can type, or tap the mic to speak."
+      },
+      "layout": {
+        "title": "The whiteboard and code show up by themselves",
+        "body": "When something needs drawing the whiteboard appears; when it is about your code the file opens. These three buttons open and close them yourself, or dock the conversation on the right."
+      },
+      "start": {
+        "title": "Start when you are ready",
+        "body": "Press Start learning and your companion will first show you what this lesson builds. Ask anything; it is in no hurry."
+      },
+      "conversationPane": {
+        "title": "Sua conversa",
+        "body": "Leia aqui as explicações, perguntas e orientações de quem acompanha você. Você também pode consultar as mensagens anteriores."
+      },
+      "learningPath": {
+        "title": "Seu percurso de aprendizagem",
+        "body": "Aqui você vê o marco e a etapa atuais. Abra o percurso para ver as etapas do projeto."
+      },
+      "reply": {
+        "title": "Envie sua resposta",
+        "body": "Quando for sua vez, digite e envie sua resposta aqui."
+      },
+      "collapsePane": {
+        "title": "Voltar ao avatar",
+        "body": "Recolha este painel para voltar ao avatar e ao balão de conversa. Ao lado do avatar, você pode ajustar a velocidade de leitura ou silenciar a voz."
+      },
+      "replay": {
+        "title": "Rever o guia",
+        "body": "Abra o guia aqui sempre que quiser rever estas etapas."
+      },
+      "greeting": "Hi, I am {{name}}, and I will work through this lesson with you. Press start below when you are ready, and I will first show you what we are building."
+    },
+    "cast": {
+      "title": "The companions on this project",
+      "hint": "All four are waiting for you at the workbench.",
+      "discussion": {
+        "part": "Explaining and deciding",
+        "line": "I start with you: we look at the problem until it is clear, then decide what to do."
+      },
+      "planner": {
+        "part": "Planning",
+        "line": "Once the direction is set, I turn it into a step-by-step plan for you to look over."
+      },
+      "coder": {
+        "part": "Coding",
+        "line": "When you approve the plan I write the code, and tell you about every change."
+      },
+      "mentor": {
+        "part": "Testing and looking back",
+        "line": "At the end we test it together and look back at what you really learned."
+      }
     }
   },
   "classroomEnd": {
@@ -3973,5 +4167,32 @@
       "doQuiz": "Fazer o quiz",
       "restart": "Recomeçar"
     }
+  },
+  "mobileClassroom": {
+    "soundSettings": "Configurações de som",
+    "playSound": "Reproduzir som",
+    "materials": "Material do curso",
+    "classroom": "Aula",
+    "directory": "Conteúdo",
+    "lecture": "Notas",
+    "volume": "Volume",
+    "mute": "Silenciar",
+    "roundtable": "Participantes",
+    "captions": "Legendas",
+    "controls": "Controles de reprodução",
+    "send": "Enviar",
+    "join": "Participar",
+    "skip": "Pular",
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "pblDesktop": "A prévia não está disponível em celulares. Abra este projeto em um computador para experimentar.",
+    "chat": "Conversa",
+    "askTeacher": "Pergunte ao professor…",
+    "viewInNotes": "Ver nas anotações",
+    "viewInChat": "Ver no chat",
+    "fullSpeech": "Mensagem completa",
+    "me": "Eu",
+    "listening": "Ouvindo",
+    "whiteboardTitle": "Quadro da aula"
   }
 }

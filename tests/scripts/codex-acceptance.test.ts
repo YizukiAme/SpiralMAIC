@@ -929,9 +929,7 @@ describe('black-box acceptance flow', () => {
       model: 'openai-codex:gpt-acceptance',
       serviceTier: 'priority',
     });
-    expect(new Headers(streamCall?.[1]?.headers).get('x-model')).toBe(
-      'openai-codex:gpt-acceptance',
-    );
+    expect(new Headers(streamCall?.[1]?.headers).has('x-model')).toBe(false);
     expect(new Headers(streamCall?.[1]?.headers).get('x-service-tier')).toBeNull();
     expect(JSON.parse(String(streamCall?.[1]?.body))).not.toHaveProperty('serviceTier');
     for (const [input, init] of calls.filter(([input]) => {
@@ -1055,8 +1053,8 @@ describe('black-box acceptance flow', () => {
     );
     expect(imageCalls).toHaveLength(1);
     const [, init] = imageCalls[0]!;
-    expect(new Headers(init?.headers).get('x-image-provider')).toBe('codex-image');
-    expect(new Headers(init?.headers).get('x-image-model')).toBe('gpt-image-2');
+    expect(new Headers(init?.headers).get('x-openmaic-expected-provider')).toBe('codex-image');
+    expect(new Headers(init?.headers).get('x-openmaic-expected-model')).toBe('gpt-image-2');
     expect(JSON.parse(String(init?.body))).toMatchObject({ aspectRatio: '16:9' });
     expect(JSON.parse(String(init?.body)).prompt).toEqual(expect.any(String));
     expect(reports.find((report) => report.stage === 'image-generation')).toEqual({

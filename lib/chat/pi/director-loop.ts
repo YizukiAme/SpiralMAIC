@@ -22,6 +22,7 @@ import {
   type DirectorSceneEvidencePacket,
 } from './tools/read-scene';
 import type { NativeWebSearchConfig } from './tools/web-search';
+import type { ClassroomFetchUrlOptions } from '@/lib/server/agent-runtime/fetch-url';
 import type { WhiteboardRuntimeService } from '@/lib/whiteboard/runtime/store';
 import type { ResolvedElementReference } from './element-reference';
 import { validateOvertimeChatContext } from '@/lib/overtime/chat';
@@ -50,6 +51,7 @@ export async function runPiDirectorLoop(opts: {
   childRuntimeMode?: ChildRuntimeMode;
   enableNativeChildSpotlight?: boolean;
   nativeWebSearchConfig?: NativeWebSearchConfig;
+  nativeWebFetch?: ClassroomFetchUrlOptions;
   nativeWhiteboardService?: WhiteboardRuntimeService;
   nativeWhiteboardStageId?: string;
   nativeWhiteboardLearnerKey?: string;
@@ -195,6 +197,7 @@ export async function runPiDirectorLoop(opts: {
       childRuntimeMode: opts.childRuntimeMode ?? 'legacy',
       enableNativeChildSpotlight: opts.enableNativeChildSpotlight === true,
       nativeWebSearchConfig: opts.nativeWebSearchConfig,
+      nativeWebFetch: opts.nativeWebFetch,
       nativeWhiteboardService: opts.nativeWhiteboardService,
       nativeWhiteboardStageId: opts.nativeWhiteboardStageId,
       nativeWhiteboardLearnerKey: opts.nativeWhiteboardLearnerKey,
@@ -245,6 +248,9 @@ export async function runPiDirectorLoop(opts: {
       opts.agentConfigs,
       opts.childRuntimeMode === 'native',
       Boolean(opts.nativeWhiteboardService),
+      opts.childRuntimeMode === 'native' && opts.nativeWebFetch
+        ? { searchConfigured: Boolean(opts.nativeWebSearchConfig) }
+        : undefined,
     ),
     tools,
     allowedToolNames: new Set(tools.map((tool) => tool.name)),

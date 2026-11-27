@@ -230,7 +230,10 @@
       "pblDesc": "由 AI 角色参与的项目式学习活动。点击按钮在线打开，或扫描二维码。",
       "pblGoal": "目标：{{goal}}",
       "pblMilestoneCount": "里程碑数：{{count}}"
-    }
+    },
+    "videoUploading": "正在上传视频工程...",
+    "videoQueued": "排队等待渲染...",
+    "videoQueuePosition": "排队中，第 {{position}} 位"
   },
   "import": {
     "classroom": "导入课堂",
@@ -285,10 +288,6 @@
         "videoMetadata": "视频（仅引用元数据）",
         "audioMetadata": "音频（仅引用元数据）"
       }
-    },
-    "interactiveRuntimeError": {
-      "title": "这个互动未能运行",
-      "dismiss": "关闭"
     },
     "interactiveMoreBelow": "下方还有内容",
     "tabs": {
@@ -840,7 +839,11 @@
     "restore": "恢复",
     "noHistory": "暂无历史记录",
     "restored": "已恢复白板内容",
-    "elementCount": "{{count}} 个元素"
+    "elementCount": "{{count}} 个元素",
+    "mobileEmpty": "老师还没有添加板书",
+    "mobileEmptyHint": "老师补充的推导、公式和图示会显示在这里",
+    "zoomIn": "放大板书",
+    "zoomOut": "缩小板书"
   },
   "quiz": {
     "title": "随堂测验",
@@ -973,7 +976,8 @@
         "emptyChatHint": "你和 {{name}} 的项目导学会从这里开始。",
         "continueError": "无法继续到下一阶段：{{error}}",
         "stillTyping": "仍在输入中",
-        "handoverHint": "请先点击「继续到下一阶段」。"
+        "handoverHint": "请先点击「继续到下一阶段」。",
+        "emptyOutput": "这一轮没有新的回复，请再试一次。"
       },
       "scene": {
         "expand": "展开",
@@ -1626,8 +1630,8 @@
     "ttsTestTextDefault": "你好，这是一段测试语音。",
     "startRecording": "开始录音",
     "stopRecording": "停止录音",
-    "recording": "录音中...",
-    "transcribing": "识别中...",
+    "recording": "正在录音",
+    "transcribing": "正在识别",
     "transcriptionResult": "识别结果",
     "noTranscriptionResult": "无识别结果",
     "baseUrlOptional": "Base URL（可选）",
@@ -1917,7 +1921,7 @@
     "claudeSearchModel": "搜索模型",
     "claudeSearchModelHint": "用于执行网络搜索并总结结果的 Claude 模型。",
     "webSearchApiKeyOptional": "API Key 为可选项。未填写时将通过公开页面抓取获取结果。",
-    "searxngServerOnlyNotice": "SearXNG 须由服务端配置。请设置 SEARXNG_BASE_URL 环境变量（或在 server-providers.yml 的 web-search 段中配置）。不接受客户端自行填写实例地址。",
+    "searxngServerOnlyNotice": "在 openmaic.yml 中声明服务商，设置 preset: searxng 和 baseUrl，再把服务商 ID 填入 slots.webSearch。",
     "baiduSubSourceWeb": "网页搜索",
     "baiduSubSourceWebDescription": "使用百度 AI 搜索获取通用网页结果。",
     "baiduSubSourceBaike": "百度百科",
@@ -1966,28 +1970,22 @@
     },
     "tokenPlan": {
       "nav": "Token Plan",
-      "title": "Token Plan 一键配置",
-      "desc": "选择你的 Token Plan 服务商并填入密钥，将自动配置所有已适配的模态(语言模型/图像/视频/语音/网络搜索/网页抓取)。",
       "selectPlan": "选择服务商",
-      "region": "服务区域",
-      "regionHintDomestic": "适用于国内站账号",
-      "regionHintInternational": "适用于海外站账号",
+      "region": "站点",
+      "regionHintDomestic": "显示国内站账号可用的套餐。",
+      "regionHintInternational": "显示海外站账号可用的套餐。",
       "apiKey": "API 密钥",
       "updateKey": "更新密钥",
       "modelsCount": "{{n}} 个模型",
-      "capabilities": "套餐提供的能力",
       "offeredNote": "套餐提供的模型清单。请在生成界面选择需要使用的模型——是否可用取决于你的套餐档位，不支持的模型会在生成时报错。",
       "statusConnected": "已连接",
       "applyModelsNote": "连接后会将该套餐推荐的模型应用到课程环节；如果会替换环节当前所用的模型（你选的模型或服务端默认值），会先征求你的确认。",
-      "saveKey": "保存并启用",
+      "saveKey": "连接套餐",
       "cancelKeyUpdate": "取消更新",
-      "manageAccount": "管理账号",
       "disconnect": "解除连接",
       "disconnectTitle": "解除套餐连接？",
       "disconnectBody": "解除后不再使用此套餐发起新调用，不会取消你在服务商处的订阅。",
       "statusNotConnected": "未连接",
-      "balanceManagement": "余额管理",
-      "modelPlan": "查看模型方案",
       "planNoteEntitlement": "套餐能力与费用以服务商为准。",
       "planUnavailable": "模型未披露",
       "planNoteEditable": "此为默认配置，各节点对应模型可在「课程模型配置」中修改",
@@ -2005,7 +2003,83 @@
       "applyTitle": "使用该套餐的推荐配置？",
       "applyBody": "{{name}} 为以下环节推荐了自己的模型。使用它们会替换这些环节当前所用的模型，包括服务端默认值：",
       "applyKeep": "保留当前配置",
-      "applyRecommended": "使用套餐推荐配置"
+      "applyRecommended": "使用套餐推荐配置",
+      "quotaTitle": "套餐额度",
+      "quotaRemaining": "剩余 {{percent}}%",
+      "quotaCalls": "已用 {{used}} / {{total}} 次",
+      "quotaUnlimited": "不限额",
+      "quotaExhausted": "已用尽",
+      "quotaUnknown": "查不到剩余",
+      "quotaResetsAt": "{{time}} 重置",
+      "quotaResetUnknown": "重置时间无法查询",
+      "quotaNoReset": "按量计费，没有重置周期。",
+      "deploymentUsage": "本部署用量",
+      "deploymentUsageNote": "本服务器所有工作区的调用",
+      "capImageShort": "图像",
+      "capLlmShort": "对话",
+      "capTtsShort": "语音",
+      "capVideoShort": "视频",
+      "capWebSearchShort": "联网搜索",
+      "capWebFetchShort": "网页抓取",
+      "subtitle": "一个订阅密钥，自动配置所有支持的能力。",
+      "connectedCount": "已连接（{{n}}）",
+      "availableCount": "可连接（{{n}}）",
+      "priorityOrder": "优先级顺序",
+      "priorityNote": "排在前面的套餐优先服务共有的能力。",
+      "setUp": "去连接",
+      "regionGlobal": "全球",
+      "payAsYouGo": "按量计费",
+      "keyLabel": "密钥",
+      "priority": "优先级 #{{n}}",
+      "connectHint": "填入 {{name}} 的密钥即可配置它的能力。",
+      "consoleLink": "{{name}} 控制台",
+      "portalLink": "{{name}} 门户",
+      "platformLink": "{{name}} 开放平台",
+      "more": "更多",
+      "subscribeOn": "订阅（{{site}}）",
+      "connectTitle": "连接 {{name}}",
+      "missingCapability": "档位不含：{{name}}",
+      "missingCapabilityShort": "无{{name}}",
+      "listSeparator": "、",
+      "deploymentConnection": "部署连接",
+      "workspaceConnection": "工作区连接",
+      "quotaNa": "额度不可查",
+      "quotaLeft": "可用",
+      "quotaUpdatedAt": "{{time}} 更新",
+      "windowHours": "{{n}} 小时窗口",
+      "windowWeek": "每周窗口",
+      "windowMonth": "本月",
+      "balanceTitle": "账户余额",
+      "balanceOf": "{{currency}} 余额",
+      "openPlatform": "打开平台",
+      "checkBalance": "查看余额",
+      "quotaUnavailableTitle": "{{name}} 的额度无法在这里查看",
+      "quotaUnavailableBody": "请到 {{name}} 网站查看剩余额度。",
+      "capsTitle": "在 OpenMAIC 中的能力",
+      "capsTitlePreview": "连接后可用的能力",
+      "capsCount": "{{serving}} 项使用中 · 包含 {{included}}/{{total}} 项",
+      "capsCountPreview": "包含 {{included}}/{{total}} 项",
+      "capActive": "使用中",
+      "capIncluded": "已包含",
+      "capNotInTier": "档位不含",
+      "capUnavailable": "不可用",
+      "capNotOffered": "不提供",
+      "capViaPlan": "由 {{name}} 提供",
+      "searchBy": "{{name}} 搜索",
+      "notInTierReason": "当前 {{name}} 档位不含此项",
+      "unavailableReason": "此连接不可用",
+      "notOfferedBy": "{{name}} 不提供",
+      "routeDefault": "默认 · {{target}}",
+      "routeOther": "已包含 · 当前由 {{target}} 服务",
+      "routeHandledBy": "不提供 · 由 {{target}} 负责",
+      "routeOff": "已关闭",
+      "routeUnset": "未设置默认",
+      "routeInvalid": "默认设置无效",
+      "stageRoutes": "（另有 {{n}} 个环节）",
+      "moreModels": "等 {{n}} 个",
+      "alsoProvides": "同一密钥还提供{{list}}。",
+      "modelsRouting": "模型与默认路由",
+      "viewStats": "查看统计"
     },
     "ttsBrowserNativeTimelineNotice": "浏览器内置 TTS 不支持编辑器时间轴的音频功能（试听、重新生成、全部配音）。切换到托管 TTS 提供方即可逐句生成和管理音频。",
     "qwenCloneVoicesTitle": "Qwen TTS 克隆音色",
@@ -2398,7 +2472,14 @@
     "contextWindowTokens": "上下文窗口（tokens）",
     "contextWindowTokensPlaceholder": "例如：1000000",
     "contextWindowHint": "可选。仅对内置目录不认识的模型生效，供压缩与上下文预算检查使用；留空则使用默认值。",
-    "contextWindowInvalid": "请输入正整数 token 数，或留空。"
+    "contextWindowInvalid": "请输入正整数 token 数，或留空。",
+    "minimaxVoicesTitle": "MiniMax 自定义音色",
+    "minimaxReferenceHint": "上传一段 10–60 秒的清晰人声。样本将转换为 24 kHz 单声道 WAV。",
+    "minimaxActivationHint": "首次试听或用于旁白时会激活新克隆的音色，MiniMax 可能收取费用。",
+    "minimaxRemoveLocal": "从此浏览器移除",
+    "minimaxDeleteRemote": "从 MiniMax 删除",
+    "minimaxDeleteConfirm": "确定从你的 MiniMax 账号永久删除“{{name}}”吗？使用该音色的课程和其他应用将无法再使用它。",
+    "minimaxDeleteFailed": "MiniMax 未确认音色已删除。"
   },
   "profile": {
     "title": "个人资料",
@@ -3601,7 +3682,7 @@
       "currentMilestone": "当前阶段",
       "milestoneGoal": "目标：",
       "milestoneResult": "成果：",
-      "completionHandoff": "本环节已完成。下一步操作请看学习助手底部的任务栏。",
+      "completionHandoff": "本环节已完成。",
       "startConversation": "学习环境就绪后，助手会主动开始当前环节。",
       "latest": "回到最新消息",
       "expand": "展开项目工作台",
@@ -3609,7 +3690,7 @@
       "fullscreenUnavailable": "暂时无法全屏，可以继续在课堂内学习。",
       "currentTask": "当前学习环节",
       "collectResult": "请先收集执行结果，再继续学习。",
-      "ready": "本环节已就绪，准备好后点击“{{action}}”。",
+      "ready": "本环节已就绪，“{{action}}”按钮已可用。",
       "followStep": "按下方要求完成当前环节；助手可能正在等待你的回答或确认。",
       "steps": {
         "intro": "项目介绍",
@@ -3658,7 +3739,8 @@
       "planReview": "计划审查与批准",
       "codeReview": "实现审查与确认",
       "reviewApproved": "已确认",
-      "reviewPending": "等待审阅确认"
+      "reviewPending": "等待审阅确认",
+      "acceptedResponse": "谢谢，这一步需要确认的内容已经说清楚了。"
     },
     "activity": {
       "read": "读取项目文件",
@@ -3878,7 +3960,7 @@
       "failed": "历史记录加载失败，请重试。",
       "empty": "本页暂无对话内容。"
     },
-    "decisionResponse": "你的决策",
+    "decisionResponse": "决策",
     "decisionRationale": "为什么这样决定？",
     "submitDecision": "提交决策",
     "decisionSaved": "回答已保存",
@@ -3962,6 +4044,118 @@
         }
       },
       "close": "关闭指引"
+    },
+    "completion": {
+      "title": "恭喜你，完成了这个项目！",
+      "description": "在学习报告里，回看你做过的决策和完成的作品。",
+      "openReport": "查看学习报告",
+      "stay": "留在工作台"
+    },
+    "decisionRationaleInput": "理由",
+    "resetProgress": "重置进度",
+    "resetProgressConfirm": "重置后这个项目会回到开始之前：对话、环节进度、白板和你改过的代码都从头再来。确定重置吗？",
+    "personas": {
+      "mentor": "莫老师",
+      "discussion": "小问",
+      "planner": "阿策",
+      "coder": "码仔"
+    },
+    "board": {
+      "previous": "上一块板",
+      "next": "下一块板",
+      "current": "当前",
+      "ops": {
+        "text": "文字",
+        "table": "表格",
+        "code": "代码",
+        "shape": "图形",
+        "line": "连线",
+        "latex": "公式",
+        "chart": "图表",
+        "edit": "改代码",
+        "delete": "擦除",
+        "clear": "清空",
+        "read": "查看",
+        "point": "指代码",
+        "open": "打开",
+        "close": "收起"
+      },
+      "speed": "播放速度 {{speed}}x，点击切换",
+      "collapse": "收起",
+      "dock": "展开完整对话",
+      "float": "收成小窗"
+    },
+    "tour": {
+      "done": "开始吧",
+      "welcome": {
+        "title": "欢迎来到你的项目工作台",
+        "body": "这一课你要亲手把一个作品做出来。花半分钟认一下这里的几样东西，之后就交给你和你的伙伴了。"
+      },
+      "preview": {
+        "title": "这是你的作品，真的能用",
+        "body": "它不是截图，是正在运行的程序。随时可以点一点、发句话试试，看它现在能做什么、还差什么。"
+      },
+      "companion": {
+        "title": "带你做项目的伙伴",
+        "body": "每个环节都有一位伙伴陪你。它的话会在这里一句一句冒出来，还会读给你听。讲话时点一下气泡可以暂停；点它的头像，可以看完整的对话记录。"
+      },
+      "progress": {
+        "title": "外圈就是进度",
+        "body": "头像外面这一圈分成几段，一段是一个环节。鼠标移到哪一段，就告诉你那一步要做什么；点一下，进入当前任务。"
+      },
+      "controls": {
+        "title": "它身边的按钮",
+        "body": "鼠标移到头像上，身边会展开两个按钮：调朗读的快慢，或者关掉声音。轮到你说话时，气泡下面会出现输入框，可以打字，也可以点话筒用语音说。"
+      },
+      "layout": {
+        "title": "白板和代码会自己出现",
+        "body": "讲到需要画的地方，白板会自己冒出来；讲到你的代码，文件会自己打开。想自己开关，或者把对话停靠到右边，都在这三个按钮上。"
+      },
+      "start": {
+        "title": "准备好了就开始",
+        "body": "点「开始学习」，你的伙伴会先带你看清这一课要做成什么。不懂就问，它不赶时间。"
+      },
+      "conversationPane": {
+        "title": "与伙伴的对话",
+        "body": "在这里看伙伴的讲解、提问和反馈，也可以回看之前的消息。"
+      },
+      "learningPath": {
+        "title": "查看学习进度",
+        "body": "这里显示当前阶段和环节。点开可以查看项目的学习路径。"
+      },
+      "reply": {
+        "title": "回复伙伴",
+        "body": "轮到你时，在这里输入并发送回复。"
+      },
+      "collapsePane": {
+        "title": "切回头像和气泡",
+        "body": "收起对话面板就能回到头像和气泡。头像旁可以调整朗读速度或静音。"
+      },
+      "replay": {
+        "title": "再看指引",
+        "body": "以后想重看这些操作，可以随时点这里的「新手指引」。"
+      },
+      "greeting": "你好，我是{{name}}，这一课由我带你做。准备好了就点下面的开始，我先带你看清要做成什么。"
+    },
+    "cast": {
+      "title": "陪你做这个项目的伙伴",
+      "hint": "四位伙伴都在工作台等你。",
+      "discussion": {
+        "part": "讲解与决策",
+        "line": "我先陪你把问题看明白，再一起把要怎么做定下来。"
+      },
+      "planner": {
+        "part": "计划",
+        "line": "定好了方向，我把它拆成一步一步的计划给你过目。"
+      },
+      "coder": {
+        "part": "编码",
+        "line": "计划你点头了我就动手写，每一处改动都讲给你听。"
+      },
+      "mentor": {
+        "part": "测试与复盘",
+        "line": "最后我带你测一测、回头看，哪些是真的学会了。"
+      }
     }
   },
   "classroomEnd": {
@@ -3973,5 +4167,32 @@
       "doQuiz": "去做小测",
       "restart": "重新学习"
     }
+  },
+  "mobileClassroom": {
+    "soundSettings": "声音设置",
+    "playSound": "播放声音",
+    "materials": "课堂资料",
+    "classroom": "课堂",
+    "directory": "目录",
+    "lecture": "笔记",
+    "volume": "音量",
+    "mute": "静音",
+    "roundtable": "圆桌成员",
+    "captions": "字幕",
+    "controls": "播放控件",
+    "send": "发送",
+    "join": "加入",
+    "skip": "跳过",
+    "play": "播放",
+    "pause": "暂停",
+    "pblDesktop": "暂不支持预览，请用电脑打开体验",
+    "chat": "聊天",
+    "askTeacher": "向老师提问…",
+    "viewInNotes": "在笔记中查看",
+    "viewInChat": "在聊天中查看",
+    "fullSpeech": "完整发言",
+    "me": "我",
+    "listening": "旁听中",
+    "whiteboardTitle": "课堂白板"
   }
 }

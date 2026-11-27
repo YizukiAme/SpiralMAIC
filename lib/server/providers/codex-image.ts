@@ -1,9 +1,7 @@
-import type { NextRequest } from 'next/server';
 import { createLogger } from '@/lib/logger';
 import { apiError } from '@/lib/server/api-response';
 import { StepRefusal } from '@/lib/server/generation/steps/context';
 import type { ImageRefusal } from '@/lib/server/generation/steps/image';
-import { RequestedProviderRefusedError } from '@/lib/server/model-config/media';
 import { recordGenerationUsage } from '@/lib/server/usage-storage';
 import { getCodexOAuthAvailability } from '@/lib/server/codex/availability';
 import { getCodexAuthRuntime } from '@/lib/server/codex/runtime';
@@ -138,21 +136,6 @@ export const codexImageProvider: NativeImageProvider = {
   handlesError: (error) => error instanceof CodexImageTransportError,
   errorResponse,
   verifyConnection,
-  requestConnection(request: NextRequest) {
-    const requestedModel = request.headers.get('x-image-model')?.trim();
-    if (requestedModel && requestedModel !== CODEX_IMAGE_MODEL) {
-      throw new RequestedProviderRefusedError(
-        apiError('INVALID_REQUEST', 400, 'Codex image generation uses a fixed model'),
-      );
-    }
-    return {
-      providerId: 'codex-image',
-      modelId: CODEX_IMAGE_MODEL,
-      managed: true,
-      userEndpoint: false,
-      origin: 'request',
-    };
-  },
   async generate(input, ctx) {
     try {
       if (input.connection.modelId && input.connection.modelId !== CODEX_IMAGE_MODEL) {

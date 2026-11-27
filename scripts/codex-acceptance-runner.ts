@@ -36,7 +36,6 @@ const CODEX_IMAGE_PROMPT =
 function modelHeaders(modelId: string, cookie?: string, priority = false): Headers {
   return headers(cookie, {
     'content-type': 'application/json',
-    'x-model': `openai-codex:${modelId}`,
     'x-openmaic-expected-provider': 'openai-codex',
     'x-openmaic-expected-model': modelId,
     'x-user-locale': 'en-US',
@@ -106,8 +105,8 @@ async function runImageAcceptance(
         method: 'POST',
         headers: headers(cookie, {
           'content-type': 'application/json',
-          'x-image-provider': 'codex-image',
-          'x-image-model': CODEX_IMAGE_MODEL,
+          'x-openmaic-expected-provider': 'codex-image',
+          'x-openmaic-expected-model': CODEX_IMAGE_MODEL,
         }),
         body: JSON.stringify({
           prompt: CODEX_IMAGE_PROMPT,

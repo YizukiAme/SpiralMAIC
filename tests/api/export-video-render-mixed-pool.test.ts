@@ -166,7 +166,11 @@ describe.skipIf(!hasParent)('render jobs in a real mixed-version pool', () => {
         : old.app.fetch(req);
     });
 
-    expect(await getRenderServiceCapability()).toEqual({ enabled: true, accepting: true });
+    expect(await getRenderServiceCapability()).toEqual({
+      enabled: true,
+      accepting: true,
+      interactiveRuntimeHostedLibraries: true,
+    });
     // Some job requests also reach an upgraded instance in this pool.
     expect((await POLL(request('patched-job'), context('patched-job'))).status).toBe(404);
     wire.calls = [];

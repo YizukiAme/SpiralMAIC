@@ -92,7 +92,17 @@ import { setDeploymentConfigForTests } from '@/lib/server/model-config/runtime';
 beforeEach(() => {
   vi.stubEnv('DATABASE_URL', '');
   vi.stubEnv('ACCESS_CODE', '');
-  setDeploymentConfigForTests({ layer: null, legacy: false, notices: [] });
+  setDeploymentConfigForTests({
+    layer: {
+      source: 'deployment',
+      config: {
+        providers: { native: { preset: 'codex-image' } },
+        slots: { image: 'native:gpt-image-2' },
+      },
+    },
+    legacy: false,
+    notices: [],
+  });
 });
 
 function request(
@@ -150,8 +160,8 @@ describe('/api/generate/image Codex branch', () => {
       };
     });
     const req = request('/api/generate/image', {
-      'x-image-provider': 'codex-image',
-      'x-image-model': 'gpt-image-2',
+      'x-openmaic-expected-provider': 'codex-image',
+      'x-openmaic-expected-model': 'gpt-image-2',
       'x-api-key': 'client-secret',
       'x-base-url': 'https://attacker.invalid/v1',
       'x-request-id': 'private-request-id',
@@ -210,8 +220,8 @@ describe('/api/generate/image Codex branch', () => {
   it('rejects a client model override before reading OAuth credentials', async () => {
     const response = await generateImage(
       request('/api/generate/image', {
-        'x-image-provider': 'codex-image',
-        'x-image-model': 'attacker-model',
+        'x-openmaic-expected-provider': 'codex-image',
+        'x-openmaic-expected-model': 'different-model',
       }),
     );
 
@@ -245,9 +255,7 @@ describe('/api/generate/image Codex branch', () => {
         new CodexImageTransportError(transportCode, upstreamStatus),
       );
 
-      const response = await generateImage(
-        request('/api/generate/image', { 'x-image-provider': 'codex-image' }),
-      );
+      const response = await generateImage(request('/api/generate/image'));
       const serialized = JSON.stringify(await response.json());
 
       expect(response.status).toBe(status);
@@ -271,9 +279,7 @@ describe('/api/generate/image Codex branch', () => {
       new Error('unexpected upstream-body secret private course prompt'),
     );
 
-    const response = await generateImage(
-      request('/api/generate/image', { 'x-image-provider': 'codex-image' }),
-    );
+    const response = await generateImage(request('/api/generate/image'));
     const serialized = JSON.stringify(await response.json());
 
     expect(response.status).toBe(500);
@@ -289,13 +295,22 @@ describe('/api/generate/image Codex branch', () => {
   });
 
   it('preserves the existing generic route for non-Codex providers', async () => {
+    setDeploymentConfigForTests({
+      layer: {
+        source: 'deployment',
+        config: {
+          providers: { sd: { preset: 'seedream', apiKey: 'test-key' } },
+          slots: { image: 'sd' },
+        },
+      },
+      legacy: false,
+      notices: [],
+    });
     mocks.resolveKey.mockReturnValueOnce('server-key');
     mocks.resolveBaseUrl.mockReturnValueOnce('https://image.example/v1');
     mocks.genericGenerate.mockResolvedValueOnce({ url: 'https://image.example/result.png' });
 
-    const response = await generateImage(
-      request('/api/generate/image', { 'x-image-provider': 'seedream' }),
-    );
+    const response = await generateImage(request('/api/generate/image'));
 
     expect(response.status).toBe(200);
     expect(mocks.genericGenerate).toHaveBeenCalledTimes(1);
@@ -319,12 +334,16 @@ describe('/api/verify-image-provider Codex branch', () => {
 
   it('checks OAuth credentials without creating an image transport', async () => {
     const response = await verifyImageProvider(
-      request('/api/verify-image-provider', {
-        'x-image-provider': 'codex-image',
-        'x-api-key': 'client-secret',
-        'x-base-url': 'https://attacker.invalid/v1',
-        'x-image-model': 'attacker-model',
-      }),
+      request(
+        '/api/verify-image-provider',
+        {
+          'x-image-provider': 'codex-image',
+          'x-api-key': 'client-secret',
+          'x-base-url': 'https://attacker.invalid/v1',
+          'x-image-model': 'attacker-model',
+        },
+        { provider: 'native' },
+      ),
     );
 
     expect(response.status).toBe(200);
@@ -346,7 +365,7 @@ describe('/api/verify-image-provider Codex branch', () => {
       reason: 'secret deployment detail',
     });
     const unavailable = await verifyImageProvider(
-      request('/api/verify-image-provider', { 'x-image-provider': 'codex-image' }),
+      request('/api/verify-image-provider', {}, { provider: 'native' }),
     );
     expect(unavailable.status).toBe(503);
     expect(JSON.stringify(await unavailable.json())).not.toContain('secret deployment detail');
@@ -355,7 +374,7 @@ describe('/api/verify-image-provider Codex branch', () => {
       new CodexOAuthError(CODEX_OAUTH_ERROR_CODES.CREDENTIALS_MISSING, false),
     );
     const disconnected = await verifyImageProvider(
-      request('/api/verify-image-provider', { 'x-image-provider': 'codex-image' }),
+      request('/api/verify-image-provider', {}, { provider: 'native' }),
     );
     expect(disconnected.status).toBe(401);
     const serialized = JSON.stringify(await disconnected.json());
@@ -373,7 +392,7 @@ describe('/api/verify-image-provider Codex branch', () => {
       mocks.getValidCredentials.mockRejectedValueOnce(error);
 
       const response = await verifyImageProvider(
-        request('/api/verify-image-provider', { 'x-image-provider': 'codex-image' }),
+        request('/api/verify-image-provider', {}, { provider: 'native' }),
       );
       const serialized = JSON.stringify(await response.json());
 

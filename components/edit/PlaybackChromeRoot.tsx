@@ -1,6 +1,17 @@
 'use client';
 
 import { normalizeCueUserOptions } from '@/lib/chat/cue-user-options';
+import { useRouter } from 'next/navigation';
+import { exitClassroom } from '@/lib/workbench/classroom-exit';
+import { useMobileLayout } from '@/lib/adaptive/adaptive-provider';
+import { useMediaQuery } from '@/lib/hooks/use-media-query';
+import { useVisualViewport } from '@/lib/hooks/use-visual-viewport';
+import { useWorkbenchPanelState } from '@/lib/workbench/panel-context';
+import {
+  MobileClassroomNav,
+  type ClassroomPanel,
+} from '@/components/classroom/mobile-classroom-nav';
+import '@/components/classroom/mobile-classroom.css';
 import { useModelCapabilities } from '@/lib/model-settings/use-model-settings';
 import { requireModelCapabilities } from '@/lib/model-settings/capabilities';
 import { startClassicRun } from '@/lib/generation-run-client/start';
@@ -14,8 +25,8 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
 } from 'react';
-import { useRouter } from 'next/navigation';
 import { useStageStore } from '@/lib/store';
 import { PENDING_SCENE_ID } from '@/lib/store/stage';
 import { AnimatePresence } from 'motion/react';
@@ -90,7 +101,7 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
 } from '@/components/ui/alert-dialog';
-import { AlertTriangle, BookOpenCheck, LoaderCircle, RefreshCw } from 'lucide-react';
+import { AlertTriangle, BookOpenCheck, LoaderCircle, RefreshCw, X } from 'lucide-react';
 import { VisuallyHidden } from 'radix-ui';
 import { recordLessonCompleted } from '@/lib/revisit/db';
 import { shouldRecordLessonPlaybackCompletion } from '@/lib/revisit/progress';
@@ -252,6 +263,9 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
   ) {
     const { t } = useI18n();
     const router = useRouter();
+    const mobileDevice = useMobileLayout();
+    const hostPanel = useWorkbenchPanelState();
+    const mobile = mobileDevice && (!hostPanel.hosted || hostPanel.visible);
     const {
       mode,
       stage,
@@ -367,7 +381,10 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
 
     // Cue user state (Issue 7)
     const [isCueUser, setIsCueUser] = useState(false);
-    const [cueUserOptions, setCueUserOptions] = useState<string[] | undefined>();
+    const [cueUserReplies, setCueUserReplies] = useState<{
+      labels: string[];
+      fromAgentId?: string;
+    }>();
 
     // End flash state (Issue 3)
     const [showEndFlash, setShowEndFlash] = useState(false);
@@ -391,6 +408,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
     const [pendingSceneId, setPendingSceneId] = useState<string | null>(null);
     const sceneSwitchRequestRef = useRef(0);
     const sceneSwitchConfirmingRef = useRef(false);
+    const [landscapeRequested, setLandscapeRequested] = useState(false);
     const [isPresenting, setIsPresenting] = useState(false);
     const [controlsVisible, setControlsVisible] = useState(true);
     const [isPresentationInteractionActive, setIsPresentationInteractionActive] = useState(false);
@@ -828,7 +846,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
       setSpeechProgress(null);
       setThinkingState(null);
       setIsCueUser(false);
-      setCueUserOptions(undefined);
+      setCueUserReplies(undefined);
       setIsTopicPending(false);
       setChatIsStreaming(false);
       setChatIsSoftClosing(false);
@@ -854,9 +872,11 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
     /** Request failure should exit live discussion UI without hard-closing the session. */
     const handleLiveSessionError = useCallback(() => {
       engineRef.current?.handleDiscussionError();
+      // The failed turn's remaining speech must not keep playing after its UI is gone.
+      discussionTTS.cleanup();
       resetLiveState();
       setActiveBubbleId(null);
-    }, [resetLiveState]);
+    }, [resetLiveState, discussionTTS]);
 
     /**
      * Unified session cleanup — called by both roundtable stop button and chat area end button.
@@ -956,13 +976,14 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
       ref,
       () => ({
         teardown: async () => {
+          // Silence speech first: ending the session can wait on a whiteboard action.
+          discussionTTS.cleanup();
           await chatAreaRef.current?.endActiveSession();
           if (discussionAbortRef.current) {
             discussionAbortRef.current.abort();
             discussionAbortRef.current = null;
           }
           engineRef.current?.stop();
-          discussionTTS.cleanup();
           resetSceneState();
         },
         pauseForInteractiveMedia: () => {
@@ -996,7 +1017,9 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
     }, [clearPresentationIdleTimer, isPresenting, isPresentationInteractionActive]);
 
     const togglePresentation = useCallback(async () => {
-      const stageElement = stageRef.current;
+      const stageElement = mobile
+        ? stageRef.current?.closest<HTMLElement>('[data-classroom-stage]')
+        : stageRef.current;
       if (!stageElement) return;
 
       try {
@@ -1014,20 +1037,26 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
         // Escape is handled manually in our keydown handler instead
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         await (navigator as any).keyboard?.lock?.(['Escape']).catch(() => {});
-        setSidebarCollapsed(true);
-        setChatAreaCollapsed(true);
+        if (!mobile) {
+          setSidebarCollapsed(true);
+          setChatAreaCollapsed(true);
+        }
       } catch {
         // Firefox may deny fullscreen from certain keyboard events (e.g. F11)
         console.warn('[Presentation] Fullscreen request denied — browser policy');
       }
-    }, [setChatAreaCollapsed, setSidebarCollapsed]);
+    }, [mobile, setChatAreaCollapsed, setSidebarCollapsed]);
 
     useEffect(() => {
       const onFullscreenChange = () => {
-        const active = document.fullscreenElement === stageRef.current;
+        const active =
+          document.fullscreenElement === stageRef.current ||
+          (mobile &&
+            document.fullscreenElement === stageRef.current?.closest('[data-classroom-stage]'));
         setIsPresenting(active);
 
         if (!active) {
+          setLandscapeRequested(false);
           // Ensure keyboard unlock on any fullscreen exit
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (navigator as any).keyboard?.unlock?.();
@@ -1038,7 +1067,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
 
       document.addEventListener('fullscreenchange', onFullscreenChange);
       return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
-    }, [clearPresentationIdleTimer]);
+    }, [clearPresentationIdleTimer, mobile]);
 
     useEffect(() => {
       if (!isPresenting) {
@@ -1379,6 +1408,10 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
         // Bump epoch so any stale SSE callbacks from the previous scene are discarded
         sceneEpochRef.current++;
 
+        // Stop any in-flight discussion TTS audio on scene switch, before the wait
+        // below, so the previous scene's next line cannot start during it.
+        discussionTTS.cleanup();
+
         // Wait for an in-flight presentation action before initializing the next
         // scene against shared whiteboard state.
         await chatAreaRef.current?.endActiveSession({ source: 'scene_switch' });
@@ -1389,9 +1422,6 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
           discussionAbortRef.current.abort();
           discussionAbortRef.current = null;
         }
-
-        // Stop any in-flight discussion TTS audio on scene switch
-        discussionTTS.cleanup();
 
         const sessionResumeCursor =
           currentScene && typeof window !== 'undefined'
@@ -2467,12 +2497,14 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
 
     useEffect(() => {
       const onKeyDown = (event: KeyboardEvent) => {
-        if (event.defaultPrevented) return;
+        if (mobile || event.defaultPrevented) return;
         // Let modifier-key combos (Ctrl+C, Ctrl+S, etc.) pass through to the browser
         if (event.ctrlKey || event.metaKey || event.altKey) return;
         if (isTextEntryTarget(event.target) || isTextEntryTarget(document.activeElement)) {
           return;
         }
+        // A focused video or audio element seeks and sets its own volume with the arrow keys.
+        if (event.key.startsWith('Arrow') && event.target instanceof HTMLMediaElement) return;
 
         switch (event.key) {
           case 'ArrowLeft':
@@ -2531,6 +2563,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
       window.addEventListener('keydown', onKeyDown);
       return () => window.removeEventListener('keydown', onKeyDown);
     }, [
+      mobile,
       chatSessionType,
       chatAreaCollapsed,
       handleNextScene,
@@ -2586,34 +2619,154 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
         }
       : null;
 
+    const viewportLandscape = useMediaQuery('(orientation: landscape)');
+    const visibleViewport = useVisualViewport();
+    const [portraitComposerWidth, setPortraitComposerWidth] = useState<number | null>(null);
+    // The keyboard can shorten a portrait viewport past its width without rotating the phone.
+    const mobileLandscape = viewportLandscape && portraitComposerWidth !== visibleViewport?.width;
+    const rotateClassroom = mobile && landscapeRequested && !mobileLandscape;
+    // `null` is the classroom (roundtable) tab. The choice persists across scenes,
+    // so notes and chat keep following playback.
+    const [mobilePanel, setMobilePanel] = useState<ClassroomPanel | null>(null);
+    // Entering a quiz returns to the classroom tab, so the quiz has the room it needs.
+    const [mobilePanelSceneId, setMobilePanelSceneId] = useState(currentSceneId);
+    if (mobilePanelSceneId !== currentSceneId) {
+      setMobilePanelSceneId(currentSceneId);
+      if (currentScene?.type === 'quiz') setMobilePanel(null);
+    }
+    const [mobileComposerHost, setMobileComposerHost] = useState<HTMLDivElement | null>(null);
+    const [mobileQuickReplyHost, setMobileQuickReplyHost] = useState<HTMLDivElement | null>(null);
+    const showMobileQuickReplies = mobile && mobilePanel === 'chat' && !!cueUserReplies;
+    // A user choice is scoped to this scene, not to global desktop dock preferences.
+    const [mobileDockChoice, setMobileDockChoice] = useState<{
+      sceneId: string | null;
+      expanded: boolean;
+    } | null>(null);
+    const mobileDockExpanded =
+      mobileDockChoice?.sceneId === currentSceneId
+        ? mobileDockChoice.expanded
+        : currentScene?.type !== 'quiz';
+    const quizFocused = currentScene?.type === 'quiz' && !mobileDockExpanded;
+    const mobilePanelOpen = mobilePanel !== null;
+    const revealMobileControls = useRef<(() => void) | null>(null);
+    const chooseMobilePanel = (panel: ClassroomPanel | null) => {
+      if (panel === null && mobilePanel === null) revealMobileControls.current?.();
+      setMobilePanel(panel);
+      if (panel === 'lecture' || panel === 'chat') chatAreaRef.current?.switchToTab(panel);
+    };
+    const mobileNav = mobile ? (
+      <MobileClassroomNav
+        active={mobilePanel}
+        showNotes={!revisitConfig}
+        showChat={!revisitConfig || !!revisitConfig.transcriptSession}
+        live={engineMode === 'playing' || chatIsStreaming}
+        onSelect={chooseMobilePanel}
+      />
+    ) : null;
+    const mobileToggleChat = () => chooseMobilePanel('chat');
+    const mobileToggleDirectory = () =>
+      setMobilePanel((panel) => (panel === 'directory' ? null : 'directory'));
+    const mobilePresentation = async () => {
+      if (landscapeRequested || isPresenting) {
+        setLandscapeRequested(false);
+        if (document.fullscreenElement) await togglePresentation();
+        return;
+      }
+      setLandscapeRequested(true);
+      await togglePresentation();
+      if (document.fullscreenElement) {
+        const orientation = window.screen.orientation as ScreenOrientation & {
+          lock?: (value: string) => Promise<void>;
+        };
+        try {
+          await orientation?.lock?.('landscape');
+        } catch {
+          // Keep the in-page rotation while the physical viewport is portrait.
+        }
+      }
+    };
+    const exitMobileClassroom = () => {
+      if (document.fullscreenElement) void document.exitFullscreen();
+      if (hostPanel.onMobileExit) hostPanel.onMobileExit();
+      else exitClassroom(router, new URLSearchParams(window.location.search));
+    };
+
     return (
       <div
         ref={stageRef}
+        onBlurCapture={(event) => {
+          if (event.target.matches('.mobile-roundtable-input textarea'))
+            setPortraitComposerWidth(null);
+        }}
         data-playback-stage=""
+        data-mobile={mobile}
+        data-landscape={mobileLandscape || rotateClassroom}
+        data-rotate-classroom={rotateClassroom || undefined}
+        data-quiz-focused={quizFocused}
+        data-whiteboard={whiteboardOpen}
+        data-materials-open={mobilePanelOpen}
+        data-mobile-panel={mobile ? (mobilePanel ?? 'classroom') : undefined}
+        style={
+          mobile && visibleViewport
+            ? ({
+                height: rotateClassroom ? visibleViewport.width : visibleViewport.height,
+                '--classroom-visible-top': `${rotateClassroom ? 0 : Math.max(0, visibleViewport.offsetTop)}px`,
+                '--classroom-visible-height': `${rotateClassroom ? visibleViewport.width : visibleViewport.height}px`,
+              } as CSSProperties)
+            : undefined
+        }
         className={cn(
-          'flex-1 flex overflow-hidden bg-gray-50 dark:bg-gray-900',
+          'classroom-playback flex-1 flex overflow-hidden bg-gray-50 dark:bg-gray-900',
           isPresenting && !controlsVisible && 'cursor-none',
         )}
       >
-        <SceneSidebar
-          collapsed={sidebarCollapsed}
-          onCollapseChange={setSidebarCollapsed}
-          onSceneSelect={gatedSceneSwitch}
-          onFailedOutlineSelect={revisitConfig?.onFailedOutlineSelect}
-          onRetryOutline={onRetryOutline}
-          isCourseComplete={Boolean(revisitConfig && isCourseComplete)}
-          sceneStatuses={revisitConfig?.sceneStatuses}
-          tailPages={revisitConfig?.tailPages}
-          overtimeExtensions={revisitConfig ? [] : overtimeExtensions}
-          onRetryOvertime={(extension) => runOvertimeTask(extension)}
-        />
+        {mobile && mobilePanelOpen && (
+          <button
+            type="button"
+            className="mobile-panel-backdrop"
+            aria-label={t('common.close')}
+            onClick={() => setMobilePanel(null)}
+          />
+        )}
+        <div
+          className="classroom-directory"
+          data-open={mobilePanel === 'directory'}
+          inert={mobile && mobilePanel !== 'directory'}
+        >
+          {mobile && mobilePanel === 'directory' && (
+            <button
+              type="button"
+              className="mobile-panel-close"
+              data-testid="mobile-panel-close"
+              aria-label={t('common.close')}
+              onClick={() => setMobilePanel(null)}
+            >
+              <X size={20} />
+            </button>
+          )}
+          <SceneSidebar
+            collapsed={mobile ? mobilePanel !== 'directory' : sidebarCollapsed}
+            onCollapseChange={mobile ? () => setMobilePanel(null) : setSidebarCollapsed}
+            onSceneSelect={(sceneId) => {
+              gatedSceneSwitch(sceneId);
+              if (mobile) setMobilePanel(null);
+            }}
+            onFailedOutlineSelect={revisitConfig?.onFailedOutlineSelect}
+            onRetryOutline={onRetryOutline}
+            isCourseComplete={Boolean(revisitConfig && isCourseComplete)}
+            sceneStatuses={revisitConfig?.sceneStatuses}
+            tailPages={revisitConfig?.tailPages}
+            overtimeExtensions={revisitConfig ? [] : overtimeExtensions}
+            onRetryOvertime={(extension) => runOvertimeTask(extension)}
+          />
+        </div>
 
         {/* Main Content Area */}
-        <div className="flex-1 flex flex-col overflow-hidden min-w-0 relative">
+        <div className="classroom-main flex-1 flex flex-col overflow-hidden min-w-0 relative">
           {/* Header — playback only. The edit control fires `onEnterProMode`
             (passed by the parent Stage) which awaits our `teardown()`
             before the parent flips mode to 'edit'. */}
-          {!isPresenting && !hideHeader && (
+          {!mobile && !isPresenting && !hideHeader && (
             <Header
               currentSceneTitle={
                 currentTailPage?.title ||
@@ -2636,8 +2789,22 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
           {/* Canvas Area — playback-only renderer. The parent Stage swaps
             this whole PlaybackChromeRoot out when entering edit mode, so
             no inline branching is needed here. */}
-          <div className="overflow-hidden relative flex-1 min-h-0 isolate" suppressHydrationWarning>
+          <div
+            className="classroom-canvas-region overflow-hidden relative flex-1 min-h-0 isolate"
+            data-testid="classroom-canvas-region"
+            suppressHydrationWarning
+            style={
+              mobile && currentScene?.content.type === 'slide'
+                ? { aspectRatio: 1 / (currentScene.content.canvas.viewportRatio || 0.5625) }
+                : undefined
+            }
+          >
             <CanvasArea
+              mobile={mobile}
+              revealControlsRef={revealMobileControls}
+              mobileCourseName={stage?.name}
+              mobileSpeech={liveSpeech || lectureSpeech || firstSpeechText}
+              onMobileBack={exitMobileClassroom}
               currentScene={currentScene}
               currentSceneIndex={currentSceneIndex}
               scenesCount={totalScenesCount}
@@ -2657,11 +2824,15 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
               whiteboardOpen={whiteboardOpen}
               sidebarCollapsed={sidebarCollapsed}
               chatCollapsed={chatAreaCollapsed}
-              onToggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
+              onToggleSidebar={
+                mobile ? mobileToggleDirectory : () => setSidebarCollapsed(!sidebarCollapsed)
+              }
               onToggleChat={
                 revisitConfig && !revisitConfig.transcriptSession
                   ? undefined
-                  : () => setChatAreaCollapsed(!chatAreaCollapsed)
+                  : mobile
+                    ? mobileToggleChat
+                    : () => setChatAreaCollapsed(!chatAreaCollapsed)
               }
               onPrevSlide={handlePreviousScene}
               onNextSlide={handleNextScene}
@@ -2669,8 +2840,8 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
               canGoNextOverride={revisitConfig?.canGoNext}
               onPlayPause={handlePlayPause}
               onWhiteboardClose={handleWhiteboardToggle}
-              isPresenting={isPresenting}
-              onTogglePresentation={togglePresentation}
+              isPresenting={isPresenting || (mobile && landscapeRequested)}
+              onTogglePresentation={mobile ? mobilePresentation : togglePresentation}
               showStopDiscussion={
                 !revisitConfig &&
                 (engineMode === 'live' ||
@@ -2713,7 +2884,10 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
               {courseEnd && !isPendingScene ? (
                 <CourseEndLayer
                   key="course-end"
-                  overInteractive={currentScene?.type === 'interactive'}
+                  overPortaledScene={
+                    currentScene?.type === 'interactive' || currentScene?.type === 'pbl'
+                  }
+                  mobileStage={mobile ? stageRef.current?.closest('[data-classroom-stage]') : null}
                 >
                   <CourseEnd
                     summary={courseEnd}
@@ -2772,11 +2946,37 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
             <div
               className={cn(
                 'transition-opacity duration-300',
-                !isPresenting && 'shrink-0',
-                isPresenting && 'absolute inset-x-0 bottom-0 z-20',
+                (!isPresenting || mobile) && 'shrink-0',
+                isPresenting && !mobile && 'absolute inset-x-0 bottom-0 z-20',
               )}
             >
               <Roundtable
+                mobile={mobile}
+                onMobileBack={exitMobileClassroom}
+                mobileFocused={!mobileDockExpanded}
+                mobileComposerHost={mobileComposerHost}
+                mobileNav={mobileNav}
+                onQuestionFocus={() => {
+                  if (!viewportLandscape) {
+                    setPortraitComposerWidth(window.visualViewport?.width ?? window.innerWidth);
+                  }
+                  setLandscapeRequested(false);
+                  const stage = stageRef.current?.closest('[data-classroom-stage]');
+                  if (stage && document.fullscreenElement === stage) void togglePresentation();
+                }}
+                onRevealSpeech={
+                  revisitConfig
+                    ? revisitConfig.transcriptSession
+                      ? () => {
+                          mobileToggleChat();
+                          return true;
+                        }
+                      : undefined
+                    : (source, text) => chatAreaRef.current?.revealSpeech(source, text) ?? false
+                }
+                onToggleMobileFocus={() =>
+                  setMobileDockChoice({ sceneId: currentSceneId, expanded: !mobileDockExpanded })
+                }
                 nextOpensEnd={nextOpensEnd}
                 courseEndOpen={Boolean(courseEnd) && !isPendingScene}
                 mode={mode}
@@ -2807,12 +3007,13 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
                 thinkingState={revisitConfig?.thinkingState ?? thinkingState}
                 isCueUser={revisitConfig ? !!revisitConfig.isCueUser : isCueUser}
                 cueUserLabel={revisitConfig?.cueUserLabel}
-                cueUserOptions={revisitConfig ? undefined : cueUserOptions}
+                cueUserOptions={revisitConfig ? undefined : cueUserReplies?.labels}
                 isSoftClosing={revisitConfig ? false : chatIsSoftClosing}
                 softCloseDeadline={revisitConfig ? undefined : softCloseDeadline}
                 isTopicPending={revisitConfig ? false : isTopicPending}
                 onUserSpeechStateChange={revisitConfig?.onUserSpeechStateChange}
                 canSendMessage={revisitConfig ? undefined : canSendReferencedMessage}
+                mobileQuickReplyHost={showMobileQuickReplies ? mobileQuickReplyHost : null}
                 onMessageSend={async (msg) => {
                   if (revisitConfig) {
                     await revisitConfig.onMessageSend(msg);
@@ -2862,10 +3063,10 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
                   } else {
                     void sendMessageWithElementReference(msg, elementReferenceSnapshot);
                   }
-                  // Auto-switch to chat tab when user sends a message
-                  chatAreaRef.current?.switchToTab('chat');
+                  // A send returns the learner to the latest messages on mobile.
+                  chatAreaRef.current?.switchToTab('chat', { followLatest: true });
                   setIsCueUser(false);
-                  setCueUserOptions(undefined);
+                  setCueUserReplies(undefined);
                   // Immediately mark streaming for synchronized stop button
                   setChatIsStreaming(true);
                   setChatSessionType(chatSessionType || 'qa');
@@ -2930,20 +3131,24 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
                 whiteboardOpen={whiteboardOpen}
                 sidebarCollapsed={sidebarCollapsed}
                 chatCollapsed={chatAreaCollapsed}
-                onToggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
+                onToggleSidebar={
+                  mobile ? mobileToggleDirectory : () => setSidebarCollapsed(!sidebarCollapsed)
+                }
                 onToggleChat={
                   revisitConfig && !revisitConfig.transcriptSession
                     ? undefined
-                    : () => setChatAreaCollapsed(!chatAreaCollapsed)
+                    : mobile
+                      ? mobileToggleChat
+                      : () => setChatAreaCollapsed(!chatAreaCollapsed)
                 }
                 onPrevSlide={handlePreviousScene}
                 onNextSlide={handleNextScene}
                 canGoPrevOverride={revisitConfig?.canGoPrev}
                 canGoNextOverride={revisitConfig?.canGoNext}
                 onWhiteboardClose={handleWhiteboardToggle}
-                isPresenting={isPresenting}
+                isPresenting={!mobile && isPresenting}
                 controlsVisible={controlsVisible}
-                onTogglePresentation={togglePresentation}
+                onTogglePresentation={mobile ? mobilePresentation : togglePresentation}
                 onPresentationInteractionChange={setIsPresentationInteractionActive}
                 hidePlaybackControls={Boolean(revisitConfig)}
                 fullscreenContainerRef={stageRef}
@@ -2973,93 +3178,127 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
             </div>
           )}
         </div>
-        {revisitConfig?.transcriptSession ? (
-          <div className="flex shrink-0">
-            <RevisitTranscriptArea
-              width={chatAreaWidth}
-              collapsed={chatAreaCollapsed}
-              onCollapseChange={setChatAreaCollapsed}
-              session={revisitConfig.transcriptSession}
-              isStreaming={!!revisitConfig.isStreaming}
-              activeBubbleId={revisitConfig.transcriptActiveBubbleId}
-            />
+        {(revisitConfig?.transcriptSession || !revisitConfig) && (
+          <div
+            className="classroom-chat flex shrink-0"
+            data-open={mobilePanel !== null && mobilePanel !== 'directory'}
+            data-testid="mobile-classroom-lecture"
+            inert={mobile && (mobilePanel === 'directory' || mobilePanel === null)}
+          >
+            {mobile && mobilePanelOpen && mobilePanel !== 'directory' && (
+              <button
+                type="button"
+                className="mobile-panel-close"
+                data-testid="mobile-panel-close"
+                aria-label={t('common.close')}
+                onClick={() => setMobilePanel(null)}
+              >
+                <X size={20} />
+              </button>
+            )}
+            {revisitConfig?.transcriptSession ? (
+              <RevisitTranscriptArea
+                width={chatAreaWidth}
+                collapsed={mobile ? false : chatAreaCollapsed}
+                onCollapseChange={mobile ? () => setMobilePanel(null) : setChatAreaCollapsed}
+                session={revisitConfig.transcriptSession}
+                isStreaming={!!revisitConfig.isStreaming}
+                activeBubbleId={revisitConfig.transcriptActiveBubbleId}
+              />
+            ) : (
+              <ChatArea
+                mobile={mobile}
+                mobileQuickReply={
+                  showMobileQuickReplies
+                    ? {
+                        fromAgentId: cueUserReplies?.fromAgentId,
+                        host: mobileQuickReplyHost,
+                        onHostChange: setMobileQuickReplyHost,
+                      }
+                    : undefined
+                }
+                onTabChange={mobile ? (panel) => setMobilePanel(panel) : undefined}
+                ref={chatAreaRef}
+                width={chatAreaWidth}
+                onWidthChange={setChatAreaWidth}
+                collapsed={mobile ? false : chatAreaCollapsed}
+                onCollapseChange={mobile ? undefined : setChatAreaCollapsed}
+                activeBubbleId={activeBubbleId}
+                onActiveBubble={(id) => setActiveBubbleId(id)}
+                currentSceneId={currentSceneId}
+                currentActionIndex={currentPlaybackActionIndex}
+                canJumpToAction={canJumpToAction}
+                onJumpToAction={(sceneId, actionIndex) => {
+                  void handleJumpToAction(sceneId, actionIndex);
+                }}
+                onLearningExtensionRequest={handleLearningExtensionRequest}
+                courseEndOpen={completionVisible}
+                onLiveSpeech={(text, agentId) => {
+                  // Capture epoch at call time — discard if scene has changed since
+                  const epoch = sceneEpochRef.current;
+                  // Use queueMicrotask to let any pending scene-switch reset settle first
+                  queueMicrotask(() => {
+                    if (sceneEpochRef.current !== epoch) return; // stale — scene changed
+                    setLiveSpeech(text);
+                    if (agentId !== undefined) {
+                      setSpeakingAgentId(agentId);
+                    }
+                    if (text !== null || agentId) {
+                      setChatIsStreaming(true);
+                      setChatSessionType(chatAreaRef.current?.getActiveSessionType?.() ?? null);
+                      setIsTopicPending(false);
+                    } else if (text === null && agentId === null) {
+                      setChatIsStreaming(false);
+                      // Don't clear chatSessionType here — it's needed by the stop
+                      // button when director cues user (cue_user → done → liveSpeech null).
+                      // It gets properly cleared in doSessionCleanup and scene change.
+                    }
+                  });
+                }}
+                onSpeechProgress={(ratio) => {
+                  const epoch = sceneEpochRef.current;
+                  queueMicrotask(() => {
+                    if (sceneEpochRef.current !== epoch) return;
+                    setSpeechProgress(ratio);
+                  });
+                }}
+                onThinking={(state) => {
+                  const epoch = sceneEpochRef.current;
+                  queueMicrotask(() => {
+                    if (sceneEpochRef.current !== epoch) return;
+                    setThinkingState(state);
+                  });
+                }}
+                onCueUser={(fromAgentId, _prompt, options) => {
+                  const labels = normalizeCueUserOptions(options);
+                  setCueUserReplies(labels ? { labels, fromAgentId } : undefined);
+                  setIsCueUser(true);
+                }}
+                onLiveSessionError={handleLiveSessionError}
+                onLiveSessionStopping={discussionTTS.cleanup}
+                onSoftCloseSession={() => {
+                  setThinkingState(null);
+                  setSpeechProgress(null);
+                  setIsCueUser(false);
+                  setCueUserReplies(undefined);
+                  setActiveBubbleId(null);
+                }}
+                onSoftClosingChange={(softClosing, deadline) => {
+                  setChatIsSoftClosing(softClosing);
+                  setSoftCloseDeadline(deadline);
+                }}
+                onStopSession={handleSessionStop}
+                onSegmentSealed={discussionTTS.handleSegmentSealed}
+                shouldHoldAfterReveal={discussionTTS.shouldHold}
+              />
+            )}
           </div>
-        ) : !revisitConfig ? (
-          <div className="flex shrink-0">
-            <ChatArea
-              ref={chatAreaRef}
-              width={chatAreaWidth}
-              onWidthChange={setChatAreaWidth}
-              collapsed={chatAreaCollapsed}
-              onCollapseChange={setChatAreaCollapsed}
-              activeBubbleId={activeBubbleId}
-              onActiveBubble={(id) => setActiveBubbleId(id)}
-              currentSceneId={currentSceneId}
-              currentActionIndex={currentPlaybackActionIndex}
-              canJumpToAction={canJumpToAction}
-              onJumpToAction={(sceneId, actionIndex) => {
-                void handleJumpToAction(sceneId, actionIndex);
-              }}
-              onLearningExtensionRequest={handleLearningExtensionRequest}
-              courseEndOpen={completionVisible}
-              onLiveSpeech={(text, agentId) => {
-                // Capture epoch at call time — discard if scene has changed since
-                const epoch = sceneEpochRef.current;
-                // Use queueMicrotask to let any pending scene-switch reset settle first
-                queueMicrotask(() => {
-                  if (sceneEpochRef.current !== epoch) return; // stale — scene changed
-                  setLiveSpeech(text);
-                  if (agentId !== undefined) {
-                    setSpeakingAgentId(agentId);
-                  }
-                  if (text !== null || agentId) {
-                    setChatIsStreaming(true);
-                    setChatSessionType(chatAreaRef.current?.getActiveSessionType?.() ?? null);
-                    setIsTopicPending(false);
-                  } else if (text === null && agentId === null) {
-                    setChatIsStreaming(false);
-                    // Don't clear chatSessionType here — it's needed by the stop
-                    // button when director cues user (cue_user → done → liveSpeech null).
-                    // It gets properly cleared in doSessionCleanup and scene change.
-                  }
-                });
-              }}
-              onSpeechProgress={(ratio) => {
-                const epoch = sceneEpochRef.current;
-                queueMicrotask(() => {
-                  if (sceneEpochRef.current !== epoch) return;
-                  setSpeechProgress(ratio);
-                });
-              }}
-              onThinking={(state) => {
-                const epoch = sceneEpochRef.current;
-                queueMicrotask(() => {
-                  if (sceneEpochRef.current !== epoch) return;
-                  setThinkingState(state);
-                });
-              }}
-              onCueUser={(_fromAgentId, _prompt, options) => {
-                setCueUserOptions(normalizeCueUserOptions(options));
-                setIsCueUser(true);
-              }}
-              onLiveSessionError={handleLiveSessionError}
-              onSoftCloseSession={() => {
-                setThinkingState(null);
-                setSpeechProgress(null);
-                setIsCueUser(false);
-                setCueUserOptions(undefined);
-                setActiveBubbleId(null);
-              }}
-              onSoftClosingChange={(softClosing, deadline) => {
-                setChatIsSoftClosing(softClosing);
-                setSoftCloseDeadline(deadline);
-              }}
-              onStopSession={handleSessionStop}
-              onSegmentSealed={discussionTTS.handleSegmentSealed}
-              shouldHoldAfterReveal={discussionTTS.shouldHold}
-            />
-          </div>
-        ) : null}
+        )}
+        {mobile && (
+          <>
+            <div className="mobile-classroom-composer" ref={setMobileComposerHost} />
+          </>
+        )}
 
         {/* Scene switch confirmation dialog */}
         <AlertDialog

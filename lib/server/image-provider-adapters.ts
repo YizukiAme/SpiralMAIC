@@ -1,13 +1,10 @@
-import type { NextRequest } from 'next/server';
 import type { ImageGenerationResult } from '@/lib/media/types';
 import type { StepContext } from '@/lib/server/generation/steps/context';
 import type { ImageInput } from '@/lib/server/generation/steps/image';
-import type { MediaConnection } from '@/lib/server/model-config/media';
 import { codexImageProvider } from '@/lib/server/providers/codex-image';
 
 /** Server-account adapters that do not accept user API keys or endpoints. */
 export interface NativeImageProvider {
-  requestConnection(request: NextRequest): MediaConnection;
   generate(input: ImageInput, ctx: StepContext): Promise<ImageGenerationResult>;
   verifyConnection(): Promise<Response>;
   handlesError(error: unknown): boolean;

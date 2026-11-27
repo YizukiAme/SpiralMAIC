@@ -1,4 +1,9 @@
 import {
+  DEPRECATED_PROVIDER_HEADERS,
+  PROVIDER_MIGRATION_URL,
+} from '@/lib/config/provider-migration';
+
+import {
   chatGPTPlanUnavailableReason,
   localPlanOrigin,
 } from '@/lib/server/chatgpt-plan/deployment';
@@ -66,20 +71,38 @@ export function proxy(request: NextRequest) {
     pathname,
   });
 
+  // Keep the existing access gate ahead of migration errors.
+  const forward = () => {
+    if (pathname.startsWith('/api/') && pathname !== '/api/health') {
+      const deprecated = DEPRECATED_PROVIDER_HEADERS.filter((name) => request.headers.has(name));
+      if (deprecated.length) {
+        return NextResponse.json(
+          {
+            success: false,
+            errorCode: 'INVALID_REQUEST',
+            error: `Remove deprecated provider headers: ${deprecated.join(', ')}. Configure providers and slots in OpenMAIC instead. Migration: ${PROVIDER_MIGRATION_URL}`,
+          },
+          { status: 400 },
+        );
+      }
+    }
+    return next(request, identity);
+  };
+
   const accessCode = process.env.ACCESS_CODE;
   if (!accessCode) {
-    return next(request, identity);
+    return forward();
   }
 
   // Whitelist: access-code endpoints, health check
   if (pathname.startsWith('/api/access-code/') || pathname === '/api/health') {
-    return next(request, identity);
+    return forward();
   }
 
   // Check cookie — validate HMAC signature, not just existence
   const cookie = request.cookies.get(ACCESS_TOKEN_COOKIE);
   if (cookie?.value && verifyAccessToken(cookie.value, accessCode)) {
-    return next(request, identity);
+    return forward();
   }
 
   // API requests without valid cookie → 401
