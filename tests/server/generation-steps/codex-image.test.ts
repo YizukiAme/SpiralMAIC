@@ -15,8 +15,8 @@ vi.mock('@/lib/server/codex/image-transport', async (original) => ({
   ...(await original<typeof import('@/lib/server/codex/image-transport')>()),
   createCodexImageTransport: mocks.createTransport,
 }));
+vi.mock('@/lib/server/media/image-registry', () => ({ generateImage: mocks.generic }));
 vi.mock('@/lib/media/image-providers', () => ({
-  generateImage: mocks.generic,
   IMAGE_PROVIDERS: {},
 }));
 vi.mock('@/lib/server/usage-storage', () => ({ recordGenerationUsage: mocks.usage }));

@@ -7,6 +7,7 @@ CLAUDE.md
 .superpowers
 .agents/
 .codex/
+.codegraph/
 
 # dependencies
 /node_modules

@@ -2479,7 +2479,9 @@
     "minimaxRemoveLocal": "إزالة من هذا المتصفح",
     "minimaxDeleteRemote": "حذف من MiniMax",
     "minimaxDeleteConfirm": "هل تريد حذف «{{name}}» نهائيًا من حسابك في MiniMax؟ لن تتمكن الفصول والتطبيقات الأخرى من استخدام هذا الصوت بعد حذفه.",
-    "minimaxDeleteFailed": "لم تؤكد MiniMax حذف الصوت."
+    "minimaxDeleteFailed": "لم تؤكد MiniMax حذف الصوت.",
+    "supportsImages": "يدعم الصور",
+    "supportsImagesHint": "اختياري. ينطبق فقط على النماذج غير المدرجة في الدليل المدمج؛ يتيح للوكيل رؤية الصور مثل معاينات المشاهد."
   },
   "profile": {
     "title": "الملف الشخصي",

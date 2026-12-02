@@ -2479,7 +2479,9 @@
     "minimaxRemoveLocal": "このブラウザーから削除",
     "minimaxDeleteRemote": "MiniMax から削除",
     "minimaxDeleteConfirm": "MiniMax アカウントから「{{name}}」を完全に削除しますか？ この音声を使用している授業や他のアプリでも利用できなくなります。",
-    "minimaxDeleteFailed": "MiniMax で音声の削除を確認できませんでした。"
+    "minimaxDeleteFailed": "MiniMax で音声の削除を確認できませんでした。",
+    "supportsImages": "画像に対応",
+    "supportsImagesHint": "任意。内蔵カタログにないモデルにのみ適用され、エージェントがシーンプレビューなどの画像を参照できるようになります。"
   },
   "profile": {
     "title": "プロフィール",

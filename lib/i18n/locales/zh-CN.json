@@ -2479,7 +2479,9 @@
     "minimaxRemoveLocal": "从此浏览器移除",
     "minimaxDeleteRemote": "从 MiniMax 删除",
     "minimaxDeleteConfirm": "确定从你的 MiniMax 账号永久删除“{{name}}”吗？使用该音色的课程和其他应用将无法再使用它。",
-    "minimaxDeleteFailed": "MiniMax 未确认音色已删除。"
+    "minimaxDeleteFailed": "MiniMax 未确认音色已删除。",
+    "supportsImages": "支持图像",
+    "supportsImagesHint": "可选。仅对内置目录不认识的模型生效；开启后智能体可查看场景预览等图像。"
   },
   "profile": {
     "title": "个人资料",

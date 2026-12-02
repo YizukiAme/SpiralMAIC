@@ -903,26 +903,26 @@
     "emptyProject": "O projeto PBL ainda não foi gerado. Crie via geração de curso.",
     "v2": {
       "hero": {
-        "title": "Project-Based Learning",
-        "stage": "Stages",
-        "task": "Tasks",
+        "title": "Aprendizagem baseada em projetos",
+        "stage": "Etapas",
+        "task": "Tarefas",
         "tutor": "Tutor",
         "greetingBanner": "Your tutor is saying hello…",
-        "startProject": "Start Project",
+        "startProject": "Iniciar projeto",
         "continueProject": "Continuar projeto",
         "resetProgress": "Redefinir progresso de aprendizagem",
         "resetConfirmTitle": "Redefinir o progresso de aprendizagem?",
         "resetConfirmDescription": "Isso apaga todo o progresso deste projeto — histórico de conversa, envios e status das etapas — e você começará do zero. Esta ação não pode ser desfeita.",
         "resetConfirmConfirm": "Redefinir",
         "resetConfirmCancel": "Cancelar",
-        "startHint": "Click to enter the workspace. {{name}} will guide you through each stage.",
+        "startHint": "Clique para entrar no espaço de trabalho. {{name}} vai orientar você em cada etapa.",
         "startError": "Unable to start: {{error}}",
         "youWillLearn": "O que você vai ganhar",
         "instructorTagline": "Acompanha você durante todo o projeto",
         "scenarioCharacter": "Personagem do cenário",
         "scenarioCharacterTagline": "O personagem com quem você interage no cenário",
         "scenarioFlow": "Etapas",
-        "close": "Close"
+        "close": "Fechar"
       },
       "sidebar": {
         "title": "Project Roadmap",
@@ -2479,7 +2479,9 @@
     "minimaxRemoveLocal": "Remover deste navegador",
     "minimaxDeleteRemote": "Excluir do MiniMax",
     "minimaxDeleteConfirm": "Excluir “{{name}}” permanentemente da sua conta do MiniMax? Aulas e outros aplicativos não poderão mais usar essa voz.",
-    "minimaxDeleteFailed": "O MiniMax não confirmou a exclusão da voz."
+    "minimaxDeleteFailed": "O MiniMax não confirmou a exclusão da voz.",
+    "supportsImages": "Suporta imagens",
+    "supportsImagesHint": "Opcional. Aplica-se apenas a modelos que não estão no catálogo integrado; permite que o agente veja imagens como prévias de cena."
   },
   "profile": {
     "title": "Perfil",

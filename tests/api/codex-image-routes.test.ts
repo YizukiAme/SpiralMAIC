@@ -41,6 +41,11 @@ vi.mock('@/lib/server/codex/availability', () => ({
   getCodexOAuthAvailability: mocks.getAvailability,
 }));
 
+vi.mock('@/lib/server/media/image-registry', () => ({
+  generateImage: mocks.genericGenerate,
+  testImageConnectivity: mocks.genericConnectivity,
+}));
+
 vi.mock('@/lib/media/image-providers', () => ({
   IMAGE_PROVIDERS: {
     seedream: { id: 'seedream', requiresApiKey: true },
@@ -51,8 +56,6 @@ vi.mock('@/lib/media/image-providers', () => ({
       models: [{ id: 'gpt-image-2', name: 'GPT Image 2' }],
     },
   },
-  generateImage: mocks.genericGenerate,
-  testImageConnectivity: mocks.genericConnectivity,
   aspectRatioToDimensions: vi.fn(() => ({ width: 1024, height: 576 })),
 }));
 

@@ -2479,7 +2479,9 @@
     "minimaxRemoveLocal": "Gỡ khỏi trình duyệt này",
     "minimaxDeleteRemote": "Xóa khỏi MiniMax",
     "minimaxDeleteConfirm": "Xóa vĩnh viễn “{{name}}” khỏi tài khoản MiniMax của bạn? Các lớp học và ứng dụng khác sẽ không còn sử dụng được giọng nói này.",
-    "minimaxDeleteFailed": "MiniMax chưa xác nhận đã xóa giọng nói."
+    "minimaxDeleteFailed": "MiniMax chưa xác nhận đã xóa giọng nói.",
+    "supportsImages": "Hỗ trợ hình ảnh",
+    "supportsImagesHint": "Tùy chọn. Chỉ áp dụng cho các mô hình không có trong danh mục tích hợp; cho phép tác nhân xem hình ảnh như bản xem trước cảnh."
   },
   "profile": {
     "title": "Trang cá nhân",

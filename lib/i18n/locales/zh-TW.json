@@ -2463,7 +2463,9 @@
     "minimaxRemoveLocal": "從此瀏覽器移除",
     "minimaxDeleteRemote": "從 MiniMax 刪除",
     "minimaxDeleteConfirm": "確定要從你的 MiniMax 帳戶永久刪除「{{name}}」嗎？使用這個音色的課程和其他應用程式將無法再使用它。",
-    "minimaxDeleteFailed": "MiniMax 尚未確認音色已刪除。"
+    "minimaxDeleteFailed": "MiniMax 尚未確認音色已刪除。",
+    "supportsImages": "支援圖像",
+    "supportsImagesHint": "選填。僅對內建目錄不認識的模型生效；開啟後智能體可查看場景預覽等圖像。"
   },
   "profile": {
     "title": "個人資料",

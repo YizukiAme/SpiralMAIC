@@ -2479,7 +2479,9 @@
     "minimaxRemoveLocal": "Quitar de este navegador",
     "minimaxDeleteRemote": "Eliminar de MiniMax",
     "minimaxDeleteConfirm": "¿Quieres eliminar «{{name}}» de tu cuenta de MiniMax de forma permanente? Los cursos y otras aplicaciones ya no podrán usar esta voz.",
-    "minimaxDeleteFailed": "MiniMax no confirmó la eliminación de la voz."
+    "minimaxDeleteFailed": "MiniMax no confirmó la eliminación de la voz.",
+    "supportsImages": "Admite imágenes",
+    "supportsImagesHint": "Opcional. Solo se aplica a modelos que no están en el catálogo integrado; permite que el agente vea imágenes como vistas previas de escenas."
   },
   "profile": {
     "title": "Perfil",

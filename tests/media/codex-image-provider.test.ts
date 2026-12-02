@@ -2,12 +2,8 @@ import { readFile } from 'node:fs/promises';
 
 import { describe, expect, it } from 'vitest';
 
-import {
-  IMAGE_PROVIDERS,
-  generateImage,
-  getImageProviderCredentialMode,
-  testImageConnectivity,
-} from '@/lib/media/image-providers';
+import { IMAGE_PROVIDERS, getImageProviderCredentialMode } from '@/lib/media/image-providers';
+import { generateImage, testImageConnectivity } from '@/lib/server/media/image-registry';
 
 describe('Codex image provider registry', () => {
   it('registers Codex second with fixed OAuth metadata', () => {
@@ -45,7 +41,7 @@ describe('Codex image provider registry', () => {
     expect(source).not.toContain('./server/codex');
   });
 
-  it('fails closed when generic client-safe dispatch is used for Codex', async () => {
+  it('fails closed when generic provider dispatch is used for Codex', async () => {
     const config = {
       providerId: 'codex-image' as const,
       apiKey: 'must-be-ignored',

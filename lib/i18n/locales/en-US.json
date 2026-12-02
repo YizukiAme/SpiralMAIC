@@ -2479,7 +2479,9 @@
     "minimaxRemoveLocal": "Remove from this browser",
     "minimaxDeleteRemote": "Delete from MiniMax",
     "minimaxDeleteConfirm": "Permanently delete “{{name}}” from your MiniMax account? Classes and other apps using this voice will lose access.",
-    "minimaxDeleteFailed": "MiniMax did not confirm that the voice was deleted."
+    "minimaxDeleteFailed": "MiniMax did not confirm that the voice was deleted.",
+    "supportsImages": "Supports images",
+    "supportsImagesHint": "Optional. Applies only to models the built-in catalogue does not know; lets the agent see images such as scene previews."
   },
   "profile": {
     "title": "Profile",

@@ -2479,7 +2479,9 @@
     "minimaxRemoveLocal": "Aus diesem Browser entfernen",
     "minimaxDeleteRemote": "Bei MiniMax löschen",
     "minimaxDeleteConfirm": "„{{name}}“ dauerhaft aus deinem MiniMax-Konto löschen? Kurse und andere Apps können diese Stimme dann nicht mehr verwenden.",
-    "minimaxDeleteFailed": "MiniMax hat die Löschung der Stimme nicht bestätigt."
+    "minimaxDeleteFailed": "MiniMax hat die Löschung der Stimme nicht bestätigt.",
+    "supportsImages": "Unterstützt Bilder",
+    "supportsImagesHint": "Optional. Gilt nur für Modelle außerhalb des integrierten Katalogs; ermöglicht dem Agenten, Bilder wie Szenenvorschauen zu sehen."
   },
   "profile": {
     "title": "Profil",
