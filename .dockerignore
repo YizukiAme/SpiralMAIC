@@ -43,6 +43,9 @@ docs
 .superpowers
 .worktrees
 community
+eval/*/LOCAL_VALIDATION.md
+lib/pbl/v3/READINESS.md
+lib/pbl/v3/LIVE-ACCEPTANCE.md
 
 # isolated MP4 render service — built as its own image (render-service/Dockerfile),
 # never part of the main app image.

@@ -94,6 +94,7 @@ function mount(view: ModelSettingsView) {
   act(() =>
     root.render(
       createElement(GenerationToolbar, {
+        maxDocumentBytes: 50 * 1024 * 1024,
         courseMaterials: [],
         onCourseMaterialsAdd: () => {},
         onCourseMaterialRemove: () => {},
@@ -202,7 +203,8 @@ describe('the home model picker', () => {
     openPicker();
     await key(dialog()!, 'Escape');
     expect(dialog()).toBeNull();
-    expect(document.activeElement).toBe(pill());
+    // Radix restores focus on a timer after the focus scope unmounts.
+    await vi.waitFor(() => expect(document.activeElement).toBe(pill()));
   });
 
   it('shows the selected model alone, keeping its logo and accessible name', () => {

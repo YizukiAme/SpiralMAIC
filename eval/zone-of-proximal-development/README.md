@@ -2,8 +2,6 @@
 
 在真实 OpenMAIC 工作台选择“习题课（最近发展区）” Skill（内部标识 `zone-of-proximal-development`），使用现有配置的模型测试。测试输入均由测试者构造，不是学生学习数据。记录 Skill 版本、模型和运行基线；每项报告实际结果，不按关键词计分。会话和课堂链接可保留在私有测试记录，不作为公开复现的前提。
 
-已有检查的范围、结果和限制见 [本地实测摘要](LOCAL_VALIDATION.md)。
-
 ## 名称与加载集成检查
 
 内置 Skill 的菜单名称来自工作台多语言文案，不只来自 `SKILL.md` 的 `metadata.title`。新增或改名时同时核对 `lib/i18n/workbench.ts` 和各语言的 `workbench-locales` 文案，并运行以下检查；通用语言键对齐检查不能替代这项检查。

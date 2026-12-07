@@ -12,6 +12,7 @@ describe('generation toolbar accessibility', () => {
   it('gives the empty material upload button an accessible name', () => {
     const html = renderToStaticMarkup(
       createElement(GenerationToolbar, {
+        maxDocumentBytes: 50 * 1024 * 1024,
         courseMaterials: [],
         onCourseMaterialsAdd: () => {},
         onCourseMaterialRemove: () => {},

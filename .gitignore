@@ -118,6 +118,7 @@ render-service/.owner-bound-parent-*/
 /eval/sandbox-lifecycle/
 /lib/pbl/v3/LIVE-ACCEPTANCE.md
 /lib/pbl/v3/READINESS.md
+/eval/*/LOCAL_VALIDATION.md
 /lib/pbl/v3/screenshots/workbench-live-terminal.png
 
 # Local forced-child eval results

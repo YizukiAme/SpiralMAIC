@@ -1186,20 +1186,21 @@
     "runPaused": "Đã tạm dừng"
   },
   "upload": {
-    "pdfSizeLimit": "Nhận tệp PDF tối đa 50MB",
-    "courseMaterialFormats": "Hỗ trợ {{formats}} — tối đa {{size}}MB mỗi tệp",
+    "courseMaterialFormats": "Hỗ trợ {{formats}}",
     "formatListSeparator": ", ",
     "generateFailed": "Không tạo được lớp học, vui lòng thử lại",
     "requirementPlaceholder": "Hãy nói bạn muốn học gì, ví dụ\n\"Dạy tôi Python từ đầu trong 30 phút\"\n\"Giảng phép biến đổi Fourier trên bảng\"\n\"Cách chơi board game Avalon\"",
     "requirementRequired": "Vui lòng nhập yêu cầu về bài học",
-    "fileTooLarge": "Tệp quá lớn. Vui lòng chọn tệp nhỏ hơn 50MB",
+    "fileTooLarge": "Tệp quá lớn. Hãy nén hoặc chia nhỏ tệp rồi thử lại.",
     "courseMaterialCountLimit": "Bạn chỉ tải lên được tối đa 5 tệp tài liệu",
-    "courseMaterialTotalSizeLimit": "Tổng dung lượng tài liệu phải dưới 150MB",
+    "courseMaterialTotalSizeLimit": "Tổng dung lượng tài liệu khóa học tối đa là {{size}}.",
     "unsupportedCourseMaterial": "{{parser}} không đọc được loại tệp này. Hỗ trợ: {{formats}}",
     "unsupportedMaterialFormat": "Bộ bóc tách hiện tại không hỗ trợ định dạng này. Hãy đổi bộ bóc tách hoặc chọn tệp khác.",
     "materialQuotaExceeded": "Bộ nhớ tài liệu đã đầy. Hãy xóa bớt tài liệu rồi thử lại.",
     "materialUploadFailed": "Tải lên {{name}} thất bại. Vui lòng thử lại.",
-    "materialTooLarge": "{{name}} quá lớn: mỗi tài liệu tối đa {{size}}."
+    "materialTooLarge": "{{name}} quá lớn: mỗi tài liệu tối đa {{size}}.",
+    "courseMaterialDocumentLimit": "Tài liệu và hình ảnh: tối đa {{size}} mỗi tệp",
+    "courseMaterialBundleLimit": "Tối đa {{count}} tệp mỗi khóa học, tổng cộng {{size}}"
   },
   "generation": {
     "quotaExhausted": "Đã dùng hết hạn mức tạo nội dung. Hãy kiểm tra hạn mức gói hoặc số dư tài khoản, hoặc liên hệ quản trị viên để xử lý trước khi thử lại.",
@@ -3535,11 +3536,11 @@
     "thinking": "The teaching assistant is working…",
     "message": "Your message",
     "send": "Send",
-    "submitQuiz": "Submit answers",
+    "submitQuiz": "Nộp câu trả lời",
     "submitting": "Đang gửi…",
     "submitted": "Đã gửi",
     "resubmit": "Gửi thay đổi",
-    "quizPassed": "Đã vượt qua bài kiểm tra: đúng {{score}}/{{total}} câu. Bạn có thể tiếp tục.",
+    "quizPassed": "Đã vượt qua bài trắc nghiệm: đúng {{score}}/{{total}} câu. Bạn có thể tiếp tục.",
     "quizRetry": "Đúng {{score}}/{{total}} câu. Hãy xem lại câu trả lời và thử lại.",
     "quizCorrect": "Lần nộp trước: đúng",
     "quizIncorrect": "Lần nộp trước: cần xem lại",
@@ -3570,13 +3571,18 @@
         "not_run": "Not run because the build failed"
       },
       "hints": {
-        "idle": "Run tests using the green button on the task bar. Detailed results appear here.",
+        "idle": "Run the tests to see the results here.",
         "running": "The test runner is working. Results will be saved automatically; you do not need to send a message.",
         "collecting": "Execution finished. The server is checking the file version and saving the result.",
-        "passed": "The result is saved. Choose “{{action}}” on the task bar to enter the next step.",
-        "failed": "Review the failed checks and ask the coding assistant for help, then rerun tests. Hidden tests and expected answers are not shown.",
+        "passed": "The result is saved. Choose “{{action}}” to continue.",
+        "failed": "Xem lại các mục kiểm tra chưa đạt. Sau khi sửa, hãy chạy lại kiểm thử.",
         "error": "No reliable code verdict is available. Check the environment and rerun; this is not a confirmed code failure.",
-        "unavailable": "The result is not confirmed. Retry getting results on the task bar; an earlier pass cannot authorize progression."
+        "unavailable": "Choose “{{retry}}” to retrieve the result of this run.",
+        "changed": "Bạn có thể kiểm thử lại phiên bản vừa lưu.",
+        "versionUnavailable": "Có thể xác minh phiên bản này khi không gian làm việc sẵn sàng.",
+        "repairInterrupted": "Trợ lý lập trình đã dừng trước khi sửa xong. Bạn có thể thử lại hoặc tự sửa mã.",
+        "repairNotQueued": "Trợ lý lập trình chưa bắt đầu sửa. Bạn có thể yêu cầu trợ lý sửa hoặc tự chỉnh mã.",
+        "repairing": "Trợ lý lập trình đang xử lý lỗi kiểm thử. Các tệp tạm thời ở chế độ chỉ đọc. Sau khi trợ lý trả lời, bạn có thể xem lại các thay đổi và chạy lại kiểm thử."
       },
       "compile": "Biên dịch thất bại; kiểm thử chưa bắt đầu.",
       "diagnostics": {
@@ -3585,7 +3591,17 @@
         "invalid_method_call": "Đối số phương thức không khớp",
         "missing_package": "Không tìm thấy gói",
         "compile_error": "Lỗi biên dịch hoặc cú pháp"
-      }
+      },
+      "lastRun": "Lần kiểm thử trước: {{result}}",
+      "changed": "Mã đã lưu đã thay đổi",
+      "versionUnavailable": "Chưa thể xác minh mã đã lưu",
+      "saveFirst": "Hãy lưu hoặc hủy các thay đổi trong tệp trước.",
+      "sameVersion": "Phiên bản này đã có kết quả kiểm thử chính thức. Hãy sửa và lưu mã để kiểm thử lại.",
+      "retest": "Kiểm thử lại",
+      "requestRepair": "Yêu cầu trợ lý lập trình sửa mã",
+      "retryRepair": "Thử sửa lại",
+      "repairStale": "Yêu cầu sửa đã được xử lý hoặc mã đã lưu đã thay đổi. Hãy xem trạng thái kiểm thử hiện tại.",
+      "repairing": "Trợ lý lập trình đang sửa lỗi"
     },
     "runTests": "Run tests",
     "collect": "Collect test result",
@@ -3606,12 +3622,14 @@
       "contextCapacity": "The current course material or message exceeds the selected model’s context capacity. Your records are saved. Ask the course maintainer to check the model configuration or material before retrying.",
       "contextTurnCapacity": "Nội dung tích lũy trong lượt này vượt quá phạm vi mô hình có thể xử lý trong một lần. Hãy gửi một tin nhắn mới ngắn gọn nêu lại câu hỏi hiện tại hoặc sự trợ giúp bạn cần. Thử lại cùng phản hồi sẽ không giải phóng dung lượng. Tiến độ và bản ghi của bạn đã được lưu.",
       "contextPreparation": "Conversation preparation failed temporarily. Your records are saved; you can retry this reply.",
-      "incomplete": "This reply did not finish recording the current review. Retry this reply to continue; your progress is unchanged.",
+      "incomplete": "Lượt này kết thúc mà chưa có câu trả lời. Vui lòng thử lại. Tin nhắn và tiến độ học của bạn vẫn được giữ.",
       "authentication": "The teaching model could not authenticate. Check the model configuration before retrying.",
       "timeout": "The teaching response timed out. You can retry this turn.",
       "unavailable": "The teaching response could not finish. Please retry shortly.",
       "cancelled": "This teaching turn was cancelled. Retry it or send a new message.",
-      "missing": "The teaching session is unavailable. Send a message to restart this review step; your learning progress is preserved."
+      "missing": "Phiên học không còn khả dụng. Hãy gửi một tin nhắn để tiếp tục bước này; tiến độ học của bạn vẫn được giữ.",
+      "reconnectOpening": "Kết nối lại với bạn đồng hành",
+      "missingOpening": "Phần giới thiệu bước này đã bị gián đoạn. Hãy kết nối lại để tiếp tục từ phần đã lưu."
     },
     "learningPath": "Learning path",
     "optional": "Optional",
@@ -3634,14 +3652,14 @@
       "plan": "Plan and review",
       "code": "Implementation and review",
       "tests": "Tests",
-      "quiz": "Quiz",
+      "quiz": "Bài trắc nghiệm",
       "course": "Course"
     },
     "evidenceKinds": {
       "decision_recorded": "Decision",
       "artifact_recorded": "Artifact",
       "evaluation_recorded": "Test result",
-      "quiz_recorded": "Quiz attempt",
+      "quiz_recorded": "Lần làm bài trắc nghiệm",
       "milestone_completed": "Milestone completed",
       "recap_completed": "Reflection completed",
       "teaching_completed": "Teaching completed",
@@ -3651,7 +3669,7 @@
       "workspace-run": "Workspace run"
     },
     "overview": {
-      "startLearning": "Bắt đầu học",
+      "startLearning": "Bắt đầu học dự án",
       "title": "Tổng quan dự án",
       "expand": "Mở rộng",
       "collapse": "Thu gọn",
@@ -3664,7 +3682,7 @@
       "eachStage": "Quy trình mỗi giai đoạn",
       "yourRole": "Bạn quyết định và rà soát; AI hỗ trợ viết kế hoạch và mã.",
       "preview": "Dùng ứng dụng trong vùng xem trước để kiểm tra kết quả.",
-      "advance": "Nút màu tím phía trên ô nhập chỉ xuất hiện khi bước hiện tại đủ điều kiện để tiếp tục. Khi nút xuất hiện, hãy nhấn để đi tiếp.",
+      "advance": "Bạn quyết định khi nào đi tiếp: khi nút sang bước tiếp theo xuất hiện, hãy nhấn để tiếp tục. Ở bước kế hoạch và bước viết mã, lần nhấn đó nghĩa là bạn chấp nhận phiên bản đang được lưu.",
       "startBlocked": {
         "guide": "Hoàn tất hoặc đóng hướng dẫn không gian làm việc để bắt đầu học.",
         "connecting": "Đang kết nối cập nhật trực tiếp trước khi bắt đầu học…",
@@ -3698,29 +3716,37 @@
         "intro": "Project introduction",
         "teaching": "Learn before deciding",
         "dialogue": "Make your decisions",
-        "plan": "Understand and review the plan",
+        "plan": "Tìm hiểu và rà soát kế hoạch",
         "code": "Understand and review the implementation",
         "tests": "Test and repair",
-        "quiz": "Check your understanding",
+        "quiz": "Bài trắc nghiệm",
         "recap": "Reflect on your work",
         "explore": "Explore your own idea",
-        "course": "Course"
+        "course": "Course",
+        "learnAndDecide": "Học và quyết định",
+        "planImplementation": "Lập kế hoạch triển khai",
+        "implementAndTest": "Triển khai và kiểm thử",
+        "recapAndQuiz": "Tổng kết và trắc nghiệm"
       },
       "hints": {
         "intro": "Discuss the project goal with your mentor, then confirm when you are ready.",
-        "teaching": "Learn the concepts and ask for help when something is unclear. Your explanation matters more than keywords.",
+        "teaching": "Sau phần mở đầu, bạn có thể chọn “{{action}}” bất cứ lúc nào hoặc tiếp tục đặt câu hỏi.",
         "dialogue": "Discuss alternatives if needed, choose your decisions below, then continue.",
-        "plan": "Open PLAN.md, understand the proposed steps, review a meaningful risk and confirm the current version.",
-        "code": "Inspect the implementation, trace a meaningful path, review a risk and confirm the current version.",
+        "plan": "Hãy đọc kế hoạch hiện tại. Nếu thấy ổn, chọn “{{action}}”; lần nhấn này nghĩa là bạn chấp nhận phiên bản này. Muốn sửa, hãy nói với trợ lý hoặc tự chỉnh sửa.",
+        "code": "Hãy xem mã hiện tại. Nếu thấy ổn, chọn “{{action}}”; lần nhấn này nghĩa là bạn chấp nhận phiên bản này. Muốn sửa, hãy nói với trợ lý hoặc tự chỉnh sửa.",
         "tests": "Run and collect the tests. If they fail, discuss the feedback, repair the code and test again.",
-        "quiz": "Answer the questions below. Read the feedback and retry any missed questions before continuing.",
-        "recap": "Explain a choice or correction using your actual implementation, test and quiz results.",
+        "quiz": "Hãy làm bài trắc nghiệm bên dưới. Đọc phản hồi và sửa các câu sai trước khi tiếp tục.",
+        "recap": "Sau phần mở đầu, bạn có thể chọn “{{action}}” bất cứ lúc nào hoặc tiếp tục đặt câu hỏi.",
         "explore": "Choose an extension. You can save, leave and return; exploration is optional.",
-        "course": "Return to the classroom for course learning."
+        "course": "Return to the classroom for course learning.",
+        "learnAndDecide": "Bạn có thể đặt câu hỏi hoặc điền quyết định. Khi sẵn sàng, hãy gửi quyết định rồi chuyển sang lập kế hoạch.",
+        "planImplementation": "Trợ lý lập kế hoạch dựa trên các quyết định của bạn. Khi kế hoạch đã sẵn sàng, bạn có thể bắt đầu triển khai ngay hoặc đặt câu hỏi và chỉnh sửa kế hoạch trước.",
+        "implementAndTest": "Xem phần triển khai và chạy kiểm thử. Bạn có thể hỏi thêm, sửa mã và kiểm thử lại phiên bản hiện tại.",
+        "recapAndQuiz": "Nhìn lại những lựa chọn và sản phẩm của bạn, sau đó làm bài trắc nghiệm."
       },
       "outcomes": "Your learning results",
       "noTests": "No retained test result",
-      "noQuiz": "No retained quiz result",
+      "noQuiz": "Chưa có kết quả bài trắc nghiệm được lưu",
       "reflected": "Reflection recorded",
       "notReflected": "Reflection not yet recorded",
       "taskDetails": "Current task details",
@@ -3729,8 +3755,8 @@
       "milestoneSteps": "Milestone learning steps",
       "enterStep": "Continue to {{step}}",
       "enterMilestone": "Giai đoạn sau",
-      "planArtifact": "Open PLAN.md in the IDE to read the current plan. Discuss, review and approve it in the conversation.",
-      "codeArtifact": "Inspect the current project files in the IDE. Review the implementation and save edits before continuing.",
+      "planArtifact": "Kế hoạch được lưu trong PLAN.md ở IDE. Khi chọn “{{action}}”, bạn chấp nhận phiên bản đang được lưu ở đó vào lúc ấy.",
+      "codeArtifact": "Mã chính là các tệp dự án trong IDE. Khi chọn “{{action}}”, bạn chấp nhận phiên bản đang được lưu ở đó vào lúc ấy.",
       "taskTitle": "Current task",
       "confirmedDecisions": "Confirmed decisions",
       "noDecisions": "No decisions required for this step.",
@@ -3738,11 +3764,17 @@
       "planOutput": "Plan output",
       "codeOutput": "Implementation progress",
       "savedVersion": "Version {{version}} · saved",
-      "planReview": "Plan review and approval",
-      "codeReview": "Implementation review and confirmation",
-      "reviewApproved": "Confirmed",
-      "reviewPending": "Awaiting review",
-      "acceptedResponse": "Cảm ơn bạn, chúng ta đã làm rõ những điều cần thiết ở bước này."
+      "acceptedResponse": "Cảm ơn bạn, chúng ta đã làm rõ những điều cần thiết ở bước này.",
+      "recapDelivered": "Người hướng dẫn đã gửi bản tổng kết",
+      "recapDiscussed": "Bạn đã tham gia thảo luận tổng kết",
+      "finishProject": "Hoàn thành dự án",
+      "planReference": "Kế hoạch bạn đã chấp nhận được lưu trong PLAN.md ở IDE. Tệp này chỉ đọc trong lúc viết mã; bạn có thể xem lại bất cứ lúc nào.",
+      "advance": {
+        "plan": "Lập kế hoạch dự án",
+        "implementAndTest": "Triển khai theo kế hoạch",
+        "recapAndQuiz": "Đến phần tổng kết và trắc nghiệm"
+      },
+      "decisionForm": "Quyết định của bạn"
     },
     "activity": {
       "read": "Reading project files",
@@ -3789,8 +3821,8 @@
       }
     },
     "ide": {
-      "recoveryConflict": "Tệp được khôi phục khác với phiên bản gốc của bản nháp. Bản nháp vẫn được giữ lại. Hãy sao chép trước khi tải lại để đối chiếu thay đổi.",
-      "copyDraft": "Sao chép bản nháp đã giữ",
+      "recoveryConflict": "Tệp đã thay đổi. Bản nháp vẫn còn. Hãy sao chép bản nháp, tải lại tệp rồi đối chiếu các thay đổi.",
+      "copyDraft": "Sao chép bản nháp",
       "workspace": "Code workspace",
       "resize": "Resize workspace and assistant",
       "resizeFiles": "Resize file explorer",
@@ -3817,7 +3849,10 @@
       "saved": "Đã lưu",
       "saveFailed": "Lưu thất bại · Thử lại",
       "draftRetained": "Thay đổi được giữ trong trình duyệt này",
-      "retryRead": "Thử đọc lại"
+      "retryRead": "Thử đọc lại",
+      "fileIssue": "Lỗi tệp",
+      "readFailed": "Không đọc được tệp",
+      "draftConflict": "Xung đột bản nháp"
     },
     "inputBlocked": {
       "pending": "Processing your action. Your draft is kept.",
@@ -3848,7 +3883,7 @@
       "decisions": "Decisions made",
       "decisionChanges": "Decisions reconsidered",
       "testRuns": "Test runs",
-      "quizAttempts": "Quiz attempts",
+      "quizAttempts": "Số lần làm bài trắc nghiệm",
       "fileEdits": "Recorded file edits",
       "interruptedRuns": "Interrupted or failed assistant runs",
       "completed": "Project completed. You can open your learning report.",
@@ -3888,7 +3923,7 @@
       "chat": "Sending message…",
       "next": "Entering the next step…",
       "decide": "Submitting decision…",
-      "quiz": "Submitting quiz…",
+      "quiz": "Đang nộp bài trắc nghiệm…",
       "evaluate": "Starting tests…",
       "collect": "Collecting results…",
       "compile": "Starting build…",
@@ -3902,7 +3937,9 @@
       "run": "Starting command…",
       "terminal": "Connecting terminal…",
       "stop": "Stopping execution…",
-      "working": "Processing…"
+      "working": "Processing…",
+      "repair": "Đang yêu cầu sửa mã…",
+      "finish": "Đang hoàn thành dự án…"
     },
     "editAccess": {
       "completed": "The project is complete. Files are read-only to preserve the final work.",
@@ -3913,7 +3950,7 @@
       "agent": "The assistant is working. Editing resumes when it finishes to avoid concurrent changes.",
       "teaching": "This is the teaching step. File editing opens during planning and coding.",
       "discussion": "This step is for discussing decisions. File editing opens during planning and coding.",
-      "quiz": "This is the understanding quiz. Project files are read-only.",
+      "quiz": "Trong khi làm bài trắc nghiệm, bạn chỉ có thể đọc các tệp dự án.",
       "recap": "This is the reflection step. Project files are read-only.",
       "assessment": "This is the test step. Files are read-only until a failure opens repair.",
       "stage": "Project files are read-only in this step.",
@@ -3939,7 +3976,7 @@
     "recoverWorkspace": "Khôi phục tệp dự án",
     "checkpointUnavailable": "Không thể lưu trữ các thay đổi mới nhất. Hãy thử lưu lại. Nếu không hoạt động, môi trường có thể được giải phóng và các thay đổi chưa lưu trữ có thể bị mất.",
     "checkpointSkipped": "Việc lưu trữ liên tục thất bại. Khi khôi phục, các thay đổi mới hơn bản đã lưu có thể bị mất.",
-    "lastDurableCheckpoint": "Bản lưu có thể khôi phục cho lần giải phóng này: {{time}}.",
+    "lastDurableCheckpoint": "Bản lưu gần nhất có thể khôi phục: {{time}}",
     "noDurableCheckpoint": "Không có bản lưu trữ; tệp dự án sẽ bắt đầu lại từ phiên bản ban đầu.",
     "checkpointReasons": {
       "source-limit": "Dự án vượt giới hạn số lượng hoặc kích thước tệp.",
@@ -3970,7 +4007,7 @@
     "decisionTooLong": "Responses and reasons can contain up to {max} characters each and must fit the combined encoded size limit. Shorten the text to submit.",
     "decisionInvalidText": "The response or reason contains unsupported characters. Replace them before submitting.",
     "application": {
-      "yourChoice": "Lựa chọn của bạn",
+      "yourChoice": "Phương án của bạn",
       "updating": "Đang cập nhật bản xem trước…",
       "open": "Open application",
       "restart": "Restart application",
@@ -4007,7 +4044,7 @@
       "tagline": "Bắt đầu với dự án nhỏ. Luyện lập trình cùng AI.",
       "testsPassed": "Đã vượt qua kiểm thử hành vi",
       "decisionsLabel": "Lựa chọn đã đưa ra",
-      "quizLabel": "Bài kiểm tra",
+      "quizLabel": "Bài trắc nghiệm",
       "conceptsLabel": "Kiến thức đã mở khóa",
       "workshop": "Hội thảo Vibe Coding",
       "entryLabel": "Khóa nhập môn hội thảo Vibe Coding"
@@ -4051,7 +4088,9 @@
       "title": "Chúc mừng bạn đã hoàn thành dự án!",
       "description": "Xem lại những quyết định và sản phẩm của bạn trong báo cáo học tập.",
       "openReport": "Xem báo cáo học tập",
-      "stay": "Ở lại không gian làm việc"
+      "stay": "Ở lại không gian làm việc",
+      "quizMilestone": "Bạn đã trả lời đúng tất cả ({{score}}/{{total}})! Bạn đã làm xong các nhiệm vụ của giai đoạn này. Hãy bắt đầu giai đoạn tiếp theo khi sẵn sàng.",
+      "quizProject": "Bạn đã trả lời đúng tất cả ({{score}}/{{total}})! Chúc mừng bạn đã hoàn thành dự án. Hãy xem lại sản phẩm và những quyết định của mình trong báo cáo."
     },
     "decisionRationaleInput": "Why did you choose this?",
     "resetProgress": "Reset progress",
@@ -4137,7 +4176,27 @@
         "title": "Xem lại hướng dẫn",
         "body": "Bạn có thể mở lại hướng dẫn tại đây bất cứ khi nào muốn xem lại các bước."
       },
-      "greeting": "Hi, I am {{name}}, and I will work through this lesson with you. Press start below when you are ready, and I will first show you what we are building."
+      "greeting": "Hi, I am {{name}}, and I will work through this lesson with you. Press start below when you are ready, and I will first show you what we are building.",
+      "compactCompanion": {
+        "title": "Trợ lý và nhiệm vụ",
+        "body": "Chọn ảnh đại diện để mở hội thoại và ghim ở góc trên bên phải. Trạng thái nằm cạnh ảnh. Bạn có thể điền quyết định sau lời giới thiệu. Nút chuyển bước xuất hiện khi đã đủ điều kiện."
+      },
+      "compactProgress": {
+        "title": "The ring is your progress",
+        "body": "Mỗi cung tròn quanh ảnh đại diện tương ứng với một bước. Di chuột lên một cung để xem tên bước đó."
+      },
+      "compactControls": {
+        "title": "Nghe và đặt câu hỏi",
+        "body": "Di chuột lên ảnh đại diện để chỉnh âm lượng và tốc độ. Khi lời giảng bắt đầu, dùng nút ở góc dưới bên phải ảnh đại diện để tạm dừng hoặc nghe tiếp. Nhập câu hỏi ngay dưới ảnh. Trên màn hình cảm ứng, chạm vào cài đặt âm thanh."
+      },
+      "collapseAssistant": {
+        "title": "Quay lại dự án",
+        "body": "Thu gọn cuộc trò chuyện. Chọn ảnh đại diện bất cứ lúc nào để mở lại."
+      },
+      "overviewAfterGuide": {
+        "title": "Xem tổng quan dự án",
+        "body": "Sau phần hướng dẫn, bạn đồng hành sẽ giới thiệu mục tiêu và các giai đoạn. Hãy bắt đầu khi bạn sẵn sàng."
+      }
     },
     "cast": {
       "title": "The companions on this project",
@@ -4147,17 +4206,91 @@
         "line": "I start with you: we look at the problem until it is clear, then decide what to do."
       },
       "planner": {
-        "part": "Planning",
+        "part": "Lập kế hoạch",
         "line": "Once the direction is set, I turn it into a step-by-step plan for you to look over."
       },
       "coder": {
-        "part": "Coding",
-        "line": "When you approve the plan I write the code, and tell you about every change."
+        "part": "Lập trình và kiểm thử",
+        "line": "Mình sẽ viết mã theo kế hoạch của bạn, cùng bạn kiểm thử và sửa lỗi."
       },
       "mentor": {
-        "part": "Testing and looking back",
-        "line": "At the end we test it together and look back at what you really learned."
+        "part": "Tổng kết và trắc nghiệm",
+        "line": "Chúng ta sẽ nhìn lại sản phẩm và kiểm tra những gì bạn đã học qua vài câu hỏi."
       }
+    },
+    "diagramUnavailable": "Không thể hiển thị sơ đồ.",
+    "workspaceStatus": "Trạng thái không gian làm việc",
+    "statusDetails": {
+      "decisionIssue": "Có vấn đề khi gửi quyết định",
+      "quizIssue": "Có vấn đề khi nộp bài trắc nghiệm",
+      "messageIssue": "Có vấn đề khi gửi tin nhắn",
+      "retrySubmission": "Gửi lại lần nộp trước",
+      "operationFailed": "Thao tác chưa hoàn tất",
+      "environmentUnavailable": "Môi trường học tập chưa khả dụng",
+      "environmentFailedDetail": "Trình soạn thảo đang ở chế độ chỉ đọc. Bản nháp và tiến độ của bạn vẫn còn. Nếu môi trường đã hết hạn, hệ thống sẽ thử khôi phục từ điểm lưu gần nhất.",
+      "checkpointFailed": "Thay đổi mới chưa được lưu trữ",
+      "checkpointRisk": "Môi trường có thể được giải phóng khi không hoạt động trong một thời gian. Các thay đổi chưa lưu trữ có thể bị mất.",
+      "retryCheckpoint": "Thử lưu trữ lại",
+      "archiveSkipped": "Đã bỏ qua lần lưu trữ",
+      "workspaceRecovered": "Đã khôi phục không gian làm việc",
+      "progressRolledBack": "Tiến độ đã trở về bước trước",
+      "liveUpdates": "Cập nhật trực tiếp",
+      "retryOperation": "Thử lại thao tác",
+      "resendMessage": "Gửi lại tin nhắn"
+    },
+    "attentionNeeded": "Cần xử lý",
+    "exit": {
+      "artifactUnchanged": "Phần việc của bước này chưa được viết xong. Hãy nhờ trợ lý hoàn thành rồi thử lại.",
+      "planChanged": "PLAN.md không còn khớp với kế hoạch bạn đã chấp nhận. Hãy khôi phục kế hoạch đã chấp nhận trước khi chuyển sang kiểm thử.",
+      "buildRequired": "Các tệp hiện tại chưa được biên dịch thành công. Hãy biên dịch thành công trước khi chuyển sang kiểm thử.",
+      "planEarlierChanged": "Hãy giữ nguyên phần kế hoạch đã được chấp nhận trong PLAN.md và thêm phần của cột mốc này vào sau.",
+      "testsStale": "Các tệp đã thay đổi sau lần kiểm thử gần nhất. Hãy chạy lại kiểm thử trên các tệp hiện tại trước khi tiếp tục."
+    },
+    "waitForReply": "Chờ trợ lý trả lời xong",
+    "resumeOpening": "Tiếp tục phần giới thiệu của giai đoạn này",
+    "guideFromBeginning": "Hướng dẫn mình từ đầu",
+    "taskStatus": {
+      "decisionsDone": "Đã nộp quyết định",
+      "decisionProgress": "Đã nộp {{done}}/{{total}} quyết định",
+      "quizDone": "Đã hoàn thành bài trắc nghiệm",
+      "quizRevise": "Sửa đáp án trắc nghiệm"
+    },
+    "compactActivity": {
+      "openingFailed": "Phần giới thiệu chưa bắt đầu",
+      "retryingSpeech": "Đang thử đọc lại",
+      "preparing": "Chuẩn bị trả lời",
+      "thinking": "Đang suy nghĩ",
+      "replying": "Đang trả lời",
+      "processing": "Đang xử lý",
+      "speaking": "Đang đọc",
+      "paused": "Đã tạm dừng bài giảng",
+      "timeline": "Đang giảng",
+      "repairing": "Đang sửa",
+      "failed": "Kiểm thử thất bại",
+      "interrupted": "Phản hồi bị gián đoạn",
+      "planReady": "Đã có kế hoạch"
+    },
+    "assistant": {
+      "retryingSpeech": "Đang thử đọc lại",
+      "openLetter": "Mở thư",
+      "avatarHint": "Chọn ảnh đại diện để mở trò chuyện. Bạn có thể ghim cửa sổ bằng nút ở góc trên bên phải.",
+      "open": "Mở cuộc trò chuyện với {{name}}",
+      "dock": "Ghim vào thanh bên",
+      "float": "Chuyển sang cửa sổ nổi",
+      "pause": "Tạm dừng bài giảng",
+      "resume": "Tiếp tục bài giảng",
+      "narrationFailed": "Đã gián đoạn đọc thành tiếng",
+      "retryNarration": "Thử đọc lại",
+      "repairing": "Trợ lý lập trình đang sửa mã",
+      "replying": "{{name}} đang trả lời",
+      "planReady": "Đã lưu kế hoạch triển khai",
+      "overview": "Xem tổng quan dự án",
+      "preparing": "{{name}} đang chuẩn bị trả lời",
+      "thinking": "{{name}} đang suy nghĩ",
+      "processing": "{{name}} đang xử lý nhiệm vụ",
+      "speaking": "{{name}} đang đọc to",
+      "paused": "Đã tạm dừng phần giảng",
+      "ask": "Hỏi"
     }
   },
   "classroomEnd": {

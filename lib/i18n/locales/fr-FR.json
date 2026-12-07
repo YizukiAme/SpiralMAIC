@@ -1186,20 +1186,21 @@
     "runPaused": "En pause"
   },
   "upload": {
-    "pdfSizeLimit": "Accepte les fichiers PDF jusqu’à 50 Mo",
-    "courseMaterialFormats": "Formats pris en charge : {{formats}} — jusqu’à {{size}} Mo par fichier",
+    "courseMaterialFormats": "Formats pris en charge : {{formats}}",
     "formatListSeparator": ", ",
     "generateFailed": "Échec de la génération de la classe, veuillez réessayer",
     "requirementPlaceholder": "Dites-moi ce que vous voulez apprendre, par exemple :\n« Apprends-moi Python en partant de zéro en 30 minutes »\n« Explique la transformation de Fourier au tableau »\n« Comment jouer au jeu de société Avalon »",
     "requirementRequired": "Veuillez saisir vos attentes pour le cours",
-    "fileTooLarge": "Fichier trop volumineux. Veuillez choisir un fichier de moins de 50 Mo",
+    "fileTooLarge": "Fichier trop volumineux. Compressez-le ou scindez-le, puis réessayez.",
     "courseMaterialCountLimit": "Vous pouvez envoyer jusqu’à 5 supports de cours",
-    "courseMaterialTotalSizeLimit": "La taille totale des supports de cours doit rester sous 150 Mo",
+    "courseMaterialTotalSizeLimit": "Les supports de cours peuvent totaliser jusqu’à {{size}}.",
     "unsupportedCourseMaterial": "{{parser}} ne peut pas lire ce type de fichier. Formats pris en charge : {{formats}}",
     "unsupportedMaterialFormat": "Ce format n’est pas pris en charge par l’extracteur actuel. Changez d’extracteur ou choisissez un autre fichier.",
     "materialQuotaExceeded": "Votre espace de stockage des supports est plein. Supprimez des supports et réessayez.",
     "materialUploadFailed": "Échec de l'envoi de {{name}}. Veuillez réessayer.",
-    "materialTooLarge": "{{name}} est trop volumineux : un support peut faire au plus {{size}}."
+    "materialTooLarge": "{{name}} est trop volumineux : un support peut faire au plus {{size}}.",
+    "courseMaterialDocumentLimit": "Documents et images : jusqu’à {{size}} par fichier",
+    "courseMaterialBundleLimit": "Jusqu’à {{count}} fichiers par cours, {{size}} au total"
   },
   "generation": {
     "quotaExhausted": "Le quota de génération est épuisé. Vérifiez le quota de votre forfait ou le solde de votre compte, ou contactez l’administrateur avant de réessayer.",
@@ -3535,7 +3536,7 @@
     "thinking": "The teaching assistant is working…",
     "message": "Your message",
     "send": "Send",
-    "submitQuiz": "Submit answers",
+    "submitQuiz": "Envoyer les réponses",
     "submitting": "Envoi en cours…",
     "submitted": "Envoyé",
     "resubmit": "Envoyer les modifications",
@@ -3570,13 +3571,18 @@
         "not_run": "Not run because the build failed"
       },
       "hints": {
-        "idle": "Run tests using the green button on the task bar. Detailed results appear here.",
+        "idle": "Run the tests to see the results here.",
         "running": "The test runner is working. Results will be saved automatically; you do not need to send a message.",
         "collecting": "Execution finished. The server is checking the file version and saving the result.",
-        "passed": "The result is saved. Choose “{{action}}” on the task bar to enter the next step.",
-        "failed": "Review the failed checks and ask the coding assistant for help, then rerun tests. Hidden tests and expected answers are not shown.",
+        "passed": "The result is saved. Choose “{{action}}” to continue.",
+        "failed": "Consultez les vérifications qui ont échoué. Relancez les tests après la correction.",
         "error": "No reliable code verdict is available. Check the environment and rerun; this is not a confirmed code failure.",
-        "unavailable": "The result is not confirmed. Retry getting results on the task bar; an earlier pass cannot authorize progression."
+        "unavailable": "Choose “{{retry}}” to retrieve the result of this run.",
+        "changed": "Vous pouvez relancer les tests sur cette version enregistrée.",
+        "versionUnavailable": "Cette version pourra être vérifiée dès que l’espace de travail sera disponible.",
+        "repairInterrupted": "L’assistant s’est arrêté avant la fin de la correction. Vous pouvez réessayer ou modifier le code vous-même.",
+        "repairNotQueued": "L’assistant n’a pas encore commencé cette correction. Vous pouvez la lui demander ou modifier le code vous-même.",
+        "repairing": "L’assistant de programmation examine l’échec du test. Les fichiers sont temporairement en lecture seule. Après sa réponse, vous pourrez vérifier les modifications et relancer les tests."
       },
       "compile": "Échec de compilation ; les tests n’ont pas commencé.",
       "diagnostics": {
@@ -3585,7 +3591,17 @@
         "invalid_method_call": "Arguments de méthode incompatibles",
         "missing_package": "Paquet introuvable",
         "compile_error": "Erreur de compilation ou de syntaxe"
-      }
+      },
+      "lastRun": "Dernier test : {{result}}",
+      "changed": "Le code enregistré a changé",
+      "versionUnavailable": "Impossible de vérifier le code enregistré",
+      "saveFirst": "Enregistrez ou annulez d’abord vos modifications.",
+      "sameVersion": "Cette version a déjà un résultat de test officiel. Modifiez le code et enregistrez-le pour relancer les tests.",
+      "retest": "Relancer les tests",
+      "requestRepair": "Demander une correction à l’assistant de programmation",
+      "retryRepair": "Réessayer la correction",
+      "repairStale": "La correction a déjà été traitée ou le code enregistré a changé. Vérifiez l’état du test.",
+      "repairing": "L’assistant de programmation corrige le problème"
     },
     "runTests": "Run tests",
     "collect": "Collect test result",
@@ -3606,12 +3622,14 @@
       "contextCapacity": "The current course material or message exceeds the selected model’s context capacity. Your records are saved. Ask the course maintainer to check the model configuration or material before retrying.",
       "contextTurnCapacity": "Le contenu accumulé dans ce tour dépasse ce que le modèle peut traiter en une fois. Envoyez un nouveau message court reformulant votre question actuelle ou l’aide dont vous avez besoin. Réessayer la même réponse ne libérera pas d’espace. Votre progression et vos échanges sont enregistrés.",
       "contextPreparation": "Conversation preparation failed temporarily. Your records are saved; you can retry this reply.",
-      "incomplete": "This reply did not finish recording the current review. Retry this reply to continue; your progress is unchanged.",
+      "incomplete": "Ce tour s’est terminé sans réponse. Veuillez réessayer. Votre message et votre progression sont conservés.",
       "authentication": "The teaching model could not authenticate. Check the model configuration before retrying.",
       "timeout": "The teaching response timed out. You can retry this turn.",
       "unavailable": "The teaching response could not finish. Please retry shortly.",
       "cancelled": "This teaching turn was cancelled. Retry it or send a new message.",
-      "missing": "The teaching session is unavailable. Send a message to restart this review step; your learning progress is preserved."
+      "missing": "La session d’apprentissage n’est plus disponible. Envoyez un message pour poursuivre cette étape ; votre progression est conservée.",
+      "reconnectOpening": "Se reconnecter au partenaire",
+      "missingOpening": "La présentation de cette étape a été interrompue. Reconnectez-vous pour reprendre à partir de votre travail enregistré."
     },
     "learningPath": "Learning path",
     "optional": "Optional",
@@ -3641,7 +3659,7 @@
       "decision_recorded": "Decision",
       "artifact_recorded": "Artifact",
       "evaluation_recorded": "Test result",
-      "quiz_recorded": "Quiz attempt",
+      "quiz_recorded": "Tentative au quiz",
       "milestone_completed": "Milestone completed",
       "recap_completed": "Reflection completed",
       "teaching_completed": "Teaching completed",
@@ -3651,7 +3669,7 @@
       "workspace-run": "Workspace run"
     },
     "overview": {
-      "startLearning": "Commencer à apprendre",
+      "startLearning": "Commencer le projet",
       "title": "Aperçu du projet",
       "expand": "Développer",
       "collapse": "Replier",
@@ -3664,7 +3682,7 @@
       "eachStage": "Déroulement de chaque étape",
       "yourRole": "Vous prenez les décisions et vérifiez ; l’IA aide à écrire le plan et le code.",
       "preview": "Essayez votre application dans l’aperçu et vérifiez le résultat.",
-      "advance": "Le bouton violet au-dessus de la saisie apparaît uniquement lorsque vous pouvez avancer. Cliquez dessus pour continuer.",
+      "advance": "C’est vous qui décidez quand avancer : dès que le bouton de l’étape suivante apparaît, cliquez dessus pour continuer. Aux étapes du plan et du code, ce clic accepte la version actuellement enregistrée.",
       "startBlocked": {
         "guide": "Terminez ou fermez le guide de l’espace de travail pour commencer à apprendre.",
         "connecting": "Connexion aux mises à jour en direct avant de commencer…",
@@ -3698,29 +3716,37 @@
         "intro": "Project introduction",
         "teaching": "Learn before deciding",
         "dialogue": "Make your decisions",
-        "plan": "Understand and review the plan",
+        "plan": "Comprendre et examiner le plan",
         "code": "Understand and review the implementation",
         "tests": "Test and repair",
-        "quiz": "Check your understanding",
+        "quiz": "Quiz",
         "recap": "Reflect on your work",
         "explore": "Explore your own idea",
-        "course": "Course"
+        "course": "Course",
+        "learnAndDecide": "Apprendre et décider",
+        "planImplementation": "Planifier la réalisation",
+        "implementAndTest": "Réaliser et tester",
+        "recapAndQuiz": "Bilan et quiz"
       },
       "hints": {
         "intro": "Discuss the project goal with your mentor, then confirm when you are ready.",
-        "teaching": "Learn the concepts and ask for help when something is unclear. Your explanation matters more than keywords.",
+        "teaching": "Après l’introduction, vous pouvez choisir « {{action}} » à tout moment ou continuer à poser des questions.",
         "dialogue": "Discuss alternatives if needed, choose your decisions below, then continue.",
-        "plan": "Open PLAN.md, understand the proposed steps, review a meaningful risk and confirm the current version.",
-        "code": "Inspect the implementation, trace a meaningful path, review a risk and confirm the current version.",
+        "plan": "Lisez le plan actuel. S’il vous convient, choisissez « {{action}} » : ce clic accepte cette version. Pour le modifier, dites-le à l’assistant ou modifiez-le vous-même.",
+        "code": "Parcourez le code actuel. S’il vous convient, choisissez « {{action}} » : ce clic accepte cette version. Pour le modifier, dites-le à l’assistant ou modifiez-le vous-même.",
         "tests": "Run and collect the tests. If they fail, discuss the feedback, repair the code and test again.",
-        "quiz": "Answer the questions below. Read the feedback and retry any missed questions before continuing.",
-        "recap": "Explain a choice or correction using your actual implementation, test and quiz results.",
+        "quiz": "Répondez au quiz ci-dessous. Lisez les commentaires et corrigez les réponses incorrectes avant de continuer.",
+        "recap": "Après l’introduction, vous pouvez choisir « {{action}} » à tout moment ou continuer à poser des questions.",
         "explore": "Choose an extension. You can save, leave and return; exploration is optional.",
-        "course": "Return to the classroom for course learning."
+        "course": "Return to the classroom for course learning.",
+        "learnAndDecide": "Pose tes questions ou saisis ta décision. Envoie-la quand tu veux, puis passe au plan.",
+        "planImplementation": "L’assistant prépare un plan à partir de tes choix. Une fois le plan prêt, tu peux passer directement à la réalisation ou d’abord poser des questions et modifier le plan.",
+        "implementAndTest": "Découvre le code et lance les tests. Tu peux poser des questions, modifier le code et tester à nouveau la version actuelle.",
+        "recapAndQuiz": "Reviens sur tes choix et ta réalisation, puis réponds au quiz."
       },
       "outcomes": "Your learning results",
       "noTests": "No retained test result",
-      "noQuiz": "No retained quiz result",
+      "noQuiz": "Aucun résultat enregistré pour le quiz",
       "reflected": "Reflection recorded",
       "notReflected": "Reflection not yet recorded",
       "taskDetails": "Current task details",
@@ -3729,8 +3755,8 @@
       "milestoneSteps": "Milestone learning steps",
       "enterStep": "Continue to {{step}}",
       "enterMilestone": "Étape suivante",
-      "planArtifact": "Open PLAN.md in the IDE to read the current plan. Discuss, review and approve it in the conversation.",
-      "codeArtifact": "Inspect the current project files in the IDE. Review the implementation and save edits before continuing.",
+      "planArtifact": "Le plan est enregistré dans PLAN.md, dans l’IDE. En choisissant « {{action}} », vous acceptez la version qui y est enregistrée à ce moment-là.",
+      "codeArtifact": "Le code correspond aux fichiers du projet dans l’IDE. En choisissant « {{action}} », vous acceptez la version qui y est enregistrée à ce moment-là.",
       "taskTitle": "Current task",
       "confirmedDecisions": "Confirmed decisions",
       "noDecisions": "No decisions required for this step.",
@@ -3738,11 +3764,17 @@
       "planOutput": "Plan output",
       "codeOutput": "Implementation progress",
       "savedVersion": "Version {{version}} · saved",
-      "planReview": "Plan review and approval",
-      "codeReview": "Implementation review and confirmation",
-      "reviewApproved": "Confirmed",
-      "reviewPending": "Awaiting review",
-      "acceptedResponse": "Merci, nous avons clarifié ce qu’il fallait pour cette étape."
+      "acceptedResponse": "Merci, nous avons clarifié ce qu’il fallait pour cette étape.",
+      "recapDelivered": "Le mentor a envoyé le bilan",
+      "recapDiscussed": "Vous avez participé à la discussion de bilan",
+      "finishProject": "Terminer le projet",
+      "planReference": "Le plan que vous avez accepté est enregistré dans PLAN.md, dans l’IDE. Il est en lecture seule pendant le codage ; consultez-le à tout moment.",
+      "advance": {
+        "plan": "Générer le plan du projet",
+        "implementAndTest": "Mettre en œuvre le plan",
+        "recapAndQuiz": "Passer au bilan et au quiz"
+      },
+      "decisionForm": "Ta décision"
     },
     "activity": {
       "read": "Reading project files",
@@ -3789,8 +3821,8 @@
       }
     },
     "ide": {
-      "recoveryConflict": "Le fichier restauré diffère de la version de base de votre brouillon. Celui-ci est conservé. Copiez-le avant de recharger pour comparer les modifications.",
-      "copyDraft": "Copier le brouillon conservé",
+      "recoveryConflict": "Le fichier a changé. Le brouillon est conservé. Copiez-le, puis rechargez le fichier pour comparer les modifications.",
+      "copyDraft": "Copier le brouillon",
       "workspace": "Code workspace",
       "resize": "Resize workspace and assistant",
       "resizeFiles": "Resize file explorer",
@@ -3817,7 +3849,10 @@
       "saved": "Enregistré",
       "saveFailed": "Échec · Réessayer",
       "draftRetained": "Modifications conservées dans ce navigateur",
-      "retryRead": "Réessayer la lecture"
+      "retryRead": "Réessayer la lecture",
+      "fileIssue": "Erreur de fichier",
+      "readFailed": "Lecture du fichier impossible",
+      "draftConflict": "Conflit de brouillon"
     },
     "inputBlocked": {
       "pending": "Processing your action. Your draft is kept.",
@@ -3848,7 +3883,7 @@
       "decisions": "Decisions made",
       "decisionChanges": "Decisions reconsidered",
       "testRuns": "Test runs",
-      "quizAttempts": "Quiz attempts",
+      "quizAttempts": "Tentatives au quiz",
       "fileEdits": "Recorded file edits",
       "interruptedRuns": "Interrupted or failed assistant runs",
       "completed": "Project completed. You can open your learning report.",
@@ -3888,7 +3923,7 @@
       "chat": "Sending message…",
       "next": "Entering the next step…",
       "decide": "Submitting decision…",
-      "quiz": "Submitting quiz…",
+      "quiz": "Envoi du quiz…",
       "evaluate": "Starting tests…",
       "collect": "Collecting results…",
       "compile": "Starting build…",
@@ -3902,7 +3937,9 @@
       "run": "Starting command…",
       "terminal": "Connecting terminal…",
       "stop": "Stopping execution…",
-      "working": "Processing…"
+      "working": "Processing…",
+      "repair": "Demande de correction en cours…",
+      "finish": "Finalisation du projet…"
     },
     "editAccess": {
       "completed": "The project is complete. Files are read-only to preserve the final work.",
@@ -3913,7 +3950,7 @@
       "agent": "The assistant is working. Editing resumes when it finishes to avoid concurrent changes.",
       "teaching": "This is the teaching step. File editing opens during planning and coding.",
       "discussion": "This step is for discussing decisions. File editing opens during planning and coding.",
-      "quiz": "This is the understanding quiz. Project files are read-only.",
+      "quiz": "Les fichiers du projet sont en lecture seule pendant le quiz.",
       "recap": "This is the reflection step. Project files are read-only.",
       "assessment": "This is the test step. Files are read-only until a failure opens repair.",
       "stage": "Project files are read-only in this step.",
@@ -3939,7 +3976,7 @@
     "recoverWorkspace": "Restaurer les fichiers du projet",
     "checkpointUnavailable": "Les dernières modifications ne sont pas archivées. Réessayez de les enregistrer. En cas d’inactivité, l’environnement peut être libéré et les modifications non archivées perdues.",
     "checkpointSkipped": "L’archivage échoue de façon persistante. La restauration peut perdre les modifications plus récentes que la sauvegarde.",
-    "lastDurableCheckpoint": "Sauvegarde récupérable pour cette libération : {{time}}.",
+    "lastDurableCheckpoint": "Dernière archive restaurable : {{time}}",
     "noDurableCheckpoint": "Aucune archive disponible ; les fichiers du projet repartent de la version initiale.",
     "checkpointReasons": {
       "source-limit": "Le projet dépasse la limite de fichiers ou de taille.",
@@ -3970,7 +4007,7 @@
     "decisionTooLong": "Responses and reasons can contain up to {max} characters each and must fit the combined encoded size limit. Shorten the text to submit.",
     "decisionInvalidText": "The response or reason contains unsupported characters. Replace them before submitting.",
     "application": {
-      "yourChoice": "Votre choix",
+      "yourChoice": "Votre approche",
       "updating": "Mise à jour de l’aperçu…",
       "open": "Open application",
       "restart": "Restart application",
@@ -4007,7 +4044,7 @@
       "tagline": "Commencez par un petit projet. Entraînez-vous à coder avec l’IA.",
       "testsPassed": "Tests de comportement réussis",
       "decisionsLabel": "Décisions prises",
-      "quizLabel": "Questionnaire",
+      "quizLabel": "Quiz",
       "conceptsLabel": "Notions débloquées",
       "workshop": "Atelier Vibe Coding",
       "entryLabel": "Cours d’introduction à l’atelier Vibe Coding"
@@ -4051,7 +4088,9 @@
       "title": "Bravo, vous avez terminé le projet !",
       "description": "Retrouvez vos décisions et votre réalisation dans le rapport d’apprentissage.",
       "openReport": "Voir le rapport d’apprentissage",
-      "stay": "Rester dans l’espace de travail"
+      "stay": "Rester dans l’espace de travail",
+      "quizMilestone": "Toutes tes réponses sont justes ({{score}}/{{total}}) ! Tu as terminé le travail de cette étape. Passe à la suivante quand tu veux.",
+      "quizProject": "Toutes tes réponses sont justes ({{score}}/{{total}}) ! Bravo pour ce projet terminé. Ton rapport retrace tes réalisations et tes décisions."
     },
     "decisionRationaleInput": "Why did you choose this?",
     "resetProgress": "Reset progress",
@@ -4137,7 +4176,27 @@
         "title": "Revoir le guide",
         "body": "Vous pouvez rouvrir le guide ici pour revoir ces étapes."
       },
-      "greeting": "Hi, I am {{name}}, and I will work through this lesson with you. Press start below when you are ready, and I will first show you what we are building."
+      "greeting": "Hi, I am {{name}}, and I will work through this lesson with you. Press start below when you are ready, and I will first show you what we are building.",
+      "compactCompanion": {
+        "title": "Votre partenaire et votre tâche",
+        "body": "Ouvrez la conversation avec l’avatar et ancrez-la en haut à droite. Son état apparaît à côté de lui. Les décisions apparaissent après l’introduction, puis l’étape suivante quand elle est disponible."
+      },
+      "compactProgress": {
+        "title": "The ring is your progress",
+        "body": "Chaque arc autour de l’avatar représente une étape. Survolez un arc pour en voir le nom."
+      },
+      "compactControls": {
+        "title": "Écouter et poser une question",
+        "body": "Survolez l’avatar pour régler le volume et la vitesse. Pendant l’explication, utilisez le bouton en bas à droite de l’avatar pour la mettre en pause ou la reprendre. Saisissez vos questions sous l’avatar. Sur écran tactile, touchez les réglages audio."
+      },
+      "collapseAssistant": {
+        "title": "Revenir au projet",
+        "body": "Réduisez la discussion. Sélectionnez l’avatar pour y revenir à tout moment."
+      },
+      "overviewAfterGuide": {
+        "title": "Découvrir le projet",
+        "body": "Après la visite, ton compagnon te présentera l’objectif et les étapes du projet. Commence quand tu veux."
+      }
     },
     "cast": {
       "title": "The companions on this project",
@@ -4147,17 +4206,91 @@
         "line": "I start with you: we look at the problem until it is clear, then decide what to do."
       },
       "planner": {
-        "part": "Planning",
+        "part": "Planification",
         "line": "Once the direction is set, I turn it into a step-by-step plan for you to look over."
       },
       "coder": {
-        "part": "Coding",
-        "line": "When you approve the plan I write the code, and tell you about every change."
+        "part": "Réalisation et tests",
+        "line": "Je réaliserai ton plan et t’aiderai à tester et corriger le code."
       },
       "mentor": {
-        "part": "Testing and looking back",
-        "line": "At the end we test it together and look back at what you really learned."
+        "part": "Bilan et quiz",
+        "line": "Nous reviendrons sur ton projet, puis quelques questions te permettront de vérifier tes acquis."
       }
+    },
+    "diagramUnavailable": "Le schéma ne peut pas être affiché.",
+    "workspaceStatus": "État de l’espace de travail",
+    "statusDetails": {
+      "decisionIssue": "Problème lors de l’envoi de la décision",
+      "quizIssue": "Problème lors de l’envoi du quiz",
+      "messageIssue": "Problème lors de l’envoi du message",
+      "retrySubmission": "Réessayer l’envoi précédent",
+      "operationFailed": "Action inachevée",
+      "environmentUnavailable": "Environnement indisponible",
+      "environmentFailedDetail": "L’éditeur est en lecture seule. Le brouillon et la progression sont conservés. Si l’environnement a expiré, une restauration du dernier point de sauvegarde sera tentée.",
+      "checkpointFailed": "Modifications non archivées",
+      "checkpointRisk": "Un environnement inactif peut être libéré. Les modifications non archivées risquent alors d’être perdues.",
+      "retryCheckpoint": "Réessayer l’archivage",
+      "archiveSkipped": "Archivage ignoré",
+      "workspaceRecovered": "Espace de travail restauré",
+      "progressRolledBack": "Progression ramenée à une étape antérieure",
+      "liveUpdates": "Mises à jour en direct",
+      "retryOperation": "Réessayer",
+      "resendMessage": "Renvoyer le message"
+    },
+    "attentionNeeded": "Action requise",
+    "exit": {
+      "artifactUnchanged": "Le travail de cette étape n’a pas encore été rédigé. Demandez à l’assistant de le terminer, puis réessayez.",
+      "planChanged": "PLAN.md ne correspond plus au plan que vous avez accepté. Rétablissez le plan accepté avant de passer aux tests.",
+      "buildRequired": "Les fichiers actuels n’ont pas encore été compilés avec succès. Compilez-les avant de passer aux tests.",
+      "planEarlierChanged": "Conservez tel quel le plan déjà accepté dans PLAN.md et ajoutez à la suite la section de ce jalon.",
+      "testsStale": "Les fichiers ont changé depuis le dernier test. Relancez les tests sur les fichiers actuels avant de continuer."
+    },
+    "waitForReply": "Réponse en cours",
+    "resumeOpening": "Reprendre l’introduction de cette étape",
+    "guideFromBeginning": "Guide-moi depuis le début",
+    "taskStatus": {
+      "decisionsDone": "Décisions envoyées",
+      "decisionProgress": "{{done}}/{{total}} décisions envoyées",
+      "quizDone": "Quiz terminé",
+      "quizRevise": "Corriger les réponses"
+    },
+    "compactActivity": {
+      "openingFailed": "L’introduction n’a pas démarré",
+      "retryingSpeech": "Nouvel essai de lecture",
+      "preparing": "Préparation de la réponse",
+      "thinking": "Réflexion",
+      "replying": "Réponse en cours",
+      "processing": "Traitement de la tâche",
+      "speaking": "Lecture à voix haute",
+      "paused": "Leçon en pause",
+      "timeline": "Leçon en cours",
+      "repairing": "Réparation",
+      "failed": "Test échoué",
+      "interrupted": "Réponse interrompue",
+      "planReady": "Plan prêt"
+    },
+    "assistant": {
+      "retryingSpeech": "Nouvel essai de lecture",
+      "openLetter": "Ouvrir la lettre",
+      "avatarHint": "Sélectionnez l’avatar pour ouvrir la discussion. Vous pouvez l’ancrer en haut à droite.",
+      "open": "Ouvrir la discussion avec {{name}}",
+      "dock": "Ancrer dans la barre latérale",
+      "float": "Fenêtre flottante",
+      "pause": "Mettre la leçon en pause",
+      "resume": "Reprendre la leçon",
+      "narrationFailed": "Lecture audio interrompue",
+      "retryNarration": "Réessayer la lecture",
+      "repairing": "L’assistant de programmation corrige le code",
+      "replying": "{{name}} répond",
+      "planReady": "Plan de mise en œuvre enregistré",
+      "overview": "Voir la présentation du projet",
+      "preparing": "{{name}} prépare une réponse",
+      "thinking": "{{name}} réfléchit",
+      "processing": "{{name}} traite la tâche",
+      "speaking": "{{name}} lit à voix haute",
+      "paused": "Explication en pause",
+      "ask": "Demander"
     }
   },
   "classroomEnd": {

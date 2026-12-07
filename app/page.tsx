@@ -19,6 +19,7 @@
  */
 import { isWorkbenchEntryEnabled } from '@/lib/workbench/entry-gate';
 import { WorkspaceEntry } from '@/components/workbench/WorkspaceEntry';
+import { MATERIAL_DOCUMENT_UPLOAD_LIMIT } from '@/lib/server/materials/upload-limits';
 import { ClassicHomePage } from './classic-home';
 import { parseRevisitPanelReturn } from '@/lib/revisit/home-surface';
 
@@ -27,7 +28,8 @@ export default async function Page({
 }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 } = {}) {
-  if (!isWorkbenchEntryEnabled()) return <ClassicHomePage />;
+  if (!isWorkbenchEntryEnabled())
+    return <ClassicHomePage maxDocumentBytes={MATERIAL_DOCUMENT_UPLOAD_LIMIT} />;
 
   // Existing report/material/Demo links return to the Spiral panel, even when
   // the deployment opts into the workbench as its ordinary home.
@@ -35,7 +37,7 @@ export default async function Page({
   const revisitReturn = parseRevisitPanelReturn({
     get: (name) => (typeof query?.[name] === 'string' ? query[name] : null),
   });
-  if (revisitReturn) return <ClassicHomePage />;
+  if (revisitReturn) return <ClassicHomePage maxDocumentBytes={MATERIAL_DOCUMENT_UPLOAD_LIMIT} />;
 
   return <WorkspaceEntry />;
 }

@@ -12,6 +12,7 @@ overrides:
   "get-dom@13.0.0>jsdom": "29.1.1"
   # Chat uses the application's 0.18 stylesheet. Leave the versioned interactive
   # scene assets alone: older authored scenes can depend on 0.16's CSS classes.
+  "mermaid@11.17.2>katex": "0.18.4"
   "@streamdown/math>katex": "0.18.4"
   "rehype-katex@7.0.1>katex": "0.18.4"
   "micromark-extension-math@3.1.0>katex": "0.18.4"
@@ -36,10 +37,10 @@ overrides:
   "brace-expansion@>=2.0.0 <2.1.7": "2.1.7"
   "brace-expansion@>=5.0.0 <5.0.12": "5.0.12"
   # Monaco's vendored sanitizer is replaced by the same version in prepare-code-editor.
-  "monaco-editor>dompurify": "3.4.17"
+  "monaco-editor>dompurify": "3.5.1"
   # These callers use glob/globSync and Minimatch.match; keep older regex-based
   # consumers on their own majors instead of replacing every minimatch instance.
-  "cross-spawn@>=7.0.0 <7.1.0": "7.1.0"
+  "cross-spawn@>=7.0.0 <7.1.1": "7.1.1"
   "ws@>=8.0.0 <8.23.1": "8.23.1"
   # The E2B template uploader consumes tar.create() with node:stream/consumers.
   "e2b@2.31.0>tar": "8.0.5"

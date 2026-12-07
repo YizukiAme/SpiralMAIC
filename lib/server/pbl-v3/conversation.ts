@@ -19,6 +19,7 @@ import {
   AGENT_EXECUTION_IDLE_TIMEOUT,
   MODEL_REQUEST_IDLE_TIMEOUT,
 } from '@/lib/agent/runtime/request-failure';
+import { SESSION_INTERRUPT_REASONS } from '@/lib/agent-runtime/lifecycle';
 
 /** Never send provider diagnostics, addresses or credentials to a learner. */
 export function learningRunFailure(error: unknown): LearningRunFailure {
@@ -32,7 +33,9 @@ export function learningRunFailure(error: unknown): LearningRunFailure {
     )
   )
     return 'timeout';
-  if (message.startsWith('Teaching turn ended without recording')) return 'incomplete';
+  // Only a turn that showed the learner nothing; one that spoke but was not recorded is
+  // reported as unfinished, since its reply is on screen.
+  if (message.startsWith('Teaching turn ended without a reply')) return 'incomplete';
   return /\b(401|403)\b|unauthori[sz]ed|authentication|api.?key/i.test(message)
     ? 'authentication'
     : /timed?\s*out|timeout|deadline/i.test(message)
@@ -89,7 +92,7 @@ function boardDisplay(
           : name === 'point_at_code'
             ? `${text(input.path)}:${input.startLine}`
             : name === 'point_at_preview'
-              ? text(input.selector)
+              ? text(input.selector) || text(input.label)
               : '';
   const ids = Array.isArray(details.elements)
     ? details.elements.flatMap((element) => {
@@ -112,10 +115,12 @@ function boardDisplay(
           },
         }
       : {}),
-    ...(name === 'point_at_preview' && text(input.selector)
+    ...(name === 'point_at_preview' && (text(input.selector) || text(input.label))
       ? {
           target: {
-            selector: text(input.selector),
+            ...(text(input.selector)
+              ? { selector: text(input.selector) }
+              : { label: text(input.label) }),
             pointer: input.pointer === 'laser' ? ('laser' as const) : ('spotlight' as const),
           },
         }
@@ -148,6 +153,22 @@ function record(value: unknown): Record<string, unknown> {
     ? (value as Record<string, unknown>)
     : {};
 }
+export function mentorQuizClosing(
+  quizId: string,
+  at: number,
+  text: string,
+): LearningConversationEntry {
+  const id = `quiz-${quizId}`;
+  return {
+    id,
+    at,
+    quizClosingId: quizId,
+    speaker: 'mentor',
+    status: 'succeeded',
+    parts: [{ kind: 'text', id, text }],
+  };
+}
+
 /** Fold durable Pi snapshots in content order, sharing the host's presentation components. */
 export function projectConversation(
   events: PersistedAgentSessionEvent[],
@@ -228,6 +249,14 @@ export function projectConversation(
     )
       inputId = data.pblInputId;
     if (data.pblContentOmitted) getAssistant(event).omitted = true;
+    if (
+      event.type === 'pbl_quiz_passed' &&
+      typeof data.text === 'string' &&
+      typeof data.quizId === 'string'
+    ) {
+      entries.push(mentorQuizClosing(data.quizId, event.ts, data.text));
+      continue;
+    }
     if (event.type === 'pbl_stage_entered') {
       settle(event.ts);
       assistant = undefined;
@@ -248,7 +277,7 @@ export function projectConversation(
       if (assistant?.status === 'running') assistant.status = 'succeeded';
       assistant = undefined;
       attempt = undefined;
-      if (!data.pblOpening && typeof data.text === 'string')
+      if (!data.pblOpening && !data.pblRepairEvaluationId && typeof data.text === 'string')
         entries.push({
           id: `user-${event.id}`,
           inputId: event.id,
@@ -279,6 +308,15 @@ export function projectConversation(
       continue;
     }
     if (event.type === 'session_end' || event.type === 'session_interrupted') {
+      // A clean step-boundary handoff is not a failure: the previous step
+      // finished normally and another instance will continue. Keep the current
+      // assistant entry open so the continuation lands in the same reply.
+      if (
+        event.type === 'session_interrupted' &&
+        (data as { reason?: string }).reason === SESSION_INTERRUPT_REASONS.cleanHandoff
+      ) {
+        continue;
+      }
       settle(event.ts);
       getAssistant(event).status =
         event.type === 'session_interrupted'

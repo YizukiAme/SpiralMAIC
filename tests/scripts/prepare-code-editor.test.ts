@@ -22,6 +22,6 @@ describe('deployment-hosted Monaco assets', () => {
     const versions = sources.flatMap((source) =>
       [...source.matchAll(/DOMPurify (\d+\.\d+\.\d+)/g)].map((match) => match[1]),
     );
-    expect(new Set(versions)).toEqual(new Set(['3.4.17']));
+    expect(new Set(versions)).toEqual(new Set(['3.5.1']));
   });
 });
