@@ -311,7 +311,6 @@ async function requestBlueprintFromApi(
       scenes,
       targetProbeCount: 4,
       ...(adaptiveContext ? { adaptiveContext } : {}),
-      ...(modelConfig.thinkingConfig ? { thinkingConfig: modelConfig.thinkingConfig } : {}),
     }),
   });
 
@@ -352,9 +351,6 @@ async function requestStudyArtifactFromApi<K extends StudyArtifactKind>(args: {
       kind: args.kind,
       options: args.options,
       adaptiveContext: args.adaptiveContext,
-      ...(args.modelConfig.thinkingConfig
-        ? { thinkingConfig: args.modelConfig.thinkingConfig }
-        : {}),
     }),
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -405,9 +401,6 @@ async function requestJudgeFromApi(args: {
       pageReports: args.pageReports,
       completedAt: args.completedAt,
       languageDirective: args.stage.languageDirective,
-      ...(args.modelConfig.thinkingConfig
-        ? { thinkingConfig: args.modelConfig.thinkingConfig }
-        : {}),
     }),
   });
 

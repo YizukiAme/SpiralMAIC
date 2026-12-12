@@ -47,8 +47,6 @@ function requestBody(session?: unknown) {
         },
       ],
     },
-    model: 'openai-codex:gpt-5.4',
-    apiKey: '',
   };
 }
 

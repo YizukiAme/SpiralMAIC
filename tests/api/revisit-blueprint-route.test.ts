@@ -99,12 +99,9 @@ describe('revisit blueprint route', () => {
     const response = await POST(request as NextRequest);
 
     expect(response.ok).toBe(true);
-    expect(mocks.resolveModelFromRequest).toHaveBeenCalledWith(
-      request,
-      expect.any(Object),
-      'revisit-blueprint',
-      { kind: 'revisit-attempt', id: 'attempt-1' },
-    );
+    expect(mocks.resolveModelFromRequest).toHaveBeenCalledWith(request, 'revisit-blueprint', {
+      logicalSession: { kind: 'revisit-attempt', id: 'attempt-1' },
+    });
     expect(mocks.buildBlueprintPrompt).toHaveBeenCalledWith(
       expect.objectContaining({ adaptiveContext }),
     );

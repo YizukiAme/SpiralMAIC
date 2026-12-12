@@ -31,7 +31,6 @@ const teacher = {
 const decision = { disposition: 'append_page', topic: 'Approach', teachingMove: 'extend' };
 function body(): StatelessChatRequest {
   return {
-    apiKey: '',
     messages: [{ id: 'user-1', role: 'user', parts: [{ type: 'text', text: 'Explain approach' }] }],
     storeState: {
       stage: { id: 'stage-1', name: 'Motion verbs', createdAt: 1, updatedAt: 1 },

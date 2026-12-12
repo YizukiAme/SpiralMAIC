@@ -195,8 +195,6 @@ describe('revisit session helpers', () => {
       pageState,
       latestTeacherText: message.text,
       elapsedMinutes: 1,
-      model: 'openai:gpt-4.1-mini',
-      apiKey: 'key',
       agentIds: defaultRevisitAgentIds,
     });
     expect(request.config.agentIds).toEqual([
@@ -220,8 +218,6 @@ describe('revisit session helpers', () => {
       pageState: { ...pageState, additionalProbeCount: REVISIT_PAGE_PROBE_CAP },
       latestTeacherText: 'Let me try again.',
       elapsedMinutes: 1,
-      model: 'openai:gpt-4.1-mini',
-      apiKey: 'key',
       agentIds: defaultRevisitAgentIds,
     });
 
@@ -294,8 +290,6 @@ describe('revisit session helpers', () => {
       pageState,
       latestTeacherText: message.text,
       elapsedMinutes: 1,
-      model: 'openai:gpt-4.1-mini',
-      apiKey: 'key',
       agentIds: {
         studentAgentId: 'gen-student',
         studentAgentIds: ['gen-student'],

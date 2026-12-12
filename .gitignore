@@ -39,8 +39,6 @@ CLAUDE.md
 /build
 /dist
 
-# generated: synced from packages/@openmaic/importer/dist for runtime URL import
-/public/vendor/maic-importer
 /public/vendor/standalone-player
 
 # misc
@@ -123,3 +121,6 @@ render-service/.owner-bound-parent-*/
 
 # Local forced-child eval results
 eval/orchestration/results-child-failure/
+
+# Local bundle from older importer builds
+/public/vendor/maic-importer/

@@ -407,7 +407,9 @@ describe('ChatGPT plan preview in model settings', () => {
       await click(PREFIX + 'gotIt');
       await choose('model-b');
       await click('settings.testConnection');
-      expect(jsonBodies('/api/verify-model')).toEqual([{ model: 'chatgpt-plan:model-b' }]);
+      expect(jsonBodies('/api/verify-model')).toEqual([
+        { account: 'chatgpt-plan', modelId: 'model-b' },
+      ]);
       expect(document.body.textContent).toContain(message);
       if (status === 429) expect(usage()?.className).not.toContain('bg-primary');
       expect(apply).not.toHaveBeenCalled();

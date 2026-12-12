@@ -132,7 +132,7 @@ describe('owner-scoped Spiral generation adapters', () => {
       'stage-1',
       'alice',
     ]);
-    expect(mocks.model).toHaveBeenCalledWith(expect.anything(), body, 'scene-content:slide');
+    expect(mocks.model).toHaveBeenCalledWith(expect.anything(), 'scene-content:slide');
     expect(mocks.content).toHaveBeenCalledWith(
       expect.objectContaining({ outline, requirements: { requirement: 'Sparse cues' } }),
       expect.objectContaining({ signal: expect.any(AbortSignal) }),

@@ -1,3 +1,4 @@
+import { IMAGE_PROVIDERS } from '@/lib/media/image-providers';
 import packageMetadata from '../../../package.json';
 
 import {
@@ -115,17 +116,12 @@ export interface CodexImageGenerationRequest {
   signal?: AbortSignal;
 }
 
-const IMAGE_SIZES = {
-  '16:9': '1536x864',
-  '4:3': '1024x768',
-  '1:1': '1024x1024',
-  '9:16': '864x1536',
-} as const;
-
 export function mapCodexImageSize(
   aspectRatio: ImageGenerationOptions['aspectRatio'] | undefined,
 ): string {
-  return aspectRatio ? IMAGE_SIZES[aspectRatio] : IMAGE_SIZES['1:1'];
+  const { width, height } =
+    IMAGE_PROVIDERS['codex-image'].imageSize.ratioSizes![aspectRatio ?? '1:1'];
+  return `${width}x${height}`;
 }
 
 function imageDimensions(size: string): { width: number; height: number } {
@@ -487,7 +483,10 @@ export function createCodexImageTransport(options: CreateCodexImageTransportOpti
     if (typeof request.prompt !== 'string' || request.prompt.trim().length === 0) {
       throw error(CODEX_IMAGE_TRANSPORT_ERROR_CODES.INVALID_REQUEST);
     }
-    if (request.aspectRatio !== undefined && !Object.hasOwn(IMAGE_SIZES, request.aspectRatio)) {
+    if (
+      request.aspectRatio !== undefined &&
+      !Object.hasOwn(IMAGE_PROVIDERS['codex-image'].imageSize.ratioSizes!, request.aspectRatio)
+    ) {
       throw error(CODEX_IMAGE_TRANSPORT_ERROR_CODES.INVALID_REQUEST);
     }
 

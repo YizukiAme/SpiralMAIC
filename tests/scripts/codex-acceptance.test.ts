@@ -922,12 +922,14 @@ describe('black-box acceptance flow', () => {
       ([input]) => new URL(String(input)).pathname === '/api/generate/scene-outlines-stream',
     );
     expect(verifyCalls).toHaveLength(2);
+    expect(new Headers(verifyCalls[1]?.[1]?.headers).get('x-service-tier')).toBe('priority');
     expect(JSON.parse(String(verifyCalls[0]?.[1]?.body))).toEqual({
-      model: 'openai-codex:gpt-acceptance',
+      account: 'openai-codex',
+      modelId: 'gpt-acceptance',
     });
     expect(JSON.parse(String(verifyCalls[1]?.[1]?.body))).toEqual({
-      model: 'openai-codex:gpt-acceptance',
-      serviceTier: 'priority',
+      account: 'openai-codex',
+      modelId: 'gpt-acceptance',
     });
     expect(new Headers(streamCall?.[1]?.headers).has('x-model')).toBe(false);
     expect(new Headers(streamCall?.[1]?.headers).get('x-service-tier')).toBeNull();

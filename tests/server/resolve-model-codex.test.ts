@@ -80,10 +80,6 @@ describe('Codex in server model slots', () => {
     const resolved = await resolveModel({
       stage: 'revisit-blueprint',
       workspaceId: 'owner',
-      modelString: 'openai:unrelated',
-      apiKey: 'browser-key',
-      baseUrl: 'https://browser.example',
-      providerType: 'anthropic',
       serviceTier: 'priority',
     });
     expect(resolved).toMatchObject({
@@ -159,7 +155,6 @@ describe('Codex in server model slots', () => {
       stage: 'overtime-outline',
       workspaceId: 'owner',
       serviceTier: 'priority',
-      modelString: 'openai-codex:gpt-live',
     });
     expect(resolved.providerId).toBe('openai');
     expect(mocks.capability).not.toHaveBeenCalled();

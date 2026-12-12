@@ -3,18 +3,8 @@ import type { NextRequest } from 'next/server';
 import { APICallError } from 'ai';
 
 const mocks = vi.hoisted(() => ({
-  resolveModel: vi.fn(),
   callLLM: vi.fn(),
   logError: vi.fn(),
-}));
-
-vi.mock('@/lib/server/resolve-model', () => ({
-  resolveModel: mocks.resolveModel,
-  getExpectedResolvedModelFromHeaders: (req: NextRequest) => {
-    const providerId = req.headers.get('x-openmaic-expected-provider');
-    const modelId = req.headers.get('x-openmaic-expected-model');
-    return providerId && modelId ? { providerId, modelId } : undefined;
-  },
 }));
 
 vi.mock('@/lib/ai/llm', () => ({
@@ -41,12 +31,21 @@ async function postVerifyModel(body: Record<string, unknown>) {
 }
 
 describe('POST /api/verify-model', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.resetModules();
-    mocks.resolveModel.mockReset();
+    const { setDeploymentConfigForTests } = await import('@/lib/server/model-config/runtime');
+    setDeploymentConfigForTests({
+      layer: {
+        source: 'deployment',
+        config: {
+          providers: { operator: { preset: 'openai', apiKey: 'test-key', models: ['gpt-5'] } },
+        },
+      },
+      legacy: false,
+      notices: [],
+    });
+    vi.restoreAllMocks();
     mocks.callLLM.mockReset();
-    mocks.logError.mockReset();
-    mocks.resolveModel.mockResolvedValue({ model: { id: 'language-model' } });
     mocks.callLLM.mockResolvedValue({ text: 'OK' });
   });
 
@@ -59,16 +58,13 @@ describe('POST /api/verify-model', () => {
       success: false,
       errorCode: 'MISSING_REQUIRED_FIELD',
     });
-    expect(mocks.resolveModel).not.toHaveBeenCalled();
     expect(mocks.callLLM).not.toHaveBeenCalled();
   });
 
   it('uses the unified LLM wrapper with thinking disabled for connection checks', async () => {
     const res = await postVerifyModel({
-      model: 'xiaomi:mimo-v2.5-pro',
-      apiKey: 'tp-test',
-      baseUrl: 'https://token-plan-cn.xiaomimimo.com/v1',
-      providerType: 'openai',
+      provider: 'operator',
+      model: 'gpt-5',
     });
     const json = await res.json();
 
@@ -78,15 +74,9 @@ describe('POST /api/verify-model', () => {
       message: 'Connection successful',
       response: 'OK',
     });
-    expect(mocks.resolveModel).toHaveBeenCalledWith({
-      modelString: 'xiaomi:mimo-v2.5-pro',
-      apiKey: 'tp-test',
-      baseUrl: 'https://token-plan-cn.xiaomimimo.com/v1',
-      providerType: 'openai',
-    });
     expect(mocks.callLLM).toHaveBeenCalledWith(
       {
-        model: { id: 'language-model' },
+        model: expect.objectContaining({ modelId: 'gpt-5' }),
         prompt: 'Say "OK" if you can hear me.',
         maxOutputTokens: 64,
       },
@@ -94,6 +84,18 @@ describe('POST /api/verify-model', () => {
       undefined,
       { mode: 'disabled', enabled: false },
     );
+  });
+
+  it('refuses an unsaved account when workspace providers are disabled', async () => {
+    const runtime = await import('@/lib/server/model-config/runtime');
+    runtime.setDeploymentConfigForTests({
+      layer: { source: 'deployment', config: { allowUserKeys: false } },
+      legacy: false,
+      notices: [],
+    });
+    const res = await postVerifyModel({ account: 'openai-codex', modelId: 'test' });
+    expect(res.status).toBe(403);
+    expect(mocks.callLLM).not.toHaveBeenCalled();
   });
 
   function apiCallError(statusCode: number) {
@@ -107,15 +109,20 @@ describe('POST /api/verify-model', () => {
   }
 
   it('allows retrying a temporary ChatGPT verification outage for both a saved provider and a direct model', async () => {
+    const guard = await import('@/lib/server/chatgpt-plan/http');
+    vi.spyOn(guard, 'planAuthRoute').mockImplementation((_req, check) =>
+      check({} as never, new URL('http://localhost')),
+    );
+    const native = await import('@/lib/server/model-config/native-language');
     const { PlanOAuthError } = await import('@/lib/server/chatgpt-plan/oauth');
     const saved = await import('@/lib/server/model-config/saved-provider');
     const issue = new PlanOAuthError('Temporary identity verification outage', 'temporary');
     const loader = vi.spyOn(saved, 'savedLanguageModel').mockRejectedValueOnce(issue);
     try {
-      mocks.resolveModel.mockRejectedValueOnce(issue);
+      vi.spyOn(native, 'resolveNativeLanguageModel').mockRejectedValueOnce(issue);
       for (const body of [
         { provider: 'subscription', model: 'visible' },
-        { model: 'chatgpt-plan:visible' },
+        { account: 'chatgpt-plan', modelId: 'visible' },
       ]) {
         const res = await postVerifyModel(body);
         expect(res.status).toBe(503);
@@ -139,7 +146,12 @@ describe('POST /api/verify-model', () => {
       mocks.callLLM.mockRejectedValue(
         Object.assign(new Error('private upstream details', { cause }), { statusCode: 429 }),
       );
-      const res = await postVerifyModel({ model: 'chatgpt-plan:visible-model' });
+      const saved = await import('@/lib/server/model-config/saved-provider');
+      vi.spyOn(saved, 'savedLanguageModel').mockResolvedValue({
+        providerId: 'chatgpt-plan',
+        model: {},
+      } as Awaited<ReturnType<typeof saved.savedLanguageModel>>);
+      const res = await postVerifyModel({ provider: 'subscription', model: 'visible-model' });
       expect(res.status).toBe(429);
       const json = await res.json();
       expect(json).toMatchObject({ errorCode: 'RATE_LIMITED', reason });
@@ -158,7 +170,7 @@ describe('POST /api/verify-model', () => {
   ])('maps an upstream %i by status and never echoes the body', async (status, message) => {
     mocks.callLLM.mockRejectedValue(apiCallError(status));
 
-    const res = await postVerifyModel({ model: 'openai:gpt-4o-mini', apiKey: 'k' });
+    const res = await postVerifyModel({ provider: 'operator', model: 'gpt-5' });
     const json = await res.json();
 
     expect(res.status).toBe(500);
@@ -173,7 +185,7 @@ describe('POST /api/verify-model', () => {
   ])('answers a transport or parse failure with one fixed message (%s)', async (error) => {
     mocks.callLLM.mockRejectedValue(error);
 
-    const res = await postVerifyModel({ model: 'openai:gpt-4o-mini', apiKey: 'k' });
+    const res = await postVerifyModel({ provider: 'operator', model: 'gpt-5' });
 
     expect(await res.json()).toEqual({
       success: false,

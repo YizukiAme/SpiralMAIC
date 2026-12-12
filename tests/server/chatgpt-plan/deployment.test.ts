@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getProviderPreset } from '@/lib/config/provider-presets';
-import { resolveModel } from '@/lib/server/resolve-model';
+import { resolveNativeLanguageModel } from '@/lib/server/model-config/native-language';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -15,7 +15,11 @@ describe('ChatGPT plan preview on a personal installation', () => {
   it('refuses an explicit model request when the operator has not enabled plan usage', async () => {
     vi.stubEnv('OPENMAIC_CHATGPT_PLAN_ENABLED', '');
     await expect(
-      resolveModel({ modelString: 'chatgpt-plan:unlisted', apiKey: 'unrelated' }),
+      resolveNativeLanguageModel({
+        providerId: 'chatgpt-plan',
+        modelId: 'unlisted',
+        serverManaged: false,
+      }),
     ).rejects.toThrow(/ChatGPT plan.*disabled/i);
   });
 

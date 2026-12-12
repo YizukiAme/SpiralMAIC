@@ -1923,12 +1923,6 @@
     "claudeSearchModelHint": "The Claude model that runs web searches and summarizes results.",
     "webSearchApiKeyOptional": "API key is optional. Without one, public page scraping will be used as a fallback.",
     "searxngServerOnlyNotice": "In openmaic.yml, declare a provider with preset: searxng and its baseUrl, then assign its ID to slots.webSearch.",
-    "baiduSubSourceWeb": "Web Search",
-    "baiduSubSourceWebDescription": "General web pages from Baidu AI Search.",
-    "baiduSubSourceBaike": "Baidu Baike",
-    "baiduSubSourceBaikeDescription": "Encyclopedia entries from Baidu Baike.",
-    "baiduSubSourceScholar": "Baidu Scholar",
-    "baiduSubSourceScholarDescription": "Academic papers from Baidu Scholar.",
     "webSearchBaseUrl": "Base URL",
     "webSearchServerConfigured": "Server-side search API key is configured",
     "selectProvider": "Select Provider",
@@ -2474,15 +2468,18 @@
     "contextWindowTokensPlaceholder": "e.g., 1000000",
     "contextWindowHint": "Optional. Applies only to models the built-in catalogue does not know; compaction and the context budget check plan with it. Leave empty for the default.",
     "contextWindowInvalid": "Enter a positive whole number of tokens, or leave it empty.",
-    "minimaxVoicesTitle": "MiniMax custom voices",
-    "minimaxReferenceHint": "Upload 10–60 seconds of clear speech. The sample is converted to 24 kHz mono WAV.",
     "minimaxActivationHint": "The first preview or narration activates a new clone and may incur a MiniMax charge.",
-    "minimaxRemoveLocal": "Remove from this browser",
-    "minimaxDeleteRemote": "Delete from MiniMax",
-    "minimaxDeleteConfirm": "Permanently delete “{{name}}” from your MiniMax account? Classes and other apps using this voice will lose access.",
-    "minimaxDeleteFailed": "MiniMax did not confirm that the voice was deleted.",
     "supportsImages": "Supports images",
-    "supportsImagesHint": "Optional. Applies only to models the built-in catalogue does not know; lets the agent see images such as scene previews."
+    "supportsImagesHint": "Optional. Applies only to models the built-in catalogue does not know; lets the agent see images such as scene previews.",
+    "accountVoiceTitle": "{{provider}} voices",
+    "accountVoiceReferenceHint": "Upload {{minSeconds}}–60 seconds of clear speech. The sample is converted to 24 kHz mono WAV.",
+    "accountVoiceRemoveLocal": "Remove from this browser",
+    "accountVoiceDeleteRemote": "Delete from {{provider}}",
+    "accountVoiceDeleteConfirm": "Permanently delete “{{name}}” from your {{provider}} account? Classes and other apps using this voice will lose access.",
+    "accountVoiceDeleteFailed": "{{provider}} did not confirm that the voice was deleted.",
+    "elevenLabsVoiceVerification": "“{{name}}” has been created. The ElevenLabs account owner must verify the voice before it can be used.",
+    "elevenLabsVoiceCatalogueHint": "This service uses a configured voice list. To preview or select a new clone, ask your settings administrator to add its ID to the provider’s voices list.",
+    "elevenLabsVerifiedVoiceCatalogue": "After verification, ask your settings administrator to add this ID to the provider’s voices list."
   },
   "profile": {
     "title": "Profile",
@@ -2559,6 +2556,10 @@
           "description": "This PDF has {{pages}} pages, more than the {{maxPages}}-page parsing limit. Split it and upload the parts, or upload only the chapters you need.",
           "descriptionWithoutCount": "This PDF is over the {{maxPages}}-page parsing limit. Split it and upload the parts, or upload only the chapters you need.",
           "descriptionWithoutLimit": "This PDF has more pages than the parsing service accepts. Split it and upload the parts, or upload only the chapters you need."
+        },
+        "pptx_no_text": {
+          "label": "No text found in the PPTX",
+          "description": "This presentation has no editable text or speaker notes. For image-only slides, configure a document service that supports PPTX OCR."
         }
       },
       "status": {
@@ -3682,7 +3683,7 @@
       "eachStage": "In each stage",
       "yourRole": "You make decisions and review; AI helps write the plan and code.",
       "preview": "Try your application in the preview pane and check what you built.",
-      "advance": "You decide when to move on: once the button for the next step appears, click it to continue. In the plan and code steps, that click accepts the version currently saved.",
+      "advance": "When the button for the next step appears, you can move on whenever you’re ready.",
       "startBlocked": {
         "guide": "Finish or close the workspace guide to start learning.",
         "connecting": "Connecting live updates before learning can start…",
@@ -3696,7 +3697,10 @@
       },
       "singleFlow": "Project workflow",
       "concepts": "Engineering concepts",
-      "deliverables": "Functional outcomes"
+      "deliverables": "Functional outcomes",
+      "readFull": "Read in full",
+      "milestoneCount": "Project milestones: {{count}}",
+      "firstDecision": "Once you start the project, your tutor will introduce the decisions ahead. You can write down your choices or talk them through with your tutor first."
     },
     "journey": {
       "currentMilestone": "Current milestone",
@@ -3969,7 +3973,11 @@
       "progress": "Progress",
       "output": "Output",
       "display": "Display",
-      "stopped": "Stopped"
+      "stopped": "Stopped",
+      "inspectApplication": "Check app status",
+      "setResponseLanguage": "Set reply language",
+      "askLearner": "Ask you a question",
+      "readOpening": "Review opening discussion"
     },
     "environmentReleasing": "The environment is being released. The editor is read-only. Wait, then click the workbench or use the restore button. Existing browser drafts are kept.",
     "environmentSleeping": "The environment is inactive and the editor is read-only. Click in the workbench to restore automatically, or use Restore project files. Existing browser drafts are kept; type after recovery.",
@@ -4012,10 +4020,9 @@
       "open": "Open application",
       "restart": "Restart application",
       "newTab": "Open temporary preview in a new tab",
-      "saveFirst": "Wait for your edits to save before opening the application.",
-      "wait": "Wait for the environment, Agent or assessment to finish.",
+      "wait": "Waiting for the application environment to become available.",
       "notice": "Runs saved code. The open preview refreshes when work finishes.",
-      "changed": "Saved sources changed after this application started. Restart to try the current version.",
+      "changed": "The displayed work is from an earlier saved version.",
       "expired": "Application access expired. Reopen to renew it.",
       "reopen": "Reopen application",
       "starting": "Starting your application…",
@@ -4025,7 +4032,10 @@
       "restoreNotice": "Your saved source and report remain available. Restore the environment to run your application again; completed source stays read-only.",
       "collapse": "Collapse application",
       "help": "Application help",
-      "ready": "Run the application to try your saved code."
+      "ready": "Run the application to try your saved code.",
+      "unsaved": "Previewing the last saved code.",
+      "assessing": "Testing is using the application environment. Preview will resume when it is free.",
+      "workspaceBusy": "The workspace is in use. Preview will resume when it is free."
     },
     "share": {
       "open": "Create sharing image",
@@ -4183,11 +4193,11 @@
       },
       "compactProgress": {
         "title": "The ring is your progress",
-        "body": "Each arc around the avatar represents a stage. Hover over an arc to see its name."
+        "body": "Each arc around the avatar represents a stage. Hover over an arc, or tap it on a touchscreen, to see its name."
       },
       "compactControls": {
         "title": "Listening and asking",
-        "body": "Hover over the avatar, or tap sound settings on a touchscreen, to adjust volume and speed. While your partner is speaking, use the button on the avatar to pause and resume. Type questions below the avatar."
+        "body": "Hover over the avatar, or tap sound settings on a touchscreen, to adjust volume and speed. Pause or resume narration at the bottom right of the avatar. To stop a reply in progress, use the square button in the question field below. If you only see Ask, open it first."
       },
       "collapseAssistant": {
         "title": "Return to your work",
@@ -4195,7 +4205,19 @@
       },
       "overviewAfterGuide": {
         "title": "See your project overview",
-        "body": "After the tour, your companion will show the project goal and milestones. Start the project when you’re ready."
+        "body": "Open the envelope if you see one. If the overview is already open, you can read it right away. When you understand the goal, select Start project learning."
+      },
+      "compactIntro": {
+        "title": "Meet your companion",
+        "body": "Select the avatar to open the conversation. To keep it beside your project, use the dock button at the top right of the window."
+      },
+      "compactAudio": {
+        "title": "Narration audio",
+        "body": "Hover over the avatar to adjust the volume and playback speed. On a touchscreen, tap the sound settings."
+      },
+      "assistantPane": {
+        "title": "Floating and docked chat",
+        "body": "Read earlier messages here. The header lets you dock, float, or collapse the chat back to the avatar. Pause in the header pauses narration only. To stop a reply while your partner is writing, use the square button in the message field."
       }
     },
     "cast": {
@@ -4216,6 +4238,11 @@
       "mentor": {
         "part": "Review and quiz",
         "line": "We’ll look back at your work and check what you learned with a short quiz."
+      },
+      "returningMentor": {
+        "part": "Discussion and reflection",
+        "line": "We’ll talk through the problem and your options first. When your project is ready, we’ll look back at what you chose and how it worked.",
+        "hint": "The three of us will meet you at the workbench."
       }
     },
     "diagramUnavailable": "The diagram could not be displayed.",
@@ -4291,7 +4318,9 @@
       "speaking": "{{name}} is reading aloud",
       "paused": "Narration paused",
       "ask": "Ask"
-    }
+    },
+    "pauseReply": "Pause reply",
+    "resumeReply": "Continue reply"
   },
   "classroomEnd": {
     "close": "Back to the last page",

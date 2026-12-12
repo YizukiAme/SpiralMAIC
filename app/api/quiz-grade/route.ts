@@ -50,7 +50,7 @@ async function POSTHandler(req: NextRequest) {
       model: languageModel,
       thinkingConfig,
       serverManaged,
-    } = await resolveModelFromRequest(req, body, 'quiz-grade');
+    } = await resolveModelFromRequest(req, 'quiz-grade');
 
     const isZh = language === 'zh-CN';
 

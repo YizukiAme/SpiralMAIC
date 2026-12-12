@@ -43,7 +43,7 @@ async function POSTHandler(req: NextRequest) {
     }
     if (!(await ownsGenerationCourse(ownerId, body.stageId))) return ownerNotFound(headers);
     try {
-      const model = await resolveModelFromRequest(req, body, 'agent-profiles');
+      const model = await resolveModelFromRequest(req, 'agent-profiles');
       const agents = await generateAgentProfiles({ ...body, model }, { log, signal: req.signal });
       return withOwnerResponseHeaders(apiSuccess({ agents }), headers);
     } catch (error) {

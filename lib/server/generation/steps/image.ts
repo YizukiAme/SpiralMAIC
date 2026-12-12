@@ -15,7 +15,11 @@ import type {
 import { resolveImageModel } from '@/lib/server/provider-config';
 import type { MediaConnection } from '@/lib/server/model-config/media';
 import { withMediaProviderFetch } from '@/lib/server/media-provider-fetch';
-import { resolveImageSize } from '@/lib/server/image-sizing';
+import {
+  formatImageSizeIssues,
+  UnsupportedImageSizeError,
+  validateImageSize,
+} from '@/lib/media/image-size-rules';
 import { recordGenerationUsage } from '@/lib/server/usage-storage';
 import { nativeImageProviderFor } from '@/lib/server/image-provider-adapters';
 
@@ -32,7 +36,30 @@ export interface ImageInput {
   requestedModel?: string;
 }
 
-export type ImageRefusal = 'missing-api-key' | 'missing-model';
+export type ImageRefusal =
+  | 'missing-api-key'
+  | 'missing-model'
+  /** A size the model does not take; the message lists what it accepts. */
+  | 'invalid-options';
+
+/**
+ * The options to hand the provider: sized for the model. A size the model does
+ * not take refuses the step before any provider call.
+ */
+function sizeForModel(
+  providerId: ImageProviderId,
+  model: string | undefined,
+  options: ImageGenerationOptions,
+  ctx: StepContext,
+): ImageGenerationOptions {
+  try {
+    return validateImageSize(providerId, model, options).options;
+  } catch (error) {
+    if (!(error instanceof UnsupportedImageSizeError)) throw error;
+    ctx.log.warn(error.message);
+    throw new StepRefusal<ImageRefusal>('invalid-options', formatImageSizeIssues(error.issues));
+  }
+}
 
 export async function generateImageStep(
   input: ImageInput,
@@ -43,7 +70,10 @@ export async function generateImageStep(
     providerId: ImageProviderId;
   };
   const nativeProvider = nativeImageProviderFor(providerId);
-  if (nativeProvider) return nativeProvider.generate(input, ctx);
+  if (nativeProvider) {
+    const options = sizeForModel(providerId, connection.modelId, input.options, ctx);
+    return nativeProvider.generate({ ...input, options }, ctx);
+  }
   const provider = IMAGE_PROVIDERS[providerId];
   if (provider?.requiresApiKey && !apiKey) {
     throw new StepRefusal<ImageRefusal>(
@@ -70,7 +100,7 @@ export async function generateImageStep(
   }
 
   authorizeMediaModel(connection, 'image', model);
-  const sizedOptions = resolveImageSize(input.options, { providerId, modelId: model });
+  const sizedOptions = sizeForModel(providerId, model, input.options, ctx);
 
   ctx.log.info(
     `Generating image: provider=${providerId}, model=${model || 'default'}, ` +

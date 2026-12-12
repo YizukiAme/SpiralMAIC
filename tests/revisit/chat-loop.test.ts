@@ -48,8 +48,6 @@ const request: StatelessChatRequest = {
     revisitProbeContext: 'probe',
     revisitGateContext: 'gate',
   },
-  apiKey: 'key',
-  model: 'model',
 };
 
 function sse(events: unknown[]): Response {

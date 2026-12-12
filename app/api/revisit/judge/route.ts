@@ -215,12 +215,12 @@ async function POSTHandler(req: NextRequest) {
     }
     const body = rawBody;
 
-    const { model, thinkingConfig } = await resolveModelFromRequest(
-      req,
-      body,
-      'revisit-judge',
-      parseExternalCodexLogicalSession({ kind: 'revisit-attempt', id: body.attemptId }),
-    );
+    const { model, thinkingConfig } = await resolveModelFromRequest(req, 'revisit-judge', {
+      logicalSession: parseExternalCodexLogicalSession({
+        kind: 'revisit-attempt',
+        id: body.attemptId,
+      }),
+    });
     const prompt = buildJudgePrompt({
       blueprint: body.blueprint,
       transcript: body.transcript,

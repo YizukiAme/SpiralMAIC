@@ -120,11 +120,7 @@ describe('overtime plan route', () => {
       expect.stringContaining('owner_id = $2 AND deleted_at IS NULL'),
       ['stage-1', 'alice'],
     );
-    expect(mocks.resolveModelFromRequest).toHaveBeenCalledWith(
-      request,
-      validBody,
-      'overtime-outline',
-    );
+    expect(mocks.resolveModelFromRequest).toHaveBeenCalledWith(request, 'overtime-outline');
     expect(mocks.buildOvertimePlanPrompt).toHaveBeenCalledWith(validBody);
     expect(mocks.callLLM).toHaveBeenCalledWith(
       expect.anything(),

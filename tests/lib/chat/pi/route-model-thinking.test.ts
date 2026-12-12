@@ -86,8 +86,6 @@ function makeBody() {
         },
       ],
     },
-    apiKey: 'client-key',
-    model: 'client:model',
     thinkingConfig: { enabled: true, level: 'high' },
   };
 }
@@ -166,10 +164,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
     expect(response.status).toBe(200);
     expect(mocks.resolveModel).toHaveBeenCalledWith(
       expect.objectContaining({
-        modelString: 'client:model',
         stage: 'chat-adapter',
-        apiKey: 'client-key',
-        thinkingConfig: { enabled: true, level: 'high' },
       }),
     );
     expect(mocks.runPiDirectorLoop).toHaveBeenCalledWith(
@@ -181,23 +176,11 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
     );
   });
 
-  it('forwards request-body model and thinking into chat-adapter resolution', async () => {
-    const { POST } = await import('@/app/api/chat/pi/route');
-    const response = await POST(makeRequest(makeBody()));
-    await response.text();
-
-    expect(response.status).toBe(200);
-    expect(mocks.resolveModel).toHaveBeenCalledWith(
-      expect.objectContaining({ stage: 'chat-adapter', modelString: 'client:model' }),
-    );
-  });
-
   it('keeps the Codex priority request and chat identity on the default Pi path', async () => {
     const { POST } = await import('@/app/api/chat/pi/route');
     const response = await POST(
       makeRequest({
         ...makeBody(),
-        model: 'openai-codex:gpt-5.4',
         serviceTier: 'priority',
         session: { kind: 'chat', id: 'classroom-conversation-1' },
       }),
@@ -207,7 +190,7 @@ describe('POST /api/chat/pi model and thinking resolution', () => {
     expect(response.status).toBe(200);
     expect(mocks.resolveModel).toHaveBeenCalledWith(
       expect.objectContaining({
-        modelString: 'openai-codex:gpt-5.4',
+        stage: 'chat-adapter',
         serviceTier: 'priority',
         logicalSession: { kind: 'chat', id: 'classroom-conversation-1' },
       }),

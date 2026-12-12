@@ -36,7 +36,6 @@ const agents: AgentConfig[] = (['student', 'assistant', 'teacher'] as const).map
   updatedAt: new Date(0),
 }));
 const body: StatelessChatRequest = {
-  apiKey: '',
   session: { kind: 'revisit-attempt', id: 'attempt-1' },
   messages: [
     {

@@ -16,9 +16,6 @@ vi.mock('@/lib/server/codex/image-transport', async (original) => ({
   createCodexImageTransport: mocks.createTransport,
 }));
 vi.mock('@/lib/server/media/image-registry', () => ({ generateImage: mocks.generic }));
-vi.mock('@/lib/media/image-providers', () => ({
-  IMAGE_PROVIDERS: {},
-}));
 vi.mock('@/lib/server/usage-storage', () => ({ recordGenerationUsage: mocks.usage }));
 
 import { generateImageStep } from '@/lib/server/generation/steps/image';
@@ -68,6 +65,17 @@ describe('shared Codex image generation', () => {
       modelId: 'gpt-image-2',
       quantity: 1,
     });
+  });
+
+  it('refuses custom dimensions before opening the OAuth transport', async () => {
+    await expect(
+      generateImageStep(
+        { connection, options: { prompt: 'Diagram', width: 640, height: 480 } },
+        { log },
+      ),
+    ).rejects.toMatchObject({ reason: 'invalid-options' });
+    expect(mocks.available).not.toHaveBeenCalled();
+    expect(mocks.transport).not.toHaveBeenCalled();
   });
 
   it('refuses a custom model before contacting the native backend', async () => {

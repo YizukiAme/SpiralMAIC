@@ -50,7 +50,7 @@ async function POSTHandler(req: NextRequest) {
 
   let resolved;
   try {
-    resolved = await resolveModelFromRequest(req, body, 'pbl-v2-runtime:simulator');
+    resolved = await resolveModelFromRequest(req, 'pbl-v2-runtime:simulator');
   } catch (err) {
     const authorization = modelAuthorizationResponse(err);
     if (authorization) return authorization;

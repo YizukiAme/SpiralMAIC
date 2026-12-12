@@ -19,6 +19,14 @@ describe('Codex image provider registry', () => {
       credentialMode: 'oauth',
       icon: '/logos/openai.svg',
       models: [{ id: 'gpt-image-2', name: 'GPT Image 2' }],
+      imageSize: {
+        ratioSizes: {
+          '16:9': { width: 1536, height: 864 },
+          '4:3': { width: 1024, height: 768 },
+          '1:1': { width: 1024, height: 1024 },
+          '9:16': { width: 864, height: 1536 },
+        },
+      },
       supportedAspectRatios: ['16:9', '4:3', '1:1', '9:16'],
     });
   });

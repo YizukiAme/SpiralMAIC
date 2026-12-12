@@ -141,12 +141,9 @@ describe('revisit judge route logical session', () => {
     const response = await POST(request as NextRequest);
 
     expect(response.ok).toBe(true);
-    expect(mocks.resolveModelFromRequest).toHaveBeenCalledWith(
-      request,
-      expect.any(Object),
-      'revisit-judge',
-      { kind: 'revisit-attempt', id: 'attempt-1' },
-    );
+    expect(mocks.resolveModelFromRequest).toHaveBeenCalledWith(request, 'revisit-judge', {
+      logicalSession: { kind: 'revisit-attempt', id: 'attempt-1' },
+    });
     expect(mocks.parseJudgeResponse).toHaveBeenCalledWith(
       expect.objectContaining({
         transcript: validBody.transcript,

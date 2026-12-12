@@ -146,7 +146,7 @@ function instructorPrompt(
   overtimeContext?: OvertimeChatContext,
 ) {
   return buildChildPrompt(
-    { apiKey: '', messages: [], storeState, config: { agentIds: [agent.id], overtimeContext } },
+    { messages: [], storeState, config: { agentIds: [agent.id], overtimeContext } },
     agent,
     [],
     [],

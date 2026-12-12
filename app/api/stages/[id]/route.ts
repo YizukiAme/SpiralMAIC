@@ -106,9 +106,11 @@ async function PATCHHandler(req: NextRequest, { params }: Params) {
     );
   }
 
-  return withRequestOwner(req, async ({ ownerId }, responseHeaders) => {
+  return withRequestOwner(req, async (principal, responseHeaders) => {
     const { id } = await params;
-    const store = await getOwnerScopedDocumentStore(ownerId);
+    // The request principal marks these writes as user requests for the
+    // persistence hooks (and the host create policy), not background writes.
+    const store = await getOwnerScopedDocumentStore(principal);
     const document = await store.loadDocument(id);
     if (!document) return ownerNotFound(responseHeaders);
     try {
@@ -152,7 +154,7 @@ async function PUTHandler(req: NextRequest, { params }: Params) {
     );
   }
 
-  return withRequestOwner(req, async ({ ownerId }, responseHeaders) => {
+  return withRequestOwner(req, async (principal, responseHeaders) => {
     const { id } = await params;
     if (candidate.stage!.id !== id) {
       return ownerApiError(
@@ -162,7 +164,7 @@ async function PUTHandler(req: NextRequest, { params }: Params) {
         responseHeaders,
       );
     }
-    const store = await getOwnerScopedDocumentStore(ownerId);
+    const store = await getOwnerScopedDocumentStore(principal);
     // Save is existence-gated (the reference's update path is too): PUT
     // updates a course that exists; it must not resurrect a deleted one or
     // mint a course under a client-chosen id. The owner scope is re-checked
@@ -189,9 +191,9 @@ async function PUTHandler(req: NextRequest, { params }: Params) {
 async function DELETEHandler(req: NextRequest, { params }: Params) {
   if (!isServerPersistenceConfigured()) return new Response('Not found', { status: 404 });
 
-  return withRequestOwner(req, async ({ ownerId }, responseHeaders) => {
+  return withRequestOwner(req, async (principal, responseHeaders) => {
     const { id } = await params;
-    const store = await getOwnerScopedDocumentStore(ownerId);
+    const store = await getOwnerScopedDocumentStore(principal);
     try {
       await store.deleteDocument(id);
     } catch (error) {

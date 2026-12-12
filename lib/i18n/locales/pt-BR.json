@@ -1923,12 +1923,6 @@
     "claudeSearchModelHint": "O modelo Claude que realiza as buscas na web e resume os resultados.",
     "webSearchApiKeyOptional": "A chave de API é opcional. Sem ela, será usada extração pública de páginas como alternativa.",
     "searxngServerOnlyNotice": "Em openmaic.yml, declare um provedor com preset: searxng e sua baseUrl. Atribua o ID do provedor a slots.webSearch.",
-    "baiduSubSourceWeb": "Busca Web",
-    "baiduSubSourceWebDescription": "Páginas web gerais do Baidu AI Search.",
-    "baiduSubSourceBaike": "Baidu Baike",
-    "baiduSubSourceBaikeDescription": "Verbetes de enciclopédia do Baidu Baike.",
-    "baiduSubSourceScholar": "Baidu Scholar",
-    "baiduSubSourceScholarDescription": "Artigos acadêmicos do Baidu Scholar.",
     "webSearchBaseUrl": "URL Base",
     "webSearchServerConfigured": "Chave de API de busca configurada no servidor",
     "selectProvider": "Select Provider",
@@ -2474,15 +2468,18 @@
     "contextWindowTokensPlaceholder": "ex.: 1000000",
     "contextWindowHint": "Opcional. Aplica-se apenas a modelos que o catálogo integrado não conhece; a compactação e a verificação do orçamento de contexto o utilizam. Deixe vazio para o padrão.",
     "contextWindowInvalid": "Informe um número inteiro positivo de tokens ou deixe vazio.",
-    "minimaxVoicesTitle": "Vozes personalizadas do MiniMax",
-    "minimaxReferenceHint": "Envie uma gravação de voz nítida com 10 a 60 segundos. Ela será convertida em WAV mono de 24 kHz.",
     "minimaxActivationHint": "A primeira prévia ou narração ativa a nova voz clonada. O MiniMax pode cobrar pela ativação.",
-    "minimaxRemoveLocal": "Remover deste navegador",
-    "minimaxDeleteRemote": "Excluir do MiniMax",
-    "minimaxDeleteConfirm": "Excluir “{{name}}” permanentemente da sua conta do MiniMax? Aulas e outros aplicativos não poderão mais usar essa voz.",
-    "minimaxDeleteFailed": "O MiniMax não confirmou a exclusão da voz.",
     "supportsImages": "Suporta imagens",
-    "supportsImagesHint": "Opcional. Aplica-se apenas a modelos que não estão no catálogo integrado; permite que o agente veja imagens como prévias de cena."
+    "supportsImagesHint": "Opcional. Aplica-se apenas a modelos que não estão no catálogo integrado; permite que o agente veja imagens como prévias de cena.",
+    "accountVoiceTitle": "Vozes do {{provider}}",
+    "accountVoiceReferenceHint": "Envie uma gravação de voz nítida com {{minSeconds}} a 60 segundos. Ela será convertida em WAV mono de 24 kHz.",
+    "accountVoiceRemoveLocal": "Remover deste navegador",
+    "accountVoiceDeleteRemote": "Excluir do {{provider}}",
+    "accountVoiceDeleteConfirm": "Excluir “{{name}}” permanentemente da sua conta do {{provider}}? Aulas e outros aplicativos não poderão mais usar essa voz.",
+    "accountVoiceDeleteFailed": "O {{provider}} não confirmou a exclusão da voz.",
+    "elevenLabsVoiceVerification": "A voz “{{name}}” foi criada. O titular da conta ElevenLabs precisa verificá-la antes que ela possa ser usada.",
+    "elevenLabsVoiceCatalogueHint": "Este serviço usa uma lista de vozes configurada. Para ouvir ou selecionar uma nova voz clonada, peça ao administrador para adicionar o ID dela à lista voices nas configurações do provedor.",
+    "elevenLabsVerifiedVoiceCatalogue": "Após a verificação, peça ao administrador para adicionar este ID à lista voices nas configurações do provedor."
   },
   "profile": {
     "title": "Perfil",
@@ -2559,6 +2556,10 @@
           "description": "Este PDF tem {{pages}} páginas, acima do limite de análise de {{maxPages}} páginas. Divida o arquivo antes de enviar ou envie apenas os capítulos necessários.",
           "descriptionWithoutCount": "Este PDF ultrapassa o limite de análise de {{maxPages}} páginas. Divida o arquivo antes de enviar ou envie apenas os capítulos necessários.",
           "descriptionWithoutLimit": "Este PDF tem mais páginas do que o serviço de análise aceita. Divida o arquivo antes de enviar ou envie apenas os capítulos necessários."
+        },
+        "pptx_no_text": {
+          "label": "Nenhum texto encontrado no PPTX",
+          "description": "Esta apresentação não contém texto editável nem notas do apresentador. Para slides que contêm apenas imagens, configure um serviço de documentos com suporte a OCR para PPTX."
         }
       },
       "status": {
@@ -3640,7 +3641,7 @@
     "inProgress": "Learning is still in progress.",
     "reportEvidence": "Decisions, artifacts and results",
     "reportConversations": "Learning conversations",
-    "conversationLimited": "Some activity is omitted from this view to keep it responsive. The complete records remain saved.",
+    "conversationLimited": "Algumas atividades ficam ocultas para manter esta visualização ágil. O histórico completo continua salvo.",
     "truncatedEvidence": "Aqui são exibidos registros selecionados. Os registros originais completos permanecem salvos.",
     "evidenceVersion": "Recorded version",
     "learner": "Learner",
@@ -3682,7 +3683,7 @@
       "eachStage": "Como seguir cada etapa",
       "yourRole": "Você decide e revisa; a IA ajuda a escrever o plano e o código.",
       "preview": "Use seu aplicativo na prévia e confira o que foi construído.",
-      "advance": "Você decide quando avançar: quando o botão da próxima etapa aparecer, clique nele para continuar. Nas etapas de plano e de código, esse clique aceita a versão salva naquele momento.",
+      "advance": "Quando o botão da próxima etapa aparecer, você decide quando avançar.",
       "startBlocked": {
         "guide": "Conclua ou feche o guia do espaço de trabalho para começar a aprender.",
         "connecting": "Conectando as atualizações ao vivo antes de começar…",
@@ -3696,7 +3697,10 @@
       },
       "singleFlow": "Etapas do projeto",
       "concepts": "Conceitos de engenharia",
-      "deliverables": "Resultados funcionais"
+      "deliverables": "Resultados funcionais",
+      "readFull": "Ler na íntegra",
+      "milestoneCount": "Etapas do projeto: {{count}}",
+      "firstDecision": "Ao iniciar o projeto, seu tutor vai apresentar as decisões que você precisa tomar. Você pode registrar suas escolhas ou conversar com ele primeiro."
     },
     "journey": {
       "currentMilestone": "Etapa atual",
@@ -3783,7 +3787,7 @@
       "collect": "Checking the build result",
       "review": "Waiting for your review",
       "complete": "Checking stage completion",
-      "running": "In progress",
+      "running": "Em andamento",
       "succeeded": "Done",
       "failed": "Failed",
       "interrupted": "Interrupted",
@@ -3965,11 +3969,15 @@
       "loading": "Synchronizing this file and its permissions. Please wait."
     },
     "toolDetails": {
-      "input": "Input",
-      "progress": "Progress",
-      "output": "Output",
-      "display": "Display",
-      "stopped": "Stopped"
+      "input": "Entrada",
+      "progress": "Progresso",
+      "output": "Saída",
+      "display": "Exibição",
+      "stopped": "Interrompido",
+      "inspectApplication": "Verificar o estado do aplicativo",
+      "setResponseLanguage": "Definir o idioma das respostas",
+      "askLearner": "Fazer uma pergunta a você",
+      "readOpening": "Consultar a conversa inicial"
     },
     "environmentReleasing": "The environment is being released. The editor is read-only. Wait, then click the workbench or use the restore button. Existing browser drafts are kept.",
     "environmentSleeping": "The environment is inactive and the editor is read-only. Click in the workbench to restore automatically, or use Restore project files. Existing browser drafts are kept; type after recovery.",
@@ -4012,10 +4020,9 @@
       "open": "Open application",
       "restart": "Restart application",
       "newTab": "Abrir prévia temporária em nova aba",
-      "saveFirst": "Wait for your edits to save before opening the application.",
-      "wait": "Wait for the environment, Agent or assessment to finish.",
+      "wait": "Aguardando a disponibilidade do ambiente do aplicativo.",
       "notice": "Executa o código salvo. A prévia aberta é atualizada ao concluir o trabalho.",
-      "changed": "Saved sources changed after this application started. Restart to try the current version.",
+      "changed": "A prévia mostra uma versão salva anteriormente.",
       "expired": "Application access expired. Reopen to renew it.",
       "reopen": "Reopen application",
       "starting": "Starting your application…",
@@ -4025,7 +4032,10 @@
       "restoreNotice": "Your saved source and report remain available. Restore the environment to run your application again; completed source stays read-only.",
       "collapse": "Recolher aplicativo",
       "help": "Ajuda do aplicativo",
-      "ready": "Execute o aplicativo para testar seu código salvo."
+      "ready": "Execute o aplicativo para testar seu código salvo.",
+      "unsaved": "A prévia mostra o último código salvo.",
+      "assessing": "Os testes estão usando o ambiente do aplicativo. A prévia será retomada quando os testes terminarem.",
+      "workspaceBusy": "O espaço de trabalho está em uso. A prévia será retomada quando ele estiver livre."
     },
     "share": {
       "open": "Criar imagem para compartilhar",
@@ -4106,17 +4116,17 @@
       "next": "Next board",
       "current": "Now",
       "ops": {
-        "text": "Text",
-        "table": "Table",
-        "code": "Code",
-        "shape": "Shape",
-        "line": "Line",
-        "latex": "Formula",
-        "chart": "Chart",
-        "edit": "Code edit",
-        "delete": "Erase",
-        "clear": "Clear",
-        "read": "Read",
+        "text": "Texto",
+        "table": "Tabela",
+        "code": "Código",
+        "shape": "Forma",
+        "line": "Linha",
+        "latex": "Fórmula",
+        "chart": "Gráfico",
+        "edit": "Editar código",
+        "delete": "Apagar",
+        "clear": "Limpar",
+        "read": "Consultar",
         "point": "apontou código",
         "open": "open",
         "close": "close"
@@ -4183,11 +4193,11 @@
       },
       "compactProgress": {
         "title": "The ring is your progress",
-        "body": "Cada arco ao redor do avatar representa uma etapa. Passe o ponteiro sobre um arco para ver o nome dela."
+        "body": "Cada arco ao redor do avatar representa uma etapa. Passe o cursor sobre o arco ou toque nele em uma tela sensível ao toque para ver o nome da etapa."
       },
       "compactControls": {
         "title": "Ouvir e perguntar",
-        "body": "Passe o cursor sobre o avatar para ajustar o volume e a velocidade. Durante a explicação, use o botão no canto inferior direito do avatar para pausar ou retomar o áudio. Digite perguntas abaixo do avatar. Em telas sensíveis ao toque, toque nos ajustes de áudio."
+        "body": "Passe o cursor sobre o avatar ou toque nos ajustes de som em uma tela sensível ao toque para mudar o volume e a velocidade. No canto inferior direito do avatar, você pode pausar ou retomar a narração. Para interromper uma resposta em andamento, use o botão quadrado no campo abaixo do avatar. Se vir apenas Perguntar, abra o campo primeiro."
       },
       "collapseAssistant": {
         "title": "Voltar ao trabalho",
@@ -4195,7 +4205,19 @@
       },
       "overviewAfterGuide": {
         "title": "Veja a visão geral do projeto",
-        "body": "Depois do guia, seu parceiro mostrará o objetivo e as etapas do projeto. Comece quando quiser."
+        "body": "Se aparecer um envelope, abra-o. Se a visão geral já estiver aberta, você pode ir direto à leitura. Depois de conhecer o objetivo, selecione “Iniciar a aprendizagem do projeto”."
+      },
+      "compactIntro": {
+        "title": "Conheça seu parceiro",
+        "body": "Selecione o avatar para abrir a conversa. Para deixá-la ao lado do projeto, use o botão de fixar no canto superior direito da janela."
+      },
+      "compactAudio": {
+        "title": "Áudio da narração",
+        "body": "Passe o cursor sobre o avatar para ajustar o volume e a velocidade de reprodução. Na tela sensível ao toque, toque nos ajustes de som."
+      },
+      "assistantPane": {
+        "title": "Conversa flutuante ou fixa",
+        "body": "Aqui você pode reler a conversa. Na barra superior, é possível fixar a janela, soltá-la ou recolhê-la para voltar ao avatar. O botão de pausa nessa barra pausa apenas a narração. Para interromper uma resposta em andamento, use o botão quadrado no campo de mensagem."
       }
     },
     "cast": {
@@ -4216,6 +4238,11 @@
       "mentor": {
         "part": "Revisão e questionário",
         "line": "Vamos rever seu trabalho e conferir o que você aprendeu com algumas perguntas."
+      },
+      "returningMentor": {
+        "part": "Discussão e reflexão",
+        "line": "Primeiro vamos conversar sobre o problema e suas opções. Quando o projeto estiver pronto, vamos rever suas escolhas e os resultados.",
+        "hint": "Nós três esperamos por você na área de trabalho."
       }
     },
     "diagramUnavailable": "Não foi possível exibir o diagrama.",
@@ -4291,7 +4318,9 @@
       "speaking": "{{name}} está lendo em voz alta",
       "paused": "Explicação pausada",
       "ask": "Perguntar"
-    }
+    },
+    "pauseReply": "Pausar resposta",
+    "resumeReply": "Continuar resposta"
   },
   "classroomEnd": {
     "close": "Voltar à última página",

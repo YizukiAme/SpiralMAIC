@@ -529,7 +529,7 @@ describe('CodexOAuthClient', () => {
 
     expect(result).toEqual({ ok: false, messageKey });
     const init = fetcher.mock.calls[0][1] as RequestInit;
-    expect(JSON.parse(String(init.body))).toEqual({ model: 'openai-codex:gpt-5.5' });
+    expect(JSON.parse(String(init.body))).toEqual({ account: 'openai-codex', modelId: 'gpt-5.5' });
     expect(String(init.body)).not.toContain('apiKey');
     expect(JSON.stringify(result)).not.toContain(sentinel);
   });

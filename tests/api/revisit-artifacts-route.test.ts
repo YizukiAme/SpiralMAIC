@@ -124,12 +124,9 @@ describe('revisit artifacts route', () => {
     const body = await response.json();
 
     expect(response.ok).toBe(true);
-    expect(mocks.resolveModelFromRequest).toHaveBeenCalledWith(
-      request,
-      expect.any(Object),
-      'revisit-materials',
-      { kind: 'revisit-artifact', id: 'artifact-job-1' },
-    );
+    expect(mocks.resolveModelFromRequest).toHaveBeenCalledWith(request, 'revisit-materials', {
+      logicalSession: { kind: 'revisit-artifact', id: 'artifact-job-1' },
+    });
     expect(mocks.buildStudyArtifactPrompt).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: 'flashcards',

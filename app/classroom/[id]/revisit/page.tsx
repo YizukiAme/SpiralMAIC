@@ -768,20 +768,13 @@ export default function RevisitChallengePage() {
         latestTeacherText: text,
         elapsedMinutes: (Date.now() - startedAt) / 60_000,
         directorState: directorStatesByPage[pageIndex],
-        model: modelConfig.modelString,
-        apiKey: modelConfig.apiKey,
-        baseUrl: modelConfig.baseUrl,
-        providerType: modelConfig.providerType,
         serviceTier: modelConfig.serviceTier,
         agentIds: revisitAgentIds,
         agentConfigs: revisitAgentConfigs,
       });
 
       const loopResult = await runRevisitAgentLoop({
-        request: {
-          ...request,
-          ...(modelConfig.thinkingConfig ? { thinkingConfig: modelConfig.thinkingConfig } : {}),
-        },
+        request,
         signal: turnController.signal,
         agentIds: revisitAgentIds,
         getStoreState: () => ({

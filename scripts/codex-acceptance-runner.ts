@@ -250,7 +250,7 @@ export async function runCodexAcceptance(
       {
         method: 'POST',
         headers: modelHeaders(modelId, cookie),
-        body: JSON.stringify({ model: `openai-codex:${modelId}` }),
+        body: JSON.stringify({ account: 'openai-codex', modelId }),
         cache: 'no-store',
       },
       timeoutMs,
@@ -276,8 +276,8 @@ export async function runCodexAcceptance(
           method: 'POST',
           headers: modelHeaders(modelId, cookie, true),
           body: JSON.stringify({
-            model: `openai-codex:${modelId}`,
-            serviceTier: 'priority',
+            account: 'openai-codex',
+            modelId,
           }),
           cache: 'no-store',
         },

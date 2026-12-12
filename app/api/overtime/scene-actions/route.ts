@@ -33,7 +33,7 @@ async function POSTHandler(req: NextRequest) {
     }
     if (!(await ownsGenerationCourse(ownerId, body.stageId))) return ownerNotFound(headers);
     try {
-      const model = await resolveModelFromRequest(req, body, 'scene-actions');
+      const model = await resolveModelFromRequest(req, 'scene-actions');
       const result = await generateSceneActions({ ...body, model }, { log, signal: req.signal });
       return withOwnerResponseHeaders(apiSuccess({ ...result }), headers);
     } catch (error) {

@@ -4,9 +4,6 @@ import type { StatelessChatRequest } from '@/lib/types/chat';
 
 const request: StatelessChatRequest = {
   session: { kind: 'revisit-attempt', id: 'attempt-1' },
-  apiKey: 'browser-test-key',
-  model: 'openai:test-model',
-  baseUrl: 'https://example.test/v1',
   serviceTier: 'priority',
   messages: [],
   storeState: {
@@ -42,7 +39,7 @@ describe('Revisit Pi transport migration', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it('preserves model credentials, Fast mode and the attempt while refreshing the snapshot', async () => {
+  it('preserves Fast mode and the attempt while refreshing the snapshot', async () => {
     const bodies: Record<string, unknown>[] = [];
     await runRevisitAgentLoop({
       request,
@@ -55,10 +52,9 @@ describe('Revisit Pi transport migration', () => {
       callbacks: {},
     });
     expect(bodies).toHaveLength(1);
+    for (const key of ['model', 'apiKey', 'baseUrl', 'thinkingConfig'])
+      expect(bodies[0]).not.toHaveProperty(key);
     expect(bodies[0]).toMatchObject({
-      apiKey: 'browser-test-key',
-      model: 'openai:test-model',
-      baseUrl: 'https://example.test/v1',
       serviceTier: 'priority',
       session: { kind: 'revisit-attempt', id: 'attempt-1' },
       storeState: { currentSceneId: 'fresh-page' },

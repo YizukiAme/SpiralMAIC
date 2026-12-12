@@ -238,10 +238,6 @@ export function createRevisitChatRequest(args: {
   latestTeacherText: string;
   elapsedMinutes: number;
   directorState?: DirectorState;
-  model: string;
-  apiKey: string;
-  baseUrl?: string;
-  providerType?: string;
   serviceTier?: ModelServiceTier;
   agentIds: RevisitAgentIds;
   agentConfigs?: NonNullable<StatelessChatRequest['config']['agentConfigs']>;
@@ -282,10 +278,6 @@ export function createRevisitChatRequest(args: {
         args.pageState.additionalProbeCount >= REVISIT_PAGE_PROBE_CAP ? 'rescue' : 'probe',
     },
     directorState: args.directorState,
-    apiKey: args.apiKey,
-    model: args.model,
-    ...(args.baseUrl ? { baseUrl: args.baseUrl } : {}),
-    ...(args.providerType ? { providerType: args.providerType } : {}),
     ...(args.serviceTier ? { serviceTier: args.serviceTier } : {}),
   };
 }

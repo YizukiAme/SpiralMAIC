@@ -111,7 +111,7 @@ function PlanModels({
         body: JSON.stringify(
           entry.provider
             ? { provider: entry.id, model: model.id }
-            : { model: `chatgpt-plan:${model.id}` },
+            : { account: 'chatgpt-plan', modelId: model.id },
         ),
       });
       if (response.status === 429) {

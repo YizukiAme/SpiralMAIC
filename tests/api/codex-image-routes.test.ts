@@ -46,19 +46,6 @@ vi.mock('@/lib/server/media/image-registry', () => ({
   testImageConnectivity: mocks.genericConnectivity,
 }));
 
-vi.mock('@/lib/media/image-providers', () => ({
-  IMAGE_PROVIDERS: {
-    seedream: { id: 'seedream', requiresApiKey: true },
-    'codex-image': {
-      id: 'codex-image',
-      requiresApiKey: false,
-      credentialMode: 'oauth',
-      models: [{ id: 'gpt-image-2', name: 'GPT Image 2' }],
-    },
-  },
-  aspectRatioToDimensions: vi.fn(() => ({ width: 1024, height: 576 })),
-}));
-
 vi.mock('@/lib/server/provider-config', () => ({
   isServerConfiguredProvider: mocks.isServerConfigured,
   isServerProviderDisabled: mocks.isServerDisabled,

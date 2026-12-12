@@ -21,15 +21,12 @@ async function POSTHandler(req: NextRequest) {
   try {
     const body = await req.json();
     const request = validateStudyArtifactRequest(body);
-    const { model, thinkingConfig } = await resolveModelFromRequest(
-      req,
-      body,
-      'revisit-materials',
-      parseCodexLogicalSession({
+    const { model, thinkingConfig } = await resolveModelFromRequest(req, 'revisit-materials', {
+      logicalSession: parseCodexLogicalSession({
         kind: 'revisit-artifact',
         id: (body as { jobId?: unknown }).jobId,
       }),
-    );
+    });
     const prompt = buildStudyArtifactPrompt(request);
     const result = await callLLM(
       {

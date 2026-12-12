@@ -1,3 +1,4 @@
+import { resolveNativeLanguageModel } from '@/lib/server/model-config/native-language';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { attachedModelFallback } from '@/lib/ai/model-fallbacks';
 import { callLLM } from '@/lib/ai/llm';
@@ -57,14 +58,15 @@ describe('ChatGPT plan selection and billing in course generation and classroom 
   });
 
   it('uses the selected account on all entry points even when a different key or fallback exists', async () => {
-    const direct = {
-      modelString: 'chatgpt-plan:visible',
-      baseUrl: 'https://elsewhere.example',
-      apiKey: 'unrelated',
-    };
+    const direct = await resolveNativeLanguageModel({
+      providerId: 'chatgpt-plan',
+      modelId: 'visible',
+      serverManaged: false,
+    });
+    expect(direct).toBeTruthy();
     const connections = [
-      await resolveModel(direct),
-      await resolveModel({ ...direct, stage: 'overtime-outline', workspaceId: 'owner' }),
+      direct!,
+      await resolveModel({ stage: 'overtime-outline', workspaceId: 'owner' }),
       await resolveModel({ stage: 'chat-adapter', requireToolCalling: true, workspaceId: 'owner' }),
       (await resolveAgentDriverModel('owner')).connection,
     ];
@@ -89,7 +91,13 @@ describe('ChatGPT plan selection and billing in course generation and classroom 
   });
 
   it('reports the account’s missing model before constructing a different provider', async () => {
-    await expect(resolveModel({ modelString: 'chatgpt-plan:unlisted' })).rejects.toMatchObject({
+    await expect(
+      resolveNativeLanguageModel({
+        providerId: 'chatgpt-plan',
+        modelId: 'unlisted',
+        serverManaged: false,
+      }),
+    ).rejects.toMatchObject({
       code: 'model_unavailable',
     });
     expect(fetch).toHaveBeenCalledTimes(1);

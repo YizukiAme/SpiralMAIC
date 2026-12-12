@@ -20,6 +20,7 @@ import {
 } from '@/lib/persistence/owner-merges';
 import { decodeElementRefs } from '@/lib/workbench/element-refs';
 import { decodeCourseRefs } from '@/lib/workbench/course-refs';
+import { decodeQuestionAnswer } from '@/lib/workbench/question-answer';
 import {
   bindOwnerMaterialsToSession,
   SessionMaterialBindingError,
@@ -50,6 +51,8 @@ async function POSTHandler(req: NextRequest, { params }: { params: Promise<{ id:
       courseRefs?: unknown;
       /** The interface language the message is sent from; an unsupported value is ignored. */
       locale?: unknown;
+      /** How the message answers an `ask_user` question, when it does. */
+      questionAnswer?: unknown;
     } = {};
     try {
       body = ((await req.json()) ?? {}) as typeof body;
@@ -88,6 +91,10 @@ async function POSTHandler(req: NextRequest, { params }: { params: Promise<{ id:
       responseHeaders.forEach((value, name) => response.headers.append(name, value));
       return response;
     }
+    // Provenance is metadata about the answer, never a reason to lose it: a
+    // malformed value is dropped and the message is delivered without it.
+    const decodedQuestionAnswer = decodeQuestionAnswer(body.questionAnswer);
+    const questionAnswer = decodedQuestionAnswer.ok ? decodedQuestionAnswer.answer : undefined;
     if (!text && materialIds.length === 0) {
       const response = apiError('MISSING_REQUIRED_FIELD', 400, 'text is required');
       responseHeaders.forEach((value, name) => response.headers.append(name, value));
@@ -124,6 +131,8 @@ async function POSTHandler(req: NextRequest, { params }: { params: Promise<{ id:
           ...(decodedElementRefs.refs.length ? { elementRefs: decodedElementRefs.refs } : {}),
           ...(decodedCourseRefs.refs.length ? { courseRefs: decodedCourseRefs.refs } : {}),
           ...(locale ? { locale } : {}),
+          // Only a message with text is an answer (the open-question rule).
+          ...(text && questionAnswer ? { questionAnswer } : {}),
         },
         { expectedOwnerId: ownerId },
       );

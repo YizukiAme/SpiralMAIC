@@ -35,7 +35,7 @@ async function POSTHandler(req: NextRequest) {
       const stage = (LLM_STAGES as readonly string[]).includes(typedStage)
         ? (typedStage as LlmStage)
         : 'scene-content';
-      const model = await resolveModelFromRequest(req, body, stage);
+      const model = await resolveModelFromRequest(req, stage);
       const result = await generateSceneContent(
         {
           outline: body.outline,

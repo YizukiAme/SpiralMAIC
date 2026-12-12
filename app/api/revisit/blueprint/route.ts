@@ -27,15 +27,12 @@ async function POSTHandler(req: NextRequest) {
       return apiError('INVALID_REQUEST', 400, 'stage and scenes are required');
     }
 
-    const { model, thinkingConfig } = await resolveModelFromRequest(
-      req,
-      body,
-      'revisit-blueprint',
-      parseExternalCodexLogicalSession({
+    const { model, thinkingConfig } = await resolveModelFromRequest(req, 'revisit-blueprint', {
+      logicalSession: parseExternalCodexLogicalSession({
         kind: 'revisit-attempt',
         id: body.attemptId,
       }),
-    );
+    });
     const prompt = buildBlueprintPrompt({
       stage: body.stage,
       scenes: body.scenes,

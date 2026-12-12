@@ -69,7 +69,6 @@ async function POSTHandler(req: NextRequest, ownerId: string) {
     const normalizedBody = { ...body, request, knownConcepts };
     const { model, thinkingConfig, serverManaged } = await resolveModelFromRequest(
       req,
-      normalizedBody,
       'overtime-outline',
     );
     const prompt = buildOvertimePlanPrompt(normalizedBody);

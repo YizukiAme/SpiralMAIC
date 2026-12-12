@@ -475,7 +475,7 @@ export class CodexOAuthClient {
       response = await this.dependencies.fetcher(VERIFY_ENDPOINT, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ model: `openai-codex:${modelId}` }),
+        body: JSON.stringify({ account: 'openai-codex', modelId }),
       });
     } catch {
       return { ok: false, messageKey: 'testFailed' };

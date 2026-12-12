@@ -135,7 +135,9 @@ test.describe('Spiral v0.4 core loop', () => {
     await expect(page.getByText('Explain photosynthesis', { exact: true }).first()).toBeVisible();
     await expectNoCriticalOrSeriousViolations(page, 'reverse-challenge');
 
-    await page.keyboard.press('T');
+    // Send the shortcut from the classroom after the accessibility scan changes focus.
+    const textInputButton = page.getByRole('button', { name: 'Text input', exact: true });
+    await textInputButton.press('T');
     const teacherInput = page.getByPlaceholder('Type your message...', { exact: true });
     await expect(teacherInput).toBeVisible();
     await teacherInput.fill(
@@ -150,7 +152,7 @@ test.describe('Spiral v0.4 core loop', () => {
     });
     await expect(page.getByLabel('Has an unresolved question')).toBeVisible({ timeout: 15_000 });
 
-    await page.keyboard.press('T');
+    await textInputButton.press('T');
     await expect(teacherInput).toBeVisible();
     await teacherInput.fill(
       'For a houseplant, less light usually means less sugar is produced and growth slows.',

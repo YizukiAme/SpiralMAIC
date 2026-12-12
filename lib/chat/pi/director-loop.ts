@@ -2,6 +2,7 @@ import type { WhiteboardPreview } from '@/lib/chat/pi/whiteboard-preview';
 import { convertToLlm, type AgentTool } from '@earendil-works/pi-agent-core';
 import type { LanguageModel } from 'ai';
 import { buildAgent } from '@/lib/agent/runtime/build-agent';
+import type { AgentLifecycleObserver, ToolEventObserver } from '@/lib/agent/runtime/tool-observer';
 import { createCallLlmStreamFn } from '@/lib/agent/runtime/stream-fn';
 import type { AgentConfig } from '@/lib/orchestration/registry/types';
 import type { AgentTurnSummary, WhiteboardActionRecord } from '@/lib/orchestration/types';
@@ -41,6 +42,9 @@ export async function runPiDirectorLoop(opts: {
   languageModel: LanguageModel;
   supportsToolImages?: boolean;
   whiteboardPreview?: WhiteboardPreview;
+  onToolEvent?: ToolEventObserver;
+  onLifecycleEvent?: AgentLifecycleObserver;
+  createRunId?: () => string;
   streamFnFactory?: PiStreamFnFactory;
   thinkingConfig: ThinkingConfig;
   maxOutputTokens?: number;
@@ -56,6 +60,8 @@ export async function runPiDirectorLoop(opts: {
   nativeWhiteboardStageId?: string;
   nativeWhiteboardLearnerKey?: string;
   requestStartManualVisibilityRevision?: number;
+  /** Per-request Native delegation budget; Legacy retains its existing policy. */
+  maxNativeDelegations?: number;
 }): Promise<void> {
   const signal = AbortSignal.any([opts.signal, opts.abortSignal]);
   if (signal.aborted) return;
@@ -68,6 +74,10 @@ export async function runPiDirectorLoop(opts: {
         (agent) => agent.role === 'teacher' || agent.role === 'assistant',
       ),
     };
+  }
+  const nativeDelegationBudget = opts.maxNativeDelegations ?? 8;
+  if (!Number.isSafeInteger(nativeDelegationBudget) || nativeDelegationBudget < 1) {
+    throw new Error('maxNativeDelegations must be a positive safe integer');
   }
   let totalAgents = 0;
   let totalActions = 0;
@@ -173,6 +183,9 @@ export async function runPiDirectorLoop(opts: {
       languageModel: opts.languageModel,
       supportsToolImages: opts.supportsToolImages,
       whiteboardPreview: opts.whiteboardPreview,
+      onToolEvent: opts.onToolEvent,
+      onLifecycleEvent: opts.onLifecycleEvent,
+      createRunId: opts.createRunId,
       streamFnFactory: opts.streamFnFactory,
       onAgentDone: (summary, outcome) => {
         if (outcome?.completed !== false) totalAgents += 1;
@@ -246,6 +259,16 @@ export async function runPiDirectorLoop(opts: {
 
   const director = buildAgent({
     streamFn,
+    toolObserver:
+      opts.onToolEvent || opts.onLifecycleEvent
+        ? {
+            identity: { actor: 'director' },
+            runId: opts.createRunId?.(),
+            createRunId: opts.createRunId,
+            onEvent: opts.onToolEvent,
+            onLifecycleEvent: opts.onLifecycleEvent,
+          }
+        : undefined,
     systemPrompt: buildDirectorPrompt(
       opts.body,
       opts.agentConfigs,
@@ -271,7 +294,7 @@ export async function runPiDirectorLoop(opts: {
             ],
             compaction: compactionRuntime,
           })
-        : compactionRuntime.transformContext,
+        : (messages, signal) => compactionRuntime.transformContext(messages, signal),
     convertToLlm,
     afterToolCall: async (context) => {
       directorToolCalls += 1;
@@ -287,6 +310,7 @@ export async function runPiDirectorLoop(opts: {
         .slice(0, 800);
       directorToolTrace.push({
         sequence: directorToolCalls,
+        toolCallId: context.toolCall.id,
         toolName: context.toolCall.name,
         args: context.args,
         isError,
@@ -314,6 +338,18 @@ export async function runPiDirectorLoop(opts: {
           lastRejectionAgentTurns === piAgentResponses.length ? rejectedTerminalCalls + 1 : 1;
         lastRejectionAgentTurns = piAgentResponses.length;
         if (rejectedTerminalCalls >= 3) rejectionLimitReached = true;
+      }
+      // Count completed attempts, including successful delegations. A successful
+      // child must not allow a Director to repeat the same request indefinitely.
+      // call_agent already refuses later calls in this batch after cue_user.
+      if (
+        opts.childRuntimeMode === 'native' &&
+        piAgentResponses.length >= nativeDelegationBudget &&
+        !sessionClosed &&
+        !userCued
+      ) {
+        endReason = 'delegation_limit';
+        await cueUser({ fromAgentId: piAgentResponses.at(-1)?.agentId });
       }
       // Pi terminates only when every result in the batch requests it. Keep the
       // flag set for later tools/batches once repeated rejection exhausts recovery.

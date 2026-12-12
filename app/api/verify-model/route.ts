@@ -1,4 +1,13 @@
 import { withAccessCode } from '@/lib/server/with-access-code';
+import {
+  retiredProviderFieldsResponse,
+  hasRequestField,
+} from '@/lib/server/retired-provider-fields';
+import { planAuthRoute } from '@/lib/server/chatgpt-plan/http';
+import { isSameOriginJsonRequest } from '@/lib/persistence/owner-claim-http';
+import { requestProvidersAllowed } from '@/lib/server/model-config/runtime';
+import { resolveNativeLanguageModel } from '@/lib/server/model-config/native-language';
+import type { ResolvedModel } from '@/lib/server/resolve-model';
 import { NextRequest } from 'next/server';
 import { resolveRequestOwner } from '@/lib/server/identity/resolve';
 import {
@@ -7,7 +16,6 @@ import {
 } from '@/lib/server/identity/with-owner';
 import { createLogger } from '@/lib/logger';
 import { apiError, apiSuccess } from '@/lib/server/api-response';
-import { resolveModel } from '@/lib/server/resolve-model';
 import {
   savedLanguageModel,
   savedProviderRef,
@@ -90,6 +98,59 @@ function codexErrorResponse(error: unknown) {
   return apiError('UPSTREAM_ERROR', status, 'Codex connection failed');
 }
 
+async function probe(languageModel: ResolvedModel['model']) {
+  // Send a minimal test message. Use the unified wrapper so compatible
+  // providers can receive provider-specific request options.
+  const { text } = await callLLM(
+    {
+      model: languageModel,
+      prompt: 'Say "OK" if you can hear me.',
+      maxOutputTokens: 64,
+    },
+    'verify-model',
+    undefined,
+    // Probe the exact model the user typed in — a fallback would report a
+    // dead or mis-keyed model as healthy. The shared layer disables the
+    // fallback for the 'verify-model' source automatically.
+    { mode: 'disabled', enabled: false },
+  );
+
+  return apiSuccess({
+    message: 'Connection successful',
+    response: text,
+  });
+}
+
+// A connected account can be checked before the user assigns it to a slot.
+async function verifyPersonalAccount(req: NextRequest, account: unknown, modelId: unknown) {
+  if (
+    (account !== 'openai-codex' && account !== 'chatgpt-plan') ||
+    typeof modelId !== 'string' ||
+    !modelId.trim()
+  )
+    return apiError('INVALID_REQUEST', 400, 'Invalid account or model');
+  if (!requestProvidersAllowed() || !isSameOriginJsonRequest(req))
+    return apiError('PROVIDER_DISABLED', 403, 'Personal account verification is unavailable');
+  const connectionParams = {
+    providerId: account,
+    modelId,
+    serverManaged: false,
+    ...(req.headers.get('x-service-tier') === 'priority'
+      ? { serviceTier: 'priority' as const }
+      : {}),
+  };
+  async function check() {
+    try {
+      const connection = await resolveNativeLanguageModel(connectionParams);
+      if (!connection) return apiError('INVALID_REQUEST', 400, 'Invalid account');
+      return await probe(connection.model);
+    } catch (error) {
+      return account === 'chatgpt-plan' ? planErrorResponse(error) : codexErrorResponse(error);
+    }
+  }
+  return account === 'chatgpt-plan' ? planAuthRoute(req, check) : check();
+}
+
 async function POSTHandler(req: NextRequest) {
   const owner = await resolveRequestOwner(req);
   if (!owner.ok) return invalidOwnerCredentialResponse();
@@ -101,8 +162,19 @@ async function verify(req: NextRequest) {
   let providerId: string | undefined;
   try {
     const body = await req.json();
-    const { apiKey, baseUrl, providerType, serviceTier } = body;
-    model = body.model;
+    const retired = retiredProviderFieldsResponse(body, [
+      'apiKey',
+      'baseUrl',
+      'providerType',
+      ...(!hasRequestField(body?.provider) ? ['model'] : []),
+    ]);
+    if (retired) return retired;
+    if (body?.account !== undefined) {
+      if (body.provider !== undefined || body.model !== undefined)
+        return apiError('INVALID_REQUEST', 400, 'Choose one provider or account');
+      return verifyPersonalAccount(req, body.account, body.modelId);
+    }
+    model = body?.model;
 
     if (typeof model !== 'string' || !model.trim()) {
       return apiError('MISSING_REQUIRED_FIELD', 400, 'Model name is required');
@@ -124,61 +196,14 @@ async function verify(req: NextRequest) {
         return planErrorResponse(error);
       const refused = savedProviderResponse(error, 'language model');
       if (refused) return refused;
-      return apiError(
-        'INVALID_REQUEST',
-        401,
-        error instanceof Error ? error.message : String(error),
-      );
+      return apiError('INVALID_REQUEST', 401, 'Could not load the saved provider');
     }
-    if (savedRef) {
-      model = savedRef;
-    } else {
-      // Parse model string and resolve server-side fallback
-      try {
-        const result = await resolveModel({
-          modelString: model,
-          apiKey: apiKey || '',
-          baseUrl: baseUrl || undefined,
-          providerType,
-          ...(serviceTier === 'priority' ? { serviceTier: 'priority' as const } : {}),
-        });
-        languageModel = result.model;
-        providerId = result.providerId;
-      } catch (error) {
-        const refused = savedProviderResponse(error, 'language model');
-        if (refused) return refused;
-        if (model.startsWith('chatgpt-plan:') && upstreamHttpStatus(error))
-          return planErrorResponse(error);
-        if (model.startsWith('openai-codex:')) return codexErrorResponse(error);
-        return apiError(
-          'INVALID_REQUEST',
-          401,
-          error instanceof Error ? error.message : String(error),
-        );
-      }
+    if (!savedRef || !languageModel) {
+      return apiError('INVALID_REQUEST', 400, 'Invalid provider id');
     }
-    if (!languageModel) return apiError('MISSING_MODEL', 400, 'Model name is required');
+    model = savedRef;
 
-    // Send a minimal test message. Use the unified wrapper so compatible
-    // providers can receive provider-specific request options.
-    const { text } = await callLLM(
-      {
-        model: languageModel,
-        prompt: 'Say "OK" if you can hear me.',
-        maxOutputTokens: 64,
-      },
-      'verify-model',
-      undefined,
-      // Probe the exact model the user typed in — a fallback would report a
-      // dead or mis-keyed model as healthy. The shared layer disables the
-      // fallback for the 'verify-model' source automatically.
-      { mode: 'disabled', enabled: false },
-    );
-
-    return apiSuccess({
-      message: 'Connection successful',
-      response: text,
-    });
+    return await probe(languageModel);
   } catch (error) {
     if (providerId === 'chatgpt-plan' || model?.startsWith('chatgpt-plan:'))
       return planErrorResponse(error);

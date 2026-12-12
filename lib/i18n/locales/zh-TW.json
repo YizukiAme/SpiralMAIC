@@ -1907,12 +1907,6 @@
     "claudeSearchModelHint": "用於執行網路搜尋並總結結果的 Claude 模型。",
     "webSearchApiKeyOptional": "API Key 為可選項。未填寫時將透過公開頁面抓取獲取結果。",
     "searxngServerOnlyNotice": "在 openmaic.yml 中宣告供應商，設定 preset: searxng 和 baseUrl，再將供應商 ID 填入 slots.webSearch。",
-    "baiduSubSourceWeb": "網頁搜尋",
-    "baiduSubSourceWebDescription": "使用百度 AI 搜尋取得通用網頁結果。",
-    "baiduSubSourceBaike": "百度百科",
-    "baiduSubSourceBaikeDescription": "使用百度百科取得條目摘要。",
-    "baiduSubSourceScholar": "百度學術",
-    "baiduSubSourceScholarDescription": "使用百度學術取得論文結果。",
     "webSearchBaseUrl": "Base URL",
     "webSearchServerConfigured": "已設定服務端 Tavily API Key",
     "selectProvider": "選擇廠商",
@@ -2458,15 +2452,18 @@
     "contextWindowTokensPlaceholder": "例如：1000000",
     "contextWindowHint": "可選。僅對內建目錄不認識的模型生效，供壓縮與上下文預算檢查使用；留空則使用預設值。",
     "contextWindowInvalid": "請輸入正整數 token 數，或留空。",
-    "minimaxVoicesTitle": "MiniMax 自訂音色",
-    "minimaxReferenceHint": "上傳一段 10–60 秒的清晰人聲。音訊將轉換為 24 kHz 單聲道 WAV。",
     "minimaxActivationHint": "首次試聽或用於旁白時會啟用新複製的音色，MiniMax 可能收取費用。",
-    "minimaxRemoveLocal": "從此瀏覽器移除",
-    "minimaxDeleteRemote": "從 MiniMax 刪除",
-    "minimaxDeleteConfirm": "確定要從你的 MiniMax 帳戶永久刪除「{{name}}」嗎？使用這個音色的課程和其他應用程式將無法再使用它。",
-    "minimaxDeleteFailed": "MiniMax 尚未確認音色已刪除。",
     "supportsImages": "支援圖像",
-    "supportsImagesHint": "選填。僅對內建目錄不認識的模型生效；開啟後智能體可查看場景預覽等圖像。"
+    "supportsImagesHint": "選填。僅對內建目錄不認識的模型生效；開啟後智能體可查看場景預覽等圖像。",
+    "accountVoiceTitle": "{{provider}} 音色",
+    "accountVoiceReferenceHint": "上傳一段 {{minSeconds}}–60 秒的清晰人聲。音訊將轉換為 24 kHz 單聲道 WAV。",
+    "accountVoiceRemoveLocal": "從此瀏覽器移除",
+    "accountVoiceDeleteRemote": "從 {{provider}} 刪除",
+    "accountVoiceDeleteConfirm": "確定要從你的 {{provider}} 帳戶永久刪除「{{name}}」嗎？使用這個音色的課程和其他應用程式將無法再使用它。",
+    "accountVoiceDeleteFailed": "{{provider}} 尚未確認音色已刪除。",
+    "elevenLabsVoiceVerification": "音色「{{name}}」已建立，須由 ElevenLabs 帳戶擁有者完成驗證後才能使用。",
+    "elevenLabsVoiceCatalogueHint": "此服務使用已設定的音色清單。如要試聽或選取新複製的音色，請讓設定管理員將其 ID 加入服務的 voices 設定。",
+    "elevenLabsVerifiedVoiceCatalogue": "完成驗證後，請讓設定管理員將此 ID 加入服務的 voices 設定。"
   },
   "profile": {
     "title": "個人資料",
@@ -2559,6 +2556,10 @@
           "description": "這份 PDF 有 {{pages}} 頁，超過 {{maxPages}} 頁的解析上限。請拆分後上傳，或只上傳需要的章節。",
           "descriptionWithoutCount": "這份 PDF 超過 {{maxPages}} 頁的解析上限。請拆分後上傳，或只上傳需要的章節。",
           "descriptionWithoutLimit": "這份 PDF 的頁數超過了解析服務的上限。請拆分後上傳，或只上傳需要的章節。"
+        },
+        "pptx_no_text": {
+          "label": "PPTX 中沒有可擷取的文字",
+          "description": "此簡報沒有可編輯的文字或講者備忘稿。如果投影片只有圖片，請設定支援 PPTX 文字辨識（OCR）的文件解析服務。"
         }
       },
       "status": {
@@ -3682,7 +3683,7 @@
       "eachStage": "每個階段怎麼走",
       "yourRole": "由你做決策和審閱，AI 協助撰寫計畫和程式碼。",
       "preview": "在作品預覽區使用自己的產品，檢查做出的效果。",
-      "advance": "什麼時候往下走由你決定：進入下一環節的按鈕出現後，點擊即可繼續。在計畫和編碼環節，點擊就表示接受目前儲存的版本。",
+      "advance": "下一個環節的按鈕出現後，由你決定何時繼續。",
       "startBlocked": {
         "guide": "請先完成或關閉工作台指引，再開始學習。",
         "connecting": "正在連線即時更新，連線後即可開始學習…",
@@ -3696,7 +3697,10 @@
       },
       "singleFlow": "專案實施流程",
       "concepts": "工程知識",
-      "deliverables": "功能成果"
+      "deliverables": "功能成果",
+      "readFull": "展開全文",
+      "milestoneCount": "共 {{count}} 個專案階段",
+      "firstDecision": "開始專案學習後，導師會介紹要做的決策。你可以直接填寫，也可以先和導師討論。"
     },
     "journey": {
       "currentMilestone": "目前階段",
@@ -3783,7 +3787,7 @@
       "collect": "Checking the build result",
       "review": "Waiting for your review",
       "complete": "Checking stage completion",
-      "running": "In progress",
+      "running": "進行中",
       "succeeded": "Done",
       "failed": "Failed",
       "interrupted": "Interrupted",
@@ -3969,7 +3973,11 @@
       "progress": "進度",
       "output": "輸出",
       "display": "展示",
-      "stopped": "已停止"
+      "stopped": "已停止",
+      "inspectApplication": "檢查作品執行狀態",
+      "setResponseLanguage": "設定回覆語言",
+      "askLearner": "向你提問",
+      "readOpening": "回顧開場討論"
     },
     "environmentReleasing": "環境正在釋放，編輯器暫時唯讀。請稍候再點擊工作區或使用恢復按鈕；現有本機草稿會保留。",
     "environmentSleeping": "環境目前未啟用，編輯器暫時唯讀。點擊工作區會自動恢復，也可以點「恢復專案檔案」；本機草稿會保留，恢復後再輸入。",
@@ -4012,10 +4020,9 @@
       "open": "Open application",
       "restart": "Restart application",
       "newTab": "在新分頁開啟暫時預覽",
-      "saveFirst": "Wait for your edits to save before opening the application.",
-      "wait": "Wait for the environment, Agent or assessment to finish.",
+      "wait": "正在等待作品執行環境可用。",
       "notice": "執行已儲存的程式碼，工作結束後會自動更新已開啟的作品。",
-      "changed": "Saved sources changed after this application started. Restart to try the current version.",
+      "changed": "目前顯示的是先前儲存的版本。",
       "expired": "Application access expired. Reopen to renew it.",
       "reopen": "Reopen application",
       "starting": "Starting your application…",
@@ -4025,7 +4032,10 @@
       "restoreNotice": "作品與報告仍可查看。如要再次執行應用，請恢復應用環境；完成後的原始碼仍為唯讀。",
       "collapse": "收起應用",
       "help": "應用說明",
-      "ready": "點擊重新執行，試試已儲存的程式碼。"
+      "ready": "點擊重新執行，試試已儲存的程式碼。",
+      "unsaved": "預覽顯示的是上次儲存的程式碼。",
+      "assessing": "測試正在使用作品執行環境，結束後預覽會恢復。",
+      "workspaceBusy": "工作區正由其他操作使用，釋出後將恢復預覽。"
     },
     "share": {
       "open": "製作分享卡片",
@@ -4106,17 +4116,17 @@
       "next": "Next board",
       "current": "Now",
       "ops": {
-        "text": "Text",
-        "table": "Table",
-        "code": "Code",
-        "shape": "Shape",
-        "line": "Line",
-        "latex": "Formula",
-        "chart": "Chart",
-        "edit": "Code edit",
-        "delete": "Erase",
-        "clear": "Clear",
-        "read": "Read",
+        "text": "文字",
+        "table": "表格",
+        "code": "程式碼",
+        "shape": "圖形",
+        "line": "連線",
+        "latex": "公式",
+        "chart": "圖表",
+        "edit": "編輯程式碼",
+        "delete": "擦除",
+        "clear": "清空",
+        "read": "檢視",
         "point": "指程式碼",
         "open": "開啟",
         "close": "收起"
@@ -4183,11 +4193,11 @@
       },
       "compactProgress": {
         "title": "外圈就是進度",
-        "body": "頭像外圈的每段弧線代表一個環節。將指標移到弧線上，可以查看環節名稱。"
+        "body": "頭像外圈的每段弧線代表一個環節。移動游標到弧線上可查看環節名稱，觸控螢幕上輕點弧線即可。"
       },
       "compactControls": {
         "title": "朗讀與提問",
-        "body": "移到頭像上，或在觸控螢幕上點聲音設定，即可調整音量和語速。講解時，點頭像右下角可暫停，再點可繼續聽。在頭像下方輸入問題。"
+        "body": "將游標移到頭像上可調整音量和語速，觸控螢幕上請點聲音設定。頭像右下角可暫停或繼續講解。下方提問欄裡的方形按鈕可停止正在產生的回覆。如果只看到「提問」，先展開它。"
       },
       "collapseAssistant": {
         "title": "返回作品",
@@ -4195,7 +4205,19 @@
       },
       "overviewAfterGuide": {
         "title": "先看專案總覽",
-        "body": "結束導覽後，夥伴會顯示專案目標與階段大綱。準備好後，按「開始專案學習」。"
+        "body": "看到信封就點開它。總覽已展開時，直接閱讀即可。瞭解專案目標後，點「開始專案學習」。"
+      },
+      "compactIntro": {
+        "title": "認識你的夥伴",
+        "body": "點選頭像可以開啟對話。要把對話留在作品旁邊，請點浮動視窗右上角的停駐按鈕。"
+      },
+      "compactAudio": {
+        "title": "講解聲音",
+        "body": "將游標移到頭像上可調整音量和語速。使用觸控螢幕時，輕點音效設定。"
+      },
+      "assistantPane": {
+        "title": "浮動與停駐",
+        "body": "你可以在這裡回顧對話。用頂端工具列切換浮動與停駐，或收合對話回到頭像。工具列的暫停鍵控制講解音訊。要停止正在產生的回覆，請用輸入欄裡的方形按鈕。"
       }
     },
     "cast": {
@@ -4216,6 +4238,11 @@
       "mentor": {
         "part": "回顧與小測",
         "line": "我們回顧你的作品，再用幾道題確認你學會了什麼。"
+      },
+      "returningMentor": {
+        "part": "開場討論與回顧",
+        "line": "我先陪你釐清問題，討論怎麼做。作品完成後，我們再一起回顧你的選擇和結果。",
+        "hint": "我們三個在工作臺等你。"
       }
     },
     "diagramUnavailable": "這張圖暫時無法顯示。",
@@ -4291,7 +4318,9 @@
       "speaking": "{{name}}正在講解",
       "paused": "講解已暫停",
       "ask": "提問"
-    }
+    },
+    "pauseReply": "暫停回答",
+    "resumeReply": "繼續回答"
   },
   "classroomEnd": {
     "close": "回到最後一頁",
