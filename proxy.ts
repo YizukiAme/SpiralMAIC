@@ -8,7 +8,7 @@ import {
   localPlanOrigin,
 } from '@/lib/server/chatgpt-plan/deployment';
 import { NextRequest, NextResponse } from 'next/server';
-import { isAgentRuntimeConfigured, isWorkbenchEnabled } from '@/lib/config/feature-flags';
+import { isWorkbenchEntryEnabled } from '@/lib/workbench/entry-gate';
 import { ACCESS_TOKEN_COOKIE, verifyAccessToken } from '@/lib/server/access-token';
 import {
   anonymousOwnerForNavigation,
@@ -58,8 +58,10 @@ export function proxy(request: NextRequest) {
   // Keep the workbench unreachable unless both its public affordance and the
   // durable server runtime are configured. Next.js 16 proxies run on Node, so
   // this can use the same complete gate as the workbench startup path.
-  const workbenchEnabled = isWorkbenchEnabled() && isAgentRuntimeConfigured();
-  if (!workbenchEnabled && (pathname === '/workbench' || pathname.startsWith('/workbench/'))) {
+  if (
+    (pathname === '/workbench' || pathname.startsWith('/workbench/')) &&
+    !isWorkbenchEntryEnabled()
+  ) {
     return new NextResponse('Not found', { status: 404 });
   }
 

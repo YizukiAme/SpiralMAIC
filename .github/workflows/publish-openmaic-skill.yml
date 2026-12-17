@@ -147,7 +147,7 @@ jobs:
         run: |
           set -euo pipefail
           : > "$NPM_CONFIG_USERCONFIG"
-          npm install --global --ignore-scripts clawhub@0.23.3 semver@7.8.5
+          npm install --global --ignore-scripts clawhub@0.23.3 semver@7.8.6
           global_root="$(npm root --global)"
           if [[ -z "$global_root" ]]; then
             echo "::error::npm returned an empty global package root."
@@ -223,7 +223,7 @@ jobs:
         run: |
           set -euo pipefail
           : > "$NPM_CONFIG_USERCONFIG"
-          npm install --global --ignore-scripts clawhub@0.23.3 semver@7.8.5
+          npm install --global --ignore-scripts clawhub@0.23.3 semver@7.8.6
           global_root="$(npm root --global)"
           if [[ -z "$global_root" ]]; then
             echo "::error::npm returned an empty global package root."

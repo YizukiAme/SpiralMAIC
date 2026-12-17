@@ -105,15 +105,15 @@ describe('check-clawhub-version', () => {
     ].map((match) => match.slice(1));
 
     expect(installPins).toEqual([
-      ['0.23.3', '7.8.5'],
-      ['0.23.3', '7.8.5'],
+      ['0.23.3', '7.8.6'],
+      ['0.23.3', '7.8.6'],
     ]);
     expect(workflow.match(/SEMVER_PACKAGE_JSON=/g)).toHaveLength(2);
     expect(workflow.match(/global_root="\$\(npm root --global\)"/g)).toHaveLength(2);
     expect(workflow.match(/if \[\[ -z "\$global_root" \]\]; then/g)).toHaveLength(2);
     expect(workflow.match(/set -euo pipefail\n\s+: > "\$NPM_CONFIG_USERCONFIG"/g)).toHaveLength(2);
     expect(workflow).not.toContain('CLAWHUB_PACKAGE_JSON');
-    expect(semverPackage.version).toBe('7.8.5');
+    expect(semverPackage.version).toBe('7.8.6');
   });
 
   it('routes preview and publish through the same shared script', () => {

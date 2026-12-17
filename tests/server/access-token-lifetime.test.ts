@@ -19,11 +19,10 @@ function signedToken(timestamp: string, code = CODE): string {
   return `${timestamp}.${signature}`;
 }
 
-// Both verifiers — the Node one and the Edge/Web Crypto one used by middleware —
-// must enforce the same lifetime policy.
+// The proxy uses the Node verifier. Web Crypto must enforce the same lifetime policy.
 const verifiers: Array<[string, (token: string) => Promise<boolean>]> = [
   ['verifyAccessToken (Node)', async (token) => verifyAccessToken(token, CODE)],
-  ['verifyAccessTokenEdge (middleware)', (token) => verifyAccessTokenEdge(token, CODE)],
+  ['verifyAccessTokenEdge (Web Crypto)', (token) => verifyAccessTokenEdge(token, CODE)],
 ];
 
 const now = Date.now();
