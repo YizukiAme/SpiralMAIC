@@ -328,8 +328,8 @@ When the maintainers decide enough releases have passed:
    table of `tests/server/identity/legacy-import-binding-route.test.ts`, and
    `LEGACY_AGENT_REGISTRY_KEY` with its retention in
    `lib/device-storage/clear-local-cache.ts`.
-2. Remove the dynamic import at the end of `lib/persistence/bootstrap.ts`, and the
-   one in `components/access-code-guard.tsx` that resumes the import once the
+2. Remove the import notice in `app/layout.tsx` and the dynamic import in
+   `components/access-code-guard.tsx` that resumes the import once the
    access code is accepted.
 3. Remove the server side:
    - `app/api/identity/legacy-import-binding/` and

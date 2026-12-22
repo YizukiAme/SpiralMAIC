@@ -263,6 +263,13 @@ describe('Pi Director read_scene', () => {
     expect(text).not.toContain('<script');
   });
 
+  it('keeps valid supplementary characters in static evidence', () => {
+    const formula = 'f(\u{1D465})';
+    expect(extractInteractiveStaticSourceText('<body><p>' + formula + '</p></body>')).toContain(
+      formula,
+    );
+  });
+
   it('normalizes malformed Unicode parser failures at the static extractor boundary', () => {
     expect(() => extractInteractiveStaticSourceText('<body><p>\udc00\udc00</p></body>')).toThrow(
       ElementReferenceValidationError,

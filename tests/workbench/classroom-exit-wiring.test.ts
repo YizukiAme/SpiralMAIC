@@ -1,22 +1,105 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+// @vitest-environment jsdom
+import { act, createElement, type ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CommandBar } from '@/components/edit/EditShell/CommandBar';
+import { Header } from '@/components/header';
+import {
+  useClassroomHref,
+  WorkbenchShellExtensionsProvider,
+  type WorkbenchShellExtensions,
+} from '@/lib/workbench/shell-extensions';
 
-const source = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-describe('classroom exit wiring', () => {
+const push = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push }),
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
+vi.mock('@/lib/hooks/use-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock('@/lib/edit/use-course-history', () => ({ useCourseHistory: () => ({}) }));
+vi.mock('@/lib/store', () => ({ useStageStore: () => 'Plants' }));
+vi.mock('@/components/stage/header-controls', () => ({ HeaderControls: () => null }));
+
+function mount(child: ReactNode, value: WorkbenchShellExtensions = {}) {
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  act(() => root.render(createElement(WorkbenchShellExtensionsProvider, { value }, child)));
+  return {
+    container,
+    unmount: () => act(() => root.unmount()),
+  };
+}
+
+afterEach(() => {
+  window.history.replaceState(null, '', '/');
+  push.mockClear();
+});
+
+describe('standalone classroom navigation', () => {
   it.each([
-    { path: 'components/header.tsx', ariaLabel: 'backLabel' },
-    { path: 'components/edit/EditShell/CommandBar.tsx', ariaLabel: 'exitLabel' },
-  ])('%s uses the shared exit helper and has no hardcoded home push', ({ path, ariaLabel }) => {
-    const text = source(path);
-    expect(text).toContain('exitClassroom(router, searchParams)');
-    expect(text).toContain('classroomExitLabelKey(searchParams)');
-    if (path === 'components/header.tsx') {
-      expect(text).toContain("const backLabel = onBack ? t('generation.backToHome') : exitLabel");
+    ['classic', createElement(Header, { currentSceneTitle: 'Leaves' })],
+    ['workbench', createElement(Header, { currentSceneTitle: 'Leaves', workbenchControls: true })],
+    ['editor', createElement(CommandBar, { title: 'Leaves' })],
+  ] as const)('returns to the host after a fresh mount in %s', (_, child) => {
+    window.history.replaceState(null, '', '/studio/lesson/1?returnTo=home');
+    const { container, unmount } = mount(child, { classroomExitHref: '/studio?view=library' });
+    const button = container.querySelector<HTMLButtonElement>(
+      '[aria-label="workbench.common.backToWorkspace"]',
+    );
+    expect(button).not.toBeNull();
+    act(() => button!.click());
+    expect(push).toHaveBeenCalledExactlyOnceWith('/studio?view=library');
+    unmount();
+  });
+
+  it.each([
+    'https://example.org',
+    '//example.org',
+    '/a/..//example.org',
+    '/\\example.org',
+    'javascript:void(0)',
+  ])('ignores a non-local host route %s on entry and exit', (href) => {
+    function Link() {
+      const build = useClassroomHref();
+      return createElement('a', { href: build('id/1') });
     }
-    expect(text).toContain(`aria-label={${ariaLabel}}`);
-    expect(text).not.toContain("router.push('/')");
-    expect(text).not.toContain("title={t('generation.backToHome')}");
+    const value = { classroomHref: () => href, classroomExitHref: href };
+    const entry = mount(createElement(Link), value);
+    expect(entry.container.querySelector('a')?.getAttribute('href')).toBe('/classroom/id%2F1');
+    entry.unmount();
+
+    window.history.replaceState(null, '', '/classroom/1?from=workspace');
+    const exit = mount(createElement(Header, { currentSceneTitle: 'Leaves' }), value);
+    act(() => exit.container.querySelector('button')!.click());
+    expect(push).toHaveBeenCalledExactlyOnceWith('/workspace');
+    exit.unmount();
+  });
+
+  it('honors a review exit callback without navigating away through the host', () => {
+    const onBack = vi.fn();
+    const { container, unmount } = mount(
+      createElement(Header, { currentSceneTitle: 'Leaves', onBack }),
+      { classroomExitHref: '/studio' },
+    );
+    const button = container.querySelector<HTMLButtonElement>(
+      '[aria-label="generation.backToHome"]',
+    );
+    act(() => button!.click());
+    expect(onBack).toHaveBeenCalledOnce();
+    expect(push).not.toHaveBeenCalled();
+    unmount();
+  });
+
+  it('never treats a query parameter as a return URL', () => {
+    window.history.replaceState(null, '', '/classroom/1?returnTo=/studio');
+    const { container, unmount } = mount(createElement(Header, { currentSceneTitle: 'Leaves' }));
+    const button = container.querySelector<HTMLButtonElement>(
+      '[aria-label="generation.backToHome"]',
+    );
+    act(() => button!.click());
+    expect(push).toHaveBeenCalledExactlyOnceWith('/');
+    unmount();
   });
 });

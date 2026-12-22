@@ -233,7 +233,6 @@ async function chat(req: NextRequest, principal: OwnerPrincipal): Promise<Respon
       hasNativeWhiteboardAction(agent.allowedActions),
     );
     let nativeWhiteboardService: ReturnType<typeof createWhiteboardRuntimeService> | undefined;
-    let nativeWhiteboardLearnerKey: string | undefined;
     if (
       childRuntimeMode === 'native' &&
       enableWhiteboardTools &&
@@ -246,7 +245,6 @@ async function chat(req: NextRequest, principal: OwnerPrincipal): Promise<Respon
       const learnerKey = principal.ownerId;
       try {
         const provider = await getServerPersistenceProvider(process.env.DATABASE_URL);
-        nativeWhiteboardLearnerKey = learnerKey;
         nativeWhiteboardService = createWhiteboardRuntimeService({
           // Guarded like /api/persistence/runtime/*: a deleted course takes
           // no new runtime from the whiteboard either.
@@ -330,7 +328,6 @@ async function chat(req: NextRequest, principal: OwnerPrincipal): Promise<Respon
           nativeWebFetch,
           nativeWhiteboardService,
           nativeWhiteboardStageId: nativeWhiteboardService ? validRequestStartStageId : undefined,
-          nativeWhiteboardLearnerKey,
           requestStartManualVisibilityRevision:
             Number.isSafeInteger(body.storeState.whiteboardManualVisibilityRevision) &&
             (body.storeState.whiteboardManualVisibilityRevision ?? -1) >= 0

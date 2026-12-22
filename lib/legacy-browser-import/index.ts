@@ -588,7 +588,7 @@ let scheduled = false;
 
 /**
  * Start the import once per page, after the page has loaded and the browser
- * is idle. Called from the client persistence bootstrap.
+ * is idle. Called from the browser import notice.
  */
 export function scheduleLegacyBrowserImport(): void {
   if (scheduled || typeof window === 'undefined') return;

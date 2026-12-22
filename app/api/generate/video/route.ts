@@ -7,7 +7,7 @@ import { withAccessCode } from '@/lib/server/with-access-code';
  *
  * POST /api/generate/video
  *
- * Body: { prompt, duration?, aspectRatio?, resolution? }
+ * Body: { prompt, duration?, aspectRatio?, resolution?, fromOutline? }
  * Response: { success: boolean, result?: VideoGenerationResult, error?: string }
  */
 import { modelAuthorizationResponse } from '@/lib/server/api-response';
@@ -39,9 +39,11 @@ const REFUSAL_RESPONSES: Record<
 
 async function POSTHandler(request: NextRequest) {
   try {
-    const body = (await request.json()) as VideoGenerationOptions;
+    const { fromOutline, ...options } = (await request.json()) as VideoGenerationOptions & {
+      fromOutline?: boolean;
+    };
 
-    if (!body.prompt) {
+    if (!options.prompt) {
       return apiError('MISSING_REQUIRED_FIELD', 400, 'Missing prompt');
     }
 
@@ -59,7 +61,8 @@ async function POSTHandler(request: NextRequest) {
     try {
       result = await generateVideoStep(
         {
-          options: body,
+          options,
+          fromOutline: fromOutline === true,
           connection,
         },
         { log },

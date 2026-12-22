@@ -1,7 +1,7 @@
 import type { SceneOutline } from '@/lib/types/generation';
 import type { PPTVideoElement } from '@openmaic/dsl';
 import type { Stage, VideoManifest, VideoManifestEntry } from '@/lib/types/stage';
-import { isMediaPlaceholder } from '@/lib/store/media-generation';
+import { isMediaPlaceholder } from '@/lib/media/media-placeholder';
 
 export function buildVideoManifestFromOutlines(outlines: SceneOutline[]): VideoManifest {
   const manifest: VideoManifest = {};

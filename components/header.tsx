@@ -6,6 +6,7 @@ import { useI18n } from '@/lib/hooks/use-i18n';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { StageMode } from '@/lib/types/stage';
 import { classroomExitLabelKey, exitClassroom } from '@/lib/workbench/classroom-exit';
+import { useClassroomExitHref } from '@/lib/workbench/shell-extensions';
 import { HeaderControls } from './stage/header-controls';
 import { ClassroomFullHeader } from '@/components/workbench/ClassroomFullHeader';
 import { useStageStore } from '@/lib/store';
@@ -68,15 +69,29 @@ export function Header({
   const { t } = useI18n();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const exitLabel = t(classroomExitLabelKey(searchParams));
+  const exitHref = useClassroomExitHref();
+  const exitLabel = t(classroomExitLabelKey(searchParams, exitHref));
   const backLabel = onBack ? t('generation.backToHome') : exitLabel;
   const courseName = useStageStore((s) => s.stage?.name) || t('workspace.untitledCourse');
+
+  const exitButton = (
+    <button
+      data-testid="classroom-exit"
+      onClick={onBack ?? (() => exitClassroom(router, searchParams, exitHref))}
+      className="shrink-0 p-2 rounded-lg text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+      title={backLabel}
+      aria-label={backLabel}
+    >
+      <ArrowLeft className="w-5 h-5" />
+    </button>
+  );
 
   if (workbenchControls) {
     return (
       <ClassroomFullHeader
         testId="classroom-full-header"
         className="px-3 sm:pl-6 sm:pr-5"
+        leading={hideBackControl ? undefined : (backControl ?? (exitHref ? exitButton : undefined))}
         courseName={courseName}
         sceneTitle={currentSceneTitle}
         actions={
@@ -100,19 +115,7 @@ export function Header({
     <>
       <header className="h-20 px-8 flex items-center justify-between z-10 bg-transparent gap-4">
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          {hideBackControl
-            ? null
-            : (backControl ?? (
-                <button
-                  data-testid="classroom-exit"
-                  onClick={onBack ?? (() => exitClassroom(router, searchParams))}
-                  className="shrink-0 p-2 rounded-lg text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
-                  title={backLabel}
-                  aria-label={backLabel}
-                >
-                  <ArrowLeft className="w-5 h-5" />
-                </button>
-              ))}
+          {hideBackControl ? null : (backControl ?? exitButton)}
           {/* Title block — hidden when `mode === 'edit'`. Header lives
               inside `PlaybackChromeRoot`, which is unmounted by `Stage`
               once mode flips to 'edit', so in steady state this branch

@@ -65,6 +65,8 @@ async function GETHandler(request: Request) {
       }
       return Response.json({
         hero: projectHeroDetails(project.definition),
+        projectChecksum: project.ref.checksum,
+        previewChecksum: existing?.previewChecksum,
         companions: pblWhiteboardEnabled(),
         journey: existing ? existing.state.journey : 'four-stage',
         started: !!existing,

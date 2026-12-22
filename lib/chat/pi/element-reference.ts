@@ -1141,6 +1141,12 @@ export function extractInteractiveStaticSourceText(sourceHtml: string): string {
       `interactive source document exceeds the ${INTERACTIVE_SOURCE_HTML_LIMIT}-unit parse limit`,
     );
   }
+  // HTML parsers can accept lone surrogates. Keep malformed text out of model evidence.
+  if (!sourceHtml.isWellFormed()) {
+    throw new ElementReferenceValidationError(
+      'interactive source document contains invalid Unicode',
+    );
+  }
   if (sourceHtml.trim().length === 0) return '';
 
   try {

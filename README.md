@@ -156,6 +156,14 @@ pnpm build
 pnpm start
 ```
 
+By default the web server also runs background jobs. To run them separately from a
+source checkout, set `OPENMAIC_RUNTIME_MODE=external` on the web server and run
+`pnpm run runtime` in a second terminal in the same directory. Both processes need
+the same PostgreSQL database, persistent `data/` directory, instance secret, model
+settings and feature flags. The worker reads `.env.local`. Keep it running so
+queued lessons can start. To switch back, stop the worker and restart the web
+server with `OPENMAIC_RUNTIME_MODE=embedded`.
+
 Or use Docker:
 
 ```bash

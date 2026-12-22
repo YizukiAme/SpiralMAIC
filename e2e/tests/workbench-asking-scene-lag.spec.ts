@@ -122,7 +122,14 @@ class ScriptedSession {
     });
     await page.route(`**/api/agent/sessions/${SESSION_ID}`, (route) =>
       route.fulfill(
-        json({ prompt: PROMPT, status: 'queued', stageId: STAGE_ID, existingCourse: false }),
+        // A queued session only shows the waiting scene when the runner is busy.
+        json({
+          prompt: PROMPT,
+          status: 'queued',
+          queueWait: true,
+          stageId: STAGE_ID,
+          existingCourse: false,
+        }),
       ),
     );
     await page.route(`**/api/agent/sessions/${SESSION_ID}/messages`, (route) => {

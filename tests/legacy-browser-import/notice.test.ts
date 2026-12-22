@@ -8,6 +8,7 @@ const browserId = '0123456789abcdef0123456789abcdef';
 const ownerId = 'anon:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const mocks = vi.hoisted(() => ({
   models: vi.fn<() => Promise<void>>(),
+  schedule: vi.fn(),
   agents: vi.fn<() => Promise<void>>(),
   state: {
     status: 'awaiting-consent',
@@ -26,6 +27,7 @@ vi.mock('@/lib/hooks/use-i18n', () => ({
 }));
 
 vi.mock('@/lib/legacy-browser-import', () => ({
+  scheduleLegacyBrowserImport: mocks.schedule,
   getLegacyImportConsentState: async () => mocks.state,
   runApprovedLegacyBrowserImport: async () => {
     mocks.state = { status: 'complete', browserId };
@@ -98,6 +100,7 @@ afterEach(() => {
 describe('legacy browser import notice', () => {
   it('waits for Start import before recording consent', async () => {
     await mount();
+    expect(mocks.schedule).toHaveBeenCalled();
     expect(document.body.textContent).toContain('legacyImport.transferDescription');
     expect(localStorage.getItem(LEGACY_IMPORT_CONSENT_KEY)).toBeNull();
     expect(mocks.models).not.toHaveBeenCalled();

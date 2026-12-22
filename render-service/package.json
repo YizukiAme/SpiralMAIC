@@ -27,7 +27,7 @@
     "hono": "4.13.16",
     "hyperframes-resource-producer": "npm:@hyperframes/producer@0.8.37",
     "motion": "^12.27.5",
-    "parse5": "^8.0.1",
+    "parse5": "^8.1.1",
     "postcss": "^8.5.15",
     "postcss-value-parser": "^4.2.0",
     "puppeteer-core": "25.16.0",

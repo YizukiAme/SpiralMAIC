@@ -49,7 +49,10 @@ export function LegacyBrowserImportNotice() {
   const dismissed = useRef(false);
 
   const refresh = useCallback(async () => {
-    const { getLegacyImportConsentState } = await import('@/lib/legacy-browser-import');
+    const { getLegacyImportConsentState, scheduleLegacyBrowserImport } =
+      await import('@/lib/legacy-browser-import');
+    // Schedule at most once per page, away from the shared worker bootstrap.
+    scheduleLegacyBrowserImport();
     const next = await getLegacyImportConsentState();
     setState(next);
     if (

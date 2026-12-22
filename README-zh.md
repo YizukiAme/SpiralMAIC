@@ -151,6 +151,12 @@ pnpm build
 pnpm start
 ```
 
+默认由网页服务一起处理后台任务。用源码部署时，如果想把任务单独跑起来，
+给网页服务设置 `OPENMAIC_RUNTIME_MODE=external`，在同一目录另开终端运行
+`pnpm run runtime`。两个进程共用 PostgreSQL、持久化的 `data/` 目录、实例密钥、
+模型配置和功能开关。后台进程会读取 `.env.local`，请保持它运行，否则新课程会一直排队。
+想切回去，停掉后台进程，把网页服务改为 `OPENMAIC_RUNTIME_MODE=embedded` 后重启即可。
+
 或者用 Docker：
 
 ```bash

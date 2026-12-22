@@ -3,6 +3,7 @@
 import { normalizeCueUserOptions } from '@/lib/chat/cue-user-options';
 import { useRouter } from 'next/navigation';
 import { exitClassroom } from '@/lib/workbench/classroom-exit';
+import { useClassroomExitHref } from '@/lib/workbench/shell-extensions';
 import { useMobileLayout } from '@/lib/adaptive/adaptive-provider';
 import { useMediaQuery } from '@/lib/hooks/use-media-query';
 import { useVisualViewport } from '@/lib/hooks/use-visual-viewport';
@@ -705,6 +706,12 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
     const cursorSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const pendingCursorRef = useRef<{ stageId: string; cursor: PlaybackCursor } | null>(null);
     const stageRef = useRef<HTMLDivElement>(null);
+    const pauseEmbeddedMedia = useCallback(() => {
+      stageRef.current?.querySelectorAll('video').forEach((video) => {
+        if (!video.paused) video.pause();
+      });
+      pauseInteractiveMedia();
+    }, [pauseInteractiveMedia]);
     // Guard to prevent double flash when manual stop triggers onDiscussionEnd
     const manualStopRef = useRef(false);
 
@@ -978,6 +985,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
       ref,
       () => ({
         teardown: async () => {
+          pauseEmbeddedMedia();
           // Silence speech first: ending the session can wait on a whiteboard action.
           discussionTTS.cleanup('session_end');
           await chatAreaRef.current?.endActiveSession();
@@ -998,7 +1006,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
         acceptInteractivePick: (pick) => interactivePickHandlerRef.current(pick),
         cancelElementPick: () => setElementPickActive(false),
       }),
-      [discussionTTS, resetSceneState, setElementPickActive],
+      [discussionTTS, pauseEmbeddedMedia, resetSceneState, setElementPickActive],
     );
 
     const clearPresentationIdleTimer = useCallback(() => {
@@ -1914,6 +1922,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
       if (mode === 'playing' || mode === 'live') {
         saveSceneResumePosition(currentScene?.id, currentPlaybackActionIndexRef.current);
         engine.pause();
+        pauseEmbeddedMedia();
         // Pause lecture buffer so text stops immediately
         if (lectureSessionIdRef.current) {
           chatAreaRef.current?.pauseBuffer(lectureSessionIdRef.current);
@@ -1947,7 +1956,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
           engine.continuePlayback();
         }
       }
-    }, [playbackCompleted, currentScene, saveSceneResumePosition]);
+    }, [playbackCompleted, currentScene, saveSceneResumePosition, pauseEmbeddedMedia]);
 
     // get scene information
     const isPendingScene = currentSceneId === PENDING_SCENE_ID;
@@ -1975,6 +1984,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
     const lastScene = scenes.at(-1);
 
     const openCourseEnd = useCallback(async () => {
+      pauseEmbeddedMedia();
       courseEndFiredRef.current = true;
       const token = ++courseEndTokenRef.current;
       const deck = useStageStore.getState().scenes;
@@ -1985,7 +1995,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
         ),
       );
       if (token === courseEndTokenRef.current) setCourseEnd(summary);
-    }, []);
+    }, [pauseEmbeddedMedia]);
     const closeCourseEnd = useCallback(() => {
       courseEndTokenRef.current += 1;
       setCourseEnd(null);
@@ -2627,6 +2637,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
     // The keyboard can shorten a portrait viewport past its width without rotating the phone.
     const mobileLandscape = viewportLandscape && portraitComposerWidth !== visibleViewport?.width;
     const rotateClassroom = mobile && landscapeRequested && !mobileLandscape;
+    const exitHref = useClassroomExitHref();
     // `null` is the classroom (roundtable) tab. The choice persists across scenes,
     // so notes and chat keep following playback.
     const [mobilePanel, setMobilePanel] = useState<ClassroomPanel | null>(null);
@@ -2690,7 +2701,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
     const exitMobileClassroom = () => {
       if (document.fullscreenElement) void document.exitFullscreen();
       if (hostPanel.onMobileExit) hostPanel.onMobileExit();
-      else exitClassroom(router, new URLSearchParams(window.location.search));
+      else exitClassroom(router, new URLSearchParams(window.location.search), exitHref);
     };
 
     return (
@@ -3040,6 +3051,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
                   // Flush any buffered / in-flight TTS audio from the previous
                   // agent turn so it doesn't leak into the next round.
                   discussionTTS.cleanup('new_message');
+                  discussionTTS.prime();
                   // Clear soft-paused state — user is continuing the topic
                   if (isTopicPending) {
                     setIsTopicPending(false);
@@ -3057,6 +3069,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
                     engineRef.current &&
                     (engineMode === 'playing' || engineMode === 'live' || engineMode === 'paused')
                   ) {
+                    pauseEmbeddedMedia();
                     pendingInterruptOptionsRef.current = options;
                     try {
                       engineRef.current.handleUserInterrupt(msg);
@@ -3079,6 +3092,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
                   setThinkingState({ stage: 'director' });
                 }}
                 onDiscussionStart={() => {
+                  pauseEmbeddedMedia();
                   // User clicks "Join" on ProactiveCard
                   engineRef.current?.confirmDiscussion();
                 }}
@@ -3089,13 +3103,15 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
                 onStopDiscussion={handleStopDiscussion}
                 showStopDiscussionOverride={revisitConfig ? false : undefined}
                 onContinueDiscussion={handleContinueDiscussion}
-                onUserInputActivity={() => {
+                onUserInputActivity={(kind) => {
+                  if (kind === 'recording_start') discussionTTS.prime();
                   handleContinueDiscussion();
                 }}
                 onInputActivate={() => {
                   // Post-course conversation is the entry to overtime. Unfold a
                   // manually folded dock before its input tries to take focus.
                   if (courseEnd) useSettingsStore.getState().setDockCollapsed(false);
+                  pauseEmbeddedMedia();
                   // Level-1 pause: freeze buffer tick + TTS audio while SSE keeps buffering.
                   // User resumes manually via Space / pause button after closing the input.
                   // No isDiscussionPaused guard — always attempt to pause the buffer.
@@ -3116,6 +3132,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
                 onPlayPause={handlePlayPause}
                 isDiscussionPaused={isDiscussionPaused}
                 onDiscussionPause={() => {
+                  pauseEmbeddedMedia();
                   const paused = chatAreaRef.current?.pauseActiveLiveBuffer();
                   if (paused) {
                     discussionTTS.pause();

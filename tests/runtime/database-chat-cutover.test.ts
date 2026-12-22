@@ -958,7 +958,7 @@ describe('database runtime chat integration', () => {
         learnerKey,
       },
     );
-    await Promise.resolve();
+    // Clearing in the same turn must also wait for a save still resolving its learner.
     const clearing = clearDatabase(clearingStore);
     const earlyOutcome = await Promise.race([
       clearing.then(() => 'cleared' as const),

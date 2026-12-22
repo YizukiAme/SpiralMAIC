@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { Pool } from 'pg';
+import { Pool, type PoolClient } from 'pg';
 import {
   PgDocumentStore,
   ensureDocumentSchema,
@@ -56,7 +56,11 @@ function makeDoc(stageId: string, scenes: { id: string; order: number }[]): Maic
 }
 
 /** The manifest row for one scene, straight from the companion table. */
-async function sceneRev(pool: Pool, stageId: string, sceneId: string): Promise<number> {
+async function sceneRev(
+  pool: Pool | PoolClient,
+  stageId: string,
+  sceneId: string,
+): Promise<number> {
   const result = await pool.query<{ rev: number | string }>(
     'SELECT rev FROM document_scene_revision WHERE stage_id = $1 AND scene_id = $2',
     [stageId, sceneId],
@@ -64,7 +68,7 @@ async function sceneRev(pool: Pool, stageId: string, sceneId: string): Promise<n
   return result.rows[0] === undefined ? 0 : Number(result.rows[0].rev);
 }
 
-async function stageRev(pool: Pool, stageId: string): Promise<number> {
+async function stageRev(pool: Pool | PoolClient, stageId: string): Promise<number> {
   const result = await pool.query<{ rev: number | string }>(
     'SELECT rev FROM document_stage_revision WHERE stage_id = $1',
     [stageId],
@@ -261,19 +265,31 @@ describe.skipIf(!contractUrl)('per-scene monotonic revisions (freshness)', () =>
     await ownerStore.saveDocument(makeDoc(stageId, [{ id: 's1', order: 1 }]));
     expect(await sceneRev(pool, stageId, 's1')).toBe(1);
 
-    await pool.query('DROP TRIGGER IF EXISTS openmaic_scene_revision_trigger ON document_scenes');
-    await pool.query('DROP TRIGGER IF EXISTS openmaic_stage_revision_trigger ON document_stages');
+    // Keep the fault local to one transaction. The migration ledger considers
+    // the schema current, so calling ensureDocumentSchema would not repair it.
+    const client = await pool.connect();
     try {
-      await pool.query(
+      await client.query('BEGIN');
+      await client.query('DROP TRIGGER openmaic_scene_revision_trigger ON document_scenes');
+      await client.query('DROP TRIGGER openmaic_stage_revision_trigger ON document_stages');
+      await client.query(
         'UPDATE document_scenes SET scene_order = $3 WHERE stage_id = $1 AND id = $2',
         [stageId, 's1', 5],
       );
-      expect(await sceneRev(pool, stageId, 's1')).toBe(1);
-      expect(await stageRev(pool, stageId)).toBe(2);
+      expect(await sceneRev(client, stageId, 's1')).toBe(1);
+      expect(await stageRev(client, stageId)).toBe(2);
     } finally {
-      // Restore the triggers so the next test starts from the provisioned
-      // schema; ensureDocumentSchema is idempotent.
-      await ensureDocumentSchema(pool as Queryable);
+      try {
+        await client.query('ROLLBACK');
+      } finally {
+        client.release();
+      }
     }
+
+    // A subsequent run on the same database must still get both revision bumps.
+    const next = 'after-fault-injection';
+    await ownerStore.saveDocument(makeDoc(next, [{ id: 's1', order: 1 }]));
+    expect(await sceneRev(pool, next, 's1')).toBe(1);
+    expect(await stageRev(pool, next)).toBe(2);
   });
 });

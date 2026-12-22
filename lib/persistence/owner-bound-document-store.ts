@@ -18,6 +18,7 @@ import type {
 } from '@openmaic/storage';
 import { DocumentWriteRefusedError } from '@openmaic/storage';
 
+import { putSceneBringingCurrent } from '@/lib/server/agent-runtime/document-writes';
 import type { EndedGenerationRun } from '@/lib/server/generation/run/store';
 import type { OwnerPrincipal } from '@/lib/server/identity/types';
 import { deleteRevisitForStage } from '@/lib/revisit/server-store';
@@ -422,7 +423,18 @@ class OwnerBoundDocumentStore<TScene extends SceneLike, TStage extends Stage>
         const pinned = this.pinnedToTransaction(queryable);
         const current = await pinned.getScene(stageId, sceneId);
         const next = mutate(current && sanitizeSceneContent(current));
-        if (next) await pinned.putScene(stageId, sanitizeSceneContent(next));
+        if (next) {
+          const scene = sanitizeSceneContent(next);
+          const content = (
+            scene as SceneLike & { content?: { type?: string; projectV3?: unknown } }
+          ).content;
+          if (content?.type === 'pbl' && content.projectV3) {
+            // Publish the draft against a migrated document on this transaction.
+            await putSceneBringingCurrent(pinned, stageId, scene, sanitizedDocument);
+          } else {
+            await pinned.putScene(stageId, scene);
+          }
+        }
         await after?.(queryable, next !== null);
         return next !== null;
       }),
@@ -471,6 +483,11 @@ class OwnerBoundDocumentStore<TScene extends SceneLike, TStage extends Stage>
         const { deleteOvertimeForStage } = await import('@/lib/overtime/server-store');
         await deleteOvertimeForStage(queryable, stageId);
         await deleteRevisitForStage(queryable, stageId);
+        // Tombstoning retains document rows, so the scene FK alone would keep drafts alive.
+        await queryable.query('DELETE FROM pbl_project_drafts WHERE stage_id=$1 AND owner_id=$2', [
+          stageId,
+          this.ownerId,
+        ]);
         // A course that is still generating ends with its deletion, in this
         // transaction, whatever state its run is in.
         const { endGenerationRunsOfDeletedCourseIn } =
