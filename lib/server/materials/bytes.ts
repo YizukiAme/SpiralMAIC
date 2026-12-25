@@ -36,7 +36,8 @@ export class LocalMaterialByteStore implements MaterialByteStore {
   private readonly root: string;
 
   constructor(root: string = resolve(process.cwd(), 'data')) {
-    this.root = resolve(root);
+    // Material bytes live in the runtime data volume.
+    this.root = resolve(/* turbopackIgnore: true */ root);
   }
 
   /** Written to a temporary file and renamed into place: a reader never sees a torn object. */
