@@ -491,22 +491,48 @@ describe('PlaybackChromeRoot element-reference ownership', () => {
     expect(mocks.enginePause).toHaveBeenCalledOnce();
   });
 
-  it('pauses manual slide video and the active frame on classroom pause', async () => {
+  it('pauses playing narration, not the sound, when the speaker of a slide starts', async () => {
     mocks.engineMode = 'playing';
     await renderOwner();
-    const video = document.createElement('video');
-    Object.defineProperty(video, 'paused', { value: false });
-    video.pause = vi.fn();
-    container.querySelector('[data-playback-stage]')!.append(video);
-
-    await act(async () => {
-      await (mocks.roundtableProps!.onPlayPause as () => Promise<void>)();
-    });
-
+    const audio = document.createElement('audio');
+    audio.pause = vi.fn();
+    container.querySelector('[data-playback-stage]')!.append(audio);
+    act(() => void audio.dispatchEvent(new Event('play')));
     expect(mocks.enginePause).toHaveBeenCalledOnce();
-    expect(video.pause).toHaveBeenCalledOnce();
-    expect(mocks.sendFrameMessage).toHaveBeenCalledWith('maic:media:control:v1', {});
-    expect(mocks.hiddenFrameMessage).not.toHaveBeenCalled();
+    expect(audio.pause).not.toHaveBeenCalled();
+  });
+
+  it.each(['video', 'audio'] as const)(
+    'pauses manual slide %s and the active frame on classroom pause',
+    async (tag) => {
+      mocks.engineMode = 'playing';
+      await renderOwner();
+      const media = document.createElement(tag);
+      Object.defineProperty(media, 'paused', { value: false });
+      media.pause = vi.fn();
+      container.querySelector('[data-playback-stage]')!.append(media);
+
+      await act(async () => {
+        await (mocks.roundtableProps!.onPlayPause as () => Promise<void>)();
+      });
+
+      expect(mocks.enginePause).toHaveBeenCalledOnce();
+      expect(media.pause).toHaveBeenCalledOnce();
+      expect(mocks.sendFrameMessage).toHaveBeenCalledWith('maic:media:control:v1', {});
+      expect(mocks.hiddenFrameMessage).not.toHaveBeenCalled();
+    },
+  );
+
+  it('pauses the sound of a slide when a question is sent before the lecture has started', async () => {
+    mocks.engineMode = 'idle';
+    await renderOwner();
+    const audio = document.createElement('audio');
+    Object.defineProperty(audio, 'paused', { value: false });
+    audio.pause = vi.fn();
+    container.querySelector('[data-playback-stage]')!.append(audio);
+    const send = mocks.roundtableProps!.onMessageSend as (message: string) => void;
+    await act(async () => send('Why?'));
+    expect(audio.pause).toHaveBeenCalledOnce();
   });
 
   it('notifies only the current frame before speech without awaiting a reply', async () => {

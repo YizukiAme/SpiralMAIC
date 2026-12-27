@@ -186,6 +186,7 @@
     "videoRenderInProgress": "이미 렌더링 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요.",
     "videoTooLarge": "내보내기 파일이 서비스의 크기 제한을 초과했습니다.",
     "videoWarnings": "{{assets}}개의 에셋이 누락되었고 내보내기 보고서에 {{diagnostics}}개의 문제가 있습니다.",
+    "videoSkippedClips": "동영상 {{count}}개를 포함하지 못했습니다. 해당 슬라이드는 정지 화면과 내레이션으로 유지됩니다.",
     "videoMp4Success": "동영상이 렌더링되었습니다",
     "videoServiceUnavailable": "렌더 서비스가 구성되지 않았습니다 — 로컬 렌더링용 프로젝트 ZIP을 다운로드했습니다.",
     "videoResolution": "해상도",

@@ -111,7 +111,7 @@ jobs:
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       # ci.yml is a separate workflow, so its copy of the version check cannot
@@ -288,14 +288,14 @@ jobs:
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 22
+          node-version: 24
           registry-url: https://registry.npmjs.org
           # setup-node v5 enables package-manager caching whenever package.json
           # declares `packageManager`, which requires pnpm on PATH. This job only
           # publishes prebuilt tarballs with npm and never installs pnpm.
           package-manager-cache: false
 
-      # Trusted publishing needs npm 11.5.1 or later; Node 22 ships npm 10.
+      # Pin the npm CLI used for trusted publishing (requires 11.5.1 or later).
       - name: Install npm with trusted publishing support
         run: npm install --global --ignore-scripts npm@11.6.2
 
@@ -469,7 +469,7 @@ jobs:
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 22
+          node-version: 24
           # See the publish job: no pnpm here, so disable the automatic cache.
           package-manager-cache: false
 

@@ -186,6 +186,7 @@
     "videoRenderInProgress": "レンダリング処理がすでに進行中です。しばらくしてから再試行してください。",
     "videoTooLarge": "エクスポートファイルがサービスのサイズ上限を超えています。",
     "videoWarnings": "{{assets}} 個の素材が不足しており、エクスポートレポートに {{diagnostics}} 件の問題があります。",
+    "videoSkippedClips": "{{count}} 本の動画を含められませんでした。該当スライドは静止画とナレーションのままです。",
     "videoMp4Success": "動画をレンダリングしました",
     "videoServiceUnavailable": "レンダーサービスが未設定です — ローカルレンダリング用にプロジェクト ZIP をダウンロードしました。",
     "videoResolution": "解像度",

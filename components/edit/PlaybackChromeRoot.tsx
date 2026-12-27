@@ -707,8 +707,8 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
     const pendingCursorRef = useRef<{ stageId: string; cursor: PlaybackCursor } | null>(null);
     const stageRef = useRef<HTMLDivElement>(null);
     const pauseEmbeddedMedia = useCallback(() => {
-      stageRef.current?.querySelectorAll('video').forEach((video) => {
-        if (!video.paused) video.pause();
+      stageRef.current?.querySelectorAll<HTMLMediaElement>('audio, video').forEach((media) => {
+        if (!media.paused) media.pause();
       });
       pauseInteractiveMedia();
     }, [pauseInteractiveMedia]);
@@ -977,6 +977,15 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
       [doSessionCleanup, playbackCompleted],
     );
 
+    /** The lecture gives way to a sound the learner starts on the page. */
+    const pauseForMedia = useCallback(() => {
+      const engine = engineRef.current;
+      if (engine?.getMode() !== 'playing') return;
+      engine.pause();
+      if (lectureSessionIdRef.current)
+        chatAreaRef.current?.pauseBuffer(lectureSessionIdRef.current);
+    }, []);
+
     // Imperative teardown so the parent can `await` SSE / engine / TTS
     // shutdown before flipping mode to 'edit'. Mirrors what the old in-
     // component `handleToggleEditMode` did, but exposed through ref so
@@ -996,17 +1005,11 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
           engineRef.current?.stop();
           resetSceneState();
         },
-        pauseForInteractiveMedia: () => {
-          const engine = engineRef.current;
-          if (engine?.getMode() !== 'playing') return;
-          engine.pause();
-          if (lectureSessionIdRef.current)
-            chatAreaRef.current?.pauseBuffer(lectureSessionIdRef.current);
-        },
+        pauseForInteractiveMedia: pauseForMedia,
         acceptInteractivePick: (pick) => interactivePickHandlerRef.current(pick),
         cancelElementPick: () => setElementPickActive(false),
       }),
-      [discussionTTS, pauseEmbeddedMedia, resetSceneState, setElementPickActive],
+      [discussionTTS, pauseEmbeddedMedia, pauseForMedia, resetSceneState, setElementPickActive],
     );
 
     const clearPresentationIdleTimer = useCallback(() => {
@@ -2707,6 +2710,9 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
     return (
       <div
         ref={stageRef}
+        onPlayCapture={(event) => {
+          if (event.target instanceof HTMLAudioElement) pauseForMedia();
+        }}
         onBlurCapture={(event) => {
           if (event.target.matches('.mobile-roundtable-input textarea'))
             setPortraitComposerWidth(null);
@@ -3059,6 +3065,7 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
                     setSpeakingAgentId(null);
                   }
                   setChatIsSoftClosing(false);
+                  pauseEmbeddedMedia();
                   // User interrupts during playback — handleUserInterrupt triggers
                   // onUserInterrupt callback which already calls sendMessage, so skip
                   // the direct sendMessage below to avoid sending twice.
@@ -3069,7 +3076,6 @@ export const PlaybackChromeRoot = forwardRef<PlaybackChromeRootHandle, PlaybackC
                     engineRef.current &&
                     (engineMode === 'playing' || engineMode === 'live' || engineMode === 'paused')
                   ) {
-                    pauseEmbeddedMedia();
                     pendingInterruptOptionsRef.current = options;
                     try {
                       engineRef.current.handleUserInterrupt(msg);

@@ -99,7 +99,6 @@ import {
   StageListItem,
   listStages,
   deleteStageData,
-  renameStage,
   loadStageData,
   listFolders,
   createFolder,
@@ -110,6 +109,7 @@ import {
   LIBRARY_CHANGED_EVENT,
   type DeleteFolderMode,
 } from '@/lib/utils/stage-storage';
+import { apiRenameStage } from '@/lib/live/server-api';
 import type { FolderRecord } from '@/lib/types/folder';
 import { displayNameWidth, FOLDER_NAME_MAX_WIDTH } from '@/lib/utils/folder-name-validation';
 import { FolderCard } from '@/components/discovery/folder-card';
@@ -533,7 +533,7 @@ export function ClassicHomePage({ maxDocumentBytes }: { maxDocumentBytes: number
 
   const handleRename = async (id: string, newName: string) => {
     try {
-      await renameStage(id, newName);
+      await apiRenameStage(id, newName);
       setClassrooms((prev) => prev.map((c) => (c.id === id ? { ...c, name: newName } : c)));
     } catch (err) {
       log.error('Failed to rename classroom:', err);

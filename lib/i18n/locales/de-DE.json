@@ -186,6 +186,7 @@
     "videoRenderInProgress": "Ein Rendervorgang läuft bereits. Bitte versuche es in Kürze erneut.",
     "videoTooLarge": "Das Exportarchiv überschreitet die Größenbeschränkung des Dienstes.",
     "videoWarnings": "Exportbericht — fehlende Ressourcen: {{assets}}, Probleme: {{diagnostics}}.",
+    "videoSkippedClips": "Nicht enthaltene Videoclips: {{count}}. Die betroffenen Folien behalten Standbild und Sprechtext.",
     "videoMp4Success": "Video gerendert",
     "videoServiceUnavailable": "Renderdienst nicht konfiguriert — das Projekt-ZIP wurde zum lokalen Rendern heruntergeladen.",
     "videoResolution": "Auflösung",

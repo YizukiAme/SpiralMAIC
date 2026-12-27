@@ -186,6 +186,7 @@
     "videoRenderInProgress": "Uma renderização já está em andamento. Tente novamente em instantes.",
     "videoTooLarge": "O arquivo de exportação excede o limite de tamanho do serviço.",
     "videoWarnings": "{{assets}} recurso(s) ausente(s) e {{diagnostics}} problema(s) no relatório de exportação.",
+    "videoSkippedClips": "Não foi possível incluir {{count}} clipe(s) de vídeo; esses slides mantêm a imagem estática e a narração.",
     "videoMp4Success": "Vídeo renderizado",
     "videoServiceUnavailable": "Serviço de renderização não configurado — o ZIP do projeto foi baixado para renderização local.",
     "videoResolution": "Resolução",
