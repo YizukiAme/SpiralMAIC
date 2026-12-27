@@ -224,7 +224,10 @@ const PROSE_OPTIONS_WITH_MATH_SOURCE: IOptions = {
 export function sanitizeProseHtml(html: string): string {
   const lifted = liftInlineMath(html);
   const options = lifted === null ? PROSE_OPTIONS : PROSE_OPTIONS_WITH_MATH_SOURCE;
-  const clean = sanitizeHtml(lifted ?? html, options);
+  const source = lifted ?? html;
+  const clean = sanitizeHtml(source, options);
+  if (clean === source) return clean;
+
   // Removing SVG/MathML wrappers can expose nested links that the HTML parser
   // repairs on the next read. Normalize that repaired prose now, so saving it
   // again (or opening it in a browser) does not change the stored structure.
