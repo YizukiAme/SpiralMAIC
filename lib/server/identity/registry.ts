@@ -382,10 +382,15 @@ export function resolveFixedOwnerId(): string | undefined {
 export function warnAboutOwnerIdentityConfiguration(): boolean {
   const configured = registry().configured;
   warnIfPremintingWithoutAnonymousFallback(configured);
-  const singleUserActive = configured
+  return warnIfSingleUserIsUnprotected(isPersonalInstallation());
+}
+
+/** Read the configured methods without starting owner resolution in the proxy. */
+export function isPersonalInstallation(): boolean {
+  const configured = registry().configured;
+  return configured
     ? configured.methods.some(isSingleUserAuthMethod)
     : !resolveSharedOwnerId() && resolveSingleUserOwnerId() !== undefined;
-  return warnIfSingleUserIsUnprotected(singleUserActive);
 }
 
 let warnedPremint = false;

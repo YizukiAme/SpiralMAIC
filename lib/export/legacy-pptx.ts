@@ -18,7 +18,12 @@ import { getElementRange, getLineElementPath, getTableSubThemeColor } from '@/li
 import { type AST, toAST } from '@/lib/export/html-parser';
 import { type SvgPoints, toPoints, getSvgPathRange } from '@/lib/export/svg-path-parser';
 import { svg2Base64 } from '@/lib/export/svg2base64';
-import { inlineMathSource, proseToPlainText } from '@/lib/export/pptx-rich-text';
+import {
+  chartSeriesName,
+  decodeHtmlEntities,
+  inlineMathSource,
+  proseToPlainText,
+} from '@/lib/export/pptx-rich-text';
 import { createLogger } from '@/lib/logger';
 import { collectSpeechText } from './narration';
 import {
@@ -112,20 +117,14 @@ function formatHTML(html: string, ratioPx2Pt: number) {
 
       // An inline formula is one run holding its LaTeX source, never the
       // text of its rendered KaTeX tree.
-      const mathSource = inlineMathSource(item);
+      const text =
+        item.type === 'text'
+          ? decodeHtmlEntities(item.content.replace(/\n/g, ''))
+          : inlineMathSource(item);
 
       if ('tagName' in item && item.tagName === 'br') {
         slices.push({ text: '', options: { breakLine: true } });
-      } else if ('content' in item || mathSource !== null) {
-        const text =
-          mathSource !== null
-            ? mathSource
-            : (item as { content: string }).content
-                .replace(/&nbsp;/g, ' ')
-                .replace(/&gt;/g, '>')
-                .replace(/&lt;/g, '<')
-                .replace(/&amp;/g, '&')
-                .replace(/\n/g, '');
+      } else if (text !== null) {
         const options: pptxgen.TextPropsOptions = {};
 
         if (styleObj['font-size']) {
@@ -910,7 +909,7 @@ export async function buildLegacyPptxBlob(
         for (let i = 0; i < el.data.series.length; i++) {
           const item = el.data.series[i];
           chartData.push({
-            name: `Series ${i + 1}`,
+            name: chartSeriesName(el.data.legends?.[i], i),
             labels: el.data.labels,
             values: item,
           });

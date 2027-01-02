@@ -75,6 +75,7 @@ next-env.d.ts
 
 # generated data
 /data
+/standalone-output-marker.txt
 /logs
 
 # docs

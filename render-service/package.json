@@ -58,13 +58,13 @@
     "esbuild": "0.28.1",
     "vite": "8.2.4",
     "eslint": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.33"
     },
     "@eslint/config-array": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.33"
     },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.33"
     }
   }
 }

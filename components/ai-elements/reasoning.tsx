@@ -163,7 +163,7 @@ export const ReasoningContent = memo(({ className, children, ...props }: Reasoni
     )}
     {...props}
   >
-    <Streamdown>{children}</Streamdown>
+    <Streamdown remend={{ htmlTags: false }}>{children}</Streamdown>
   </CollapsibleContent>
 ));
 

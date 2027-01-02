@@ -60,7 +60,10 @@ function textElement(content: string): Record<string, unknown> {
   return { id: 'text-1', type: 'text', ...geometry, content, defaultFontName: 'Arial' };
 }
 
-async function exportedTextRuns(elements: Record<string, unknown>[]): Promise<string[]> {
+async function exportedTextRuns(
+  elements: Record<string, unknown>[],
+  useSdk = false,
+): Promise<string[]> {
   const slide = slideWith(elements);
   const scene = {
     id: 'scene-1',
@@ -70,7 +73,17 @@ async function exportedTextRuns(elements: Record<string, unknown>[]): Promise<st
     order: 1,
     content: { type: 'slide', canvas: slide },
   } as Scene;
-  const blob = await buildPptxBlob([slide], [scene], 0.5625, 1000, 100, 1, 'stage-1');
+  const blob = await buildPptxBlob(
+    [slide],
+    [scene],
+    0.5625,
+    1000,
+    100,
+    1,
+    'stage-1',
+    undefined,
+    useSdk,
+  );
   const zip = await JSZip.loadAsync(await blob.arrayBuffer());
   const xml = await zip.file('ppt/slides/slide1.xml')!.async('string');
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
@@ -93,6 +106,27 @@ function sentence(): (string | { latex: string })[] {
 }
 
 const EXPECTED_TEXT = `Energy ${FORMULAS[0]}, ratio ${FORMULAS[1]} and ${FORMULAS[2]} done.`;
+
+describe.each([false, true])('PPTX export of visible slide prose (SDK: %s)', (useSdk) => {
+  const visibleRuns = (elements: Record<string, unknown>[]) => exportedTextRuns(elements, useSdk);
+  it('decodes quotes and numeric references once across styled text runs', async () => {
+    const runs = await visibleRuns([
+      textElement('<p>&quot;It&#39;s <strong>A &amp; B</strong>&quot; &#x1F30D; &amp;quot;</p>'),
+    ]);
+    expect(runs.join('')).toBe(`"It's A & B" \u{1F30D} &quot;`);
+  });
+
+  it('keeps references to characters that cannot be written to slide XML as text', async () => {
+    const source = '&#0; &#x1F; &#xD800; &#xFFFF;';
+    const runs = await visibleRuns([textElement(`<p>${source}</p>`)]);
+    expect(runs.join('')).toBe(source);
+  });
+
+  it('omits HTML comments between text runs', async () => {
+    const runs = await visibleRuns([textElement('<p>Read <!--draft-->the intro</p>')]);
+    expect(runs.join('')).toBe('Read the intro');
+  });
+});
 
 describe('PPTX export of inline formulas in slide prose', () => {
   it('writes a stored formula as one run holding its LaTeX source', async () => {

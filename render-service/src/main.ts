@@ -64,11 +64,12 @@ import {
   buildSlideClientBundle,
   type InteractiveRuntimeRequest,
   type PreviewRenderer,
+  type PreviewRequest,
   type PreviewScene,
   type PreviewStageContext,
   type PreviewViewport,
 } from './preview-renderer.js';
-import { TABLE_BOUNDS_HEADER } from './preview-table-bounds.js';
+import { TABLE_BOUNDS_HEADER, TEXT_BOUNDS_HEADER } from './preview-element-bounds.js';
 import { invalidSlideCanvasElementError, previewabilityError } from './preview-validation.js';
 import type { JobStore } from './job-store.js';
 import type { ArtifactStore } from './artifact-store.js';
@@ -117,6 +118,8 @@ export interface AppDeps {
   ) => Promise<InteractiveRuntimeError[]>;
   /** Preview wall-clock deadline, injectable for focused route tests. */
   previewDeadlineMs?: number;
+  /** Preview execution-slot wait, injectable for focused route tests. */
+  previewWaitMs?: number;
   /** Runtime check execution-slot wait, injectable for focused route tests. */
   interactiveRuntimeWaitMs?: number;
   /** Preview JSON byte ceiling, injectable for focused route tests. */
@@ -307,6 +310,7 @@ export function createApp(deps: AppDeps): Hono {
   const checkInteractiveRuntime =
     deps.interactiveRuntimeCheck ?? chromium.checkInteractiveRuntime.bind(chromium);
   const previewDeadlineMs = deps.previewDeadlineMs ?? config.previewDeadlineMs;
+  const previewWaitMs = deps.previewWaitMs ?? config.previewWaitMs;
   const interactiveRuntimeWaitMs = deps.interactiveRuntimeWaitMs ?? config.interactiveRuntimeWaitMs;
   const previewMaxJsonBytes = deps.previewMaxJsonBytes ?? config.previewMaxJsonBytes;
   const onEvent = deps.onEvent ?? emitRenderEvent;
@@ -550,88 +554,95 @@ export function createApp(deps: AppDeps): Hono {
       const remainingMs = Math.ceil(expiresAt - performance.now());
       if (remainingMs <= 0) throw new PreviewTimeoutError('Preview exceeded the deadline');
       signal.throwIfAborted();
-      const request = {
+      const request: PreviewRequest = {
         scene: payload.scene,
         stage: payload.stage,
         viewport: payload.viewport,
         signal,
         deadlineMs: remainingMs,
       };
-      if (checkScene) {
-        const busy = new PreviewRejectedError(
-          'Timed out waiting for preview capacity; retry shortly.',
-          'capacity_busy',
-        );
-        const waitAbort = new AbortController();
-        const waitExpiresAt = performance.now() + interactiveRuntimeWaitMs;
-        const waitTimer =
-          waitExpiresAt < expiresAt
-            ? setTimeout(() => waitAbort.abort(busy), interactiveRuntimeWaitMs)
-            : undefined;
-        waitTimer?.unref();
+      const waitMs = checkScene ? interactiveRuntimeWaitMs : previewWaitMs;
+      const busy = new PreviewRejectedError(
+        'Timed out waiting for preview capacity; retry shortly.',
+        'capacity_busy',
+      );
+      const execute = async (deadlineMs: number): Promise<Response> => {
+        if (checkScene) {
+          const errors = await checkInteractiveRuntime({
+            ...request,
+            scene: checkScene,
+            deadlineMs,
+          });
+          signal.throwIfAborted();
+          return c.json({ errors });
+        }
+        const bounds: Record<string, string> = {};
+        const renderRequest: PreviewRequest = { ...request, deadlineMs };
+        if (renderRequest.scene.type === 'slide') {
+          if (c.req.header(TABLE_BOUNDS_HEADER) === 'v1') {
+            renderRequest.onTableBounds = (value) => {
+              bounds[TABLE_BOUNDS_HEADER] = value;
+            };
+          }
+          if (c.req.header(TEXT_BOUNDS_HEADER) === 'v1') {
+            renderRequest.onTextBounds = (value) => {
+              bounds[TEXT_BOUNDS_HEADER] = value;
+            };
+          }
+        }
+        const png = await previewRenderer.render(renderRequest);
+        signal.throwIfAborted();
+        if (png.byteLength === 0) throw new Error(EMPTY_PREVIEW_IMAGE_MESSAGE);
+
+        const body = new Uint8Array(png.byteLength);
+        body.set(png);
+        return new Response(body.buffer, {
+          status: 200,
+          headers: {
+            'Content-Type': 'image/png',
+            'Content-Length': String(png.byteLength),
+            ...bounds,
+          },
+        });
+      };
+
+      if (waitMs <= 0) {
+        const releaseExecution = previewExecutionGate.tryAcquire();
+        if (!releaseExecution) {
+          if (checkScene) runtimeWaitTimeouts.add(c.req.raw);
+          throw busy;
+        }
         try {
-          return await previewExecutionGate.run(
-            async () => {
-              clearTimeout(waitTimer);
-              signal.throwIfAborted();
-              const now = performance.now();
-              const deadlineMs = Math.ceil(expiresAt - now);
-              if (deadlineMs <= 0) throw new PreviewTimeoutError('Preview exceeded the deadline');
-              if (now >= waitExpiresAt) throw busy;
-              const errors = await checkInteractiveRuntime({
-                ...request,
-                scene: checkScene,
-                deadlineMs,
-              });
-              signal.throwIfAborted();
-              return c.json({ errors });
-            },
-            AbortSignal.any([signal, waitAbort.signal]),
-          );
-        } catch (error) {
-          if (error === busy) runtimeWaitTimeouts.add(c.req.raw);
-          throw error;
+          return await execute(remainingMs);
         } finally {
-          clearTimeout(waitTimer);
+          releaseExecution();
         }
       }
-      const releaseExecution = previewExecutionGate.tryAcquire();
-      if (!releaseExecution) {
-        throw new PreviewRejectedError(
-          'Preview capacity is busy with another preview; retry shortly.',
-          'capacity_busy',
-        );
-      }
-      let png: Uint8Array;
-      let bounds: string | undefined;
-      try {
-        const measure =
-          c.req.header(TABLE_BOUNDS_HEADER) === 'v1' && request.scene.type === 'slide';
-        png = await previewRenderer.render(
-          measure
-            ? {
-                ...request,
-                onTableBounds: (value) => {
-                  bounds = value;
-                },
-              }
-            : request,
-        );
-      } finally {
-        releaseExecution();
-      }
-      if (png.byteLength === 0) throw new Error(EMPTY_PREVIEW_IMAGE_MESSAGE);
 
-      const body = new Uint8Array(png.byteLength);
-      body.set(png);
-      return new Response(body.buffer, {
-        status: 200,
-        headers: {
-          'Content-Type': 'image/png',
-          'Content-Length': String(png.byteLength),
-          ...(bounds ? { [TABLE_BOUNDS_HEADER]: bounds } : {}),
-        },
-      });
+      const waitAbort = new AbortController();
+      const waitExpiresAt = performance.now() + waitMs;
+      const waitTimer =
+        waitExpiresAt < expiresAt ? setTimeout(() => waitAbort.abort(busy), waitMs) : undefined;
+      waitTimer?.unref();
+      try {
+        return await previewExecutionGate.run(
+          async () => {
+            clearTimeout(waitTimer);
+            signal.throwIfAborted();
+            const now = performance.now();
+            const deadlineMs = Math.ceil(expiresAt - now);
+            if (deadlineMs <= 0) throw new PreviewTimeoutError('Preview exceeded the deadline');
+            if (now >= waitExpiresAt) throw busy;
+            return execute(deadlineMs);
+          },
+          AbortSignal.any([signal, waitAbort.signal]),
+        );
+      } catch (error) {
+        if (checkScene && error === busy) runtimeWaitTimeouts.add(c.req.raw);
+        throw error;
+      } finally {
+        clearTimeout(waitTimer);
+      }
     } catch (error) {
       if (error instanceof UploadTooLargeError) return c.json({ error: error.message }, 413);
       if (error instanceof BadRequestError) return c.json({ error: error.message }, 400);

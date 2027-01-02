@@ -30,6 +30,8 @@ import {
   DocumentWriteRefusedError,
 } from '@openmaic/storage';
 
+import { projectDesignForCopy } from '@/lib/pbl/v2/runtime/persisted-scene';
+import type { AppScene } from '@/lib/types/stage';
 import { putSceneBringingCurrent } from '@/lib/server/agent-runtime/document-writes';
 import type { EndedGenerationRun } from '@/lib/server/generation/run/store';
 import type { OwnerPrincipal } from '@/lib/server/identity/types';
@@ -159,10 +161,22 @@ function sanitizedDocument<TScene extends SceneLike, TStage extends Stage>(
   };
 }
 
+// Old courses may still embed the author's work in a project or its v1
+// mirror. A shared link grants the design only, including on single-page
+// reads and refreshes. Leave the stored source intact for the author's study.
+function sharedScene<T extends SceneLike>(scene: T): T {
+  const page = scene as T & AppScene;
+  if (page.content?.type !== 'pbl' || (!page.content.projectV2 && !page.content.projectConfig))
+    return scene;
+  return projectDesignForCopy(page) as typeof page;
+}
+
 type OwnershipMode = 'create' | 'mutate' | 'read' | 'delete' | 'library';
 export interface PendingOperation {
   stageId?: string;
   mode: OwnershipMode;
+  /** Captured under the same lock as the read, scoped to this call. */
+  courseOwnerId?: string;
   /** A create that must insert: any existing course under the id refuses it. */
   exclusive?: CreateDocumentOptions;
   /** A mutation's own rows, on its transaction (see {@link MutationOptions}). */
@@ -623,12 +637,20 @@ class OwnerBoundDocumentStore<TScene extends SceneLike, TStage extends Stage>
   }
 
   async loadDocument(stageId: string): Promise<MaicDocument<TScene, TStage> | null> {
-    const doc = await this.readGated(stageId, () => this.inner.loadDocument(stageId));
+    const doc = await this.readGated(
+      stageId,
+      () => this.inner.loadDocument(stageId),
+      (document) => ({ ...document, scenes: document.scenes.map(sharedScene) }),
+    );
     return doc && sanitizedDocument(doc);
   }
 
   async getScene(stageId: string, sceneId: string): Promise<TScene | null> {
-    const scene = await this.readGated(stageId, () => this.inner.getScene(stageId, sceneId));
+    const scene = await this.readGated(
+      stageId,
+      () => this.inner.getScene(stageId, sceneId),
+      sharedScene,
+    );
     return scene && sanitizeSceneContent(scene);
   }
 
@@ -665,9 +687,17 @@ class OwnerBoundDocumentStore<TScene extends SceneLike, TStage extends Stage>
     return this.readGated(stageId, () => this.inner.readFreshnessManifest(stageId));
   }
 
-  private async readGated<T>(stageId: string, body: () => Promise<T>): Promise<T | null> {
+  private async readGated<T>(
+    stageId: string,
+    body: () => Promise<T>,
+    forGuest?: (value: NonNullable<T>) => T,
+  ): Promise<T | null> {
+    const operation: PendingOperation = { stageId, mode: 'read' };
     try {
-      return await this.tagged({ stageId, mode: 'read' }, body);
+      const found = await this.tagged(operation, body);
+      return forGuest && found != null && operation.courseOwnerId !== this.ownerId
+        ? forGuest(found)
+        : found;
     } catch (error) {
       if (error instanceof StageAccessError) return null;
       throw error;
@@ -776,7 +806,8 @@ export function createOwnerBoundDocumentStore<
             throw new StageIdTakenError(operation.stageId);
           }
           if (row) {
-            if (operation.mode !== 'read' && row.owner_id !== options.ownerId) {
+            if (operation.mode === 'read') operation.courseOwnerId = row.owner_id;
+            else if (row.owner_id !== options.ownerId) {
               throw new StageAccessError(operation.stageId, options.ownerId, 'foreign');
             }
             if (row.deleted_at !== null && operation.mode !== 'delete') {

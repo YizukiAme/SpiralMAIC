@@ -89,6 +89,50 @@ describe('fetch_url network and extraction', () => {
     expect(fetchImpl).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    {
+      name: 'too many redirects',
+      responses: Array.from(
+        { length: 6 },
+        () =>
+          new Response(null, { status: 302, headers: { location: 'https://example.com/next' } }),
+      ),
+      error: /Too many redirects/,
+    },
+    {
+      name: 'missing Location header',
+      responses: [new Response(null, { status: 302 })],
+      error: /no Location/,
+    },
+    {
+      name: 'invalid Location header',
+      responses: [new Response(null, { status: 302, headers: { location: 'http://[invalid' } })],
+      error: /Invalid URL/i,
+    },
+    {
+      name: 'SSRF-blocked redirect target',
+      responses: [
+        new Response(null, { status: 302, headers: { location: 'http://2130706433/secret' } }),
+      ],
+      error: /private|reserved/i,
+    },
+  ])('cancels redirect response bodies on failure: $name', async ({ responses, error }) => {
+    const cancels: ReturnType<typeof vi.fn>[] = [];
+    const tracked = responses.map((response) => {
+      const cancel = vi.fn().mockResolvedValue(undefined);
+      cancels.push(cancel);
+      const body = new ReadableStream<Uint8Array>({ cancel });
+      return new Response(body, { status: response.status, headers: response.headers });
+    });
+    const fetchImpl = vi.fn();
+    for (const response of tracked) fetchImpl.mockResolvedValueOnce(response);
+
+    await expect(
+      fetchAndExtractUrl('https://example.com/start', { fetchImpl, dispatcher }),
+    ).rejects.toThrow(error);
+    expect(cancels.at(-1)).toHaveBeenCalledOnce();
+  });
+
   it('checks every redirect target with the supplied session trust gate before fetching it', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(
       new Response(null, {
@@ -315,6 +359,38 @@ describe('fetch_url network and extraction', () => {
 
   it('normalizes Unicode and removes zero-width, BiDi and private-use controls', () => {
     expect(normalizeUntrustedText('Ａ\u200bB\u202eC\ue000D')).toBe('ABCD');
+  });
+
+  it.each([
+    { url: 'https://example.com/100%_report.txt', expectedTitle: '100%_report.txt' },
+    { url: 'https://example.com/%D6%D0%CE%C4.txt', expectedTitle: '%D6%D0%CE%C4.txt' },
+  ])(
+    'keeps the raw path segment as fallback title when percent-decoding fails: $url',
+    async ({ url, expectedTitle }) => {
+      const body = 'Plain text content for testing. '.repeat(10).trim();
+      const fetchImpl = vi.fn().mockResolvedValue(
+        new Response(body, {
+          headers: { 'content-type': 'text/plain; charset=utf-8' },
+        }),
+      );
+      const result = await fetchAndExtractUrl(url, { fetchImpl, dispatcher });
+      expect(result.title).toBe(expectedTitle);
+      expect(result.markdown).toBe(body);
+    },
+  );
+
+  it('keeps the extracted HTML title even when the URL contains malformed percent-encoding', async () => {
+    const body = 'Useful guide content. '.repeat(12).trim();
+    const html = `<html><head><title>Report Guide</title></head><body><p>${body}</p></body></html>`;
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValue(new Response(html, { headers: { 'content-type': 'text/html' } }));
+    const result = await fetchAndExtractUrl('https://example.com/100%_guide.html', {
+      fetchImpl,
+      dispatcher,
+    });
+    expect(result.title).toBe('Report Guide');
+    expect(result.markdown).toBe(body);
   });
 
   it('fails fast without opening a connection when the signal is already aborted', async () => {

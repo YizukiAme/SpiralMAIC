@@ -14,6 +14,8 @@ import {
   anonymousOwnerForNavigation,
   type NavigationIdentity,
 } from '@/lib/server/identity/navigation';
+import { isPersonalInstallation } from '@/lib/server/identity';
+import { isFromThisSite, isKnownHost } from '@/lib/server/request-origin';
 
 /**
  * Let the request through, carrying the anonymous owner a page request
@@ -29,6 +31,14 @@ function next(request: NextRequest, identity: NavigationIdentity | undefined): N
   response.headers.append('set-cookie', identity.setCookie);
   return response;
 }
+
+function forbidden(pathname: string, message: string): NextResponse {
+  return pathname.startsWith('/api/')
+    ? NextResponse.json({ success: false, errorCode: 'FORBIDDEN', error: message }, { status: 403 })
+    : new NextResponse(message, { status: 403 });
+}
+
+const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -54,6 +64,36 @@ export function proxy(request: NextRequest) {
 
   // This machine-only route verifies its own signed gateway request in Node.
   if (pathname === '/api/sandbox/preview/resolve') return NextResponse.next();
+
+  // A write a browser sends for another site's page is refused. `none` is the
+  // user's own action, and a client that is not a browser says nothing.
+  if (
+    !READ_METHODS.has(request.method) &&
+    request.headers.get('sec-fetch-site') !== 'none' &&
+    !isFromThisSite(request)
+  ) {
+    return forbidden(
+      pathname,
+      'Writes are accepted from this site only. Behind a reverse proxy that changes the Host ' +
+        "header, set OPENMAIC_APP_ORIGIN to this site's address and restart.",
+    );
+  }
+
+  const accessCode = process.env.ACCESS_CODE;
+
+  // A personal installation without an access code answers only to its own address.
+  if (
+    !accessCode &&
+    pathname !== '/api/health' &&
+    !isKnownHost(request.headers) &&
+    isPersonalInstallation()
+  ) {
+    return forbidden(
+      pathname,
+      "This server does not know this host name. Set OPENMAIC_APP_ORIGIN to this site's address, " +
+        'for example https://openmaic.example.com, and restart.',
+    );
+  }
 
   // Keep the workbench unreachable unless both its public affordance and the
   // durable server runtime are configured. Next.js 16 proxies run on Node, so
@@ -91,7 +131,6 @@ export function proxy(request: NextRequest) {
     return next(request, identity);
   };
 
-  const accessCode = process.env.ACCESS_CODE;
   if (!accessCode) {
     return forward();
   }

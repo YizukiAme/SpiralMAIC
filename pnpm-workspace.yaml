@@ -49,17 +49,17 @@ overrides:
   # These callers use glob/globSync and Minimatch.match; keep older regex-based
   # consumers on their own majors instead of replacing every minimatch instance.
   "cross-spawn@>=7.0.0 <7.1.1": "7.1.1"
-  "ws@>=8.0.0 <8.23.1": "8.23.1"
+  "ws@>=8.0.0 <8.23.4": "8.23.4"
   # The E2B template uploader consumes tar.create() with node:stream/consumers.
-  "e2b@2.31.0>tar": "8.0.5"
+  "e2b@2.31.0>tar": "8.2.4"
   "onnxruntime-node@1.21.1>tar": "7.5.24"
-  "glob@14>minimatch": "11.0.10"
-  "e2b@2.31.0>glob": "14.0.6"
-  "ts-json-schema-generator@2.9.0>glob": "14.0.6"
-  "eslint@10>minimatch": "11.0.10"
-  "@eslint/config-array@0.23>minimatch": "11.0.10"
-  "@typescript-eslint/typescript-estree@8>minimatch": "11.0.10"
-  "@ts-morph/common@0.27>minimatch": "11.0.10"
+  "glob@15>minimatch": "11.0.33"
+  "e2b@2.31.0>glob": "15.0.21"
+  "ts-json-schema-generator@2.9.0>glob": "15.0.21"
+  "eslint@10>minimatch": "11.0.33"
+  "@eslint/config-array@0.23>minimatch": "11.0.33"
+  "@typescript-eslint/typescript-estree@8>minimatch": "11.0.33"
+  "@ts-morph/common@0.27>minimatch": "11.0.33"
   "hyperframes@0.7.60>puppeteer-core": "25.16.0"
 
 # ESLint 10 is bridged through @eslint/compat until Next's plugins widen their
